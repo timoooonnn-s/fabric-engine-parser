@@ -173,6 +173,14 @@ MLT, first SMLT (admin `smlt`), routes over IP shortcuts on every node, ARP over
 (`tunnel`). No parser change was needed for any of it. Not reached: the vIST (no `[new]`
 line took) and SMLT 20 to fe-03 (a leftover cable); fixes in `tools/lab/README.md`.
 
+## Done: I-SID FDB (2026-11-29)
+
+`show i-sid mac-address-entry` -> `IsidMacEntry`, for switch-migrator's MAC check on
+flex-UNI switches (an end-device MAC on a flex-UNI port is learned here, not in the VLAN
+FDB). Real 9.4 evidence for the header and a NON-LOCAL row (GNS3 round 5) and for the
+empty table (round 4). A LOCAL row - a MAC on the switch's own port - is still only in
+the doc-derived fixture: the GNS3 lab has not learned one yet.
+
 ## Next: finish build 2 (vIST, SMLT to fe-03), capture as lab7
 
 The lab is rebuilt clean from `tools/lab/fe-0X.cli` (cabling, order and checks in

@@ -39,9 +39,11 @@ from fabric_weft.parsers.ip import (
 )
 from fabric_weft.parsers.isid import (
     Isid,
+    IsidMacEntry,
     MltBinding,
     PortBinding,
     SpbmIsid,
+    parse_isid_mac_entries,
     parse_isids,
     parse_spbm_isids,
 )
@@ -111,6 +113,7 @@ __all__ = [
     "IpInterface",
     "IpRoute",
     "Isid",
+    "IsidMacEntry",
     "IsisAdjacency",
     "IsisInterface",
     "IsisLsp",
@@ -154,6 +157,7 @@ __all__ = [
     "parse_arp_entries",
     "parse_ip_interfaces",
     "parse_ip_routes",
+    "parse_isid_mac_entries",
     "parse_isids",
     "parse_isis_adjacencies",
     "parse_isis_interfaces",

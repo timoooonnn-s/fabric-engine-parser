@@ -71,6 +71,7 @@ and called directly.
 | `show vlan members` | `parse_vlan_members` | `VlanMembers` |
 | `show vlan i-sid` | `parse_vlan_isids` | `VlanIsid` |
 | `show vlan mac-address-entry` | `parse_mac_entries` | `MacEntry` |
+| `show i-sid mac-address-entry` | `parse_isid_mac_entries` | `IsidMacEntry` |
 | `show i-sid` | `parse_isids` | `Isid` (with `PortBinding`, `MltBinding`) |
 | `show isis spbm i-sid all` / `config` / `discover` | `parse_spbm_isids` | `SpbmIsid` |
 | `show mlt` | `parse_mlts` | `Mlt` (all four tables merged) |

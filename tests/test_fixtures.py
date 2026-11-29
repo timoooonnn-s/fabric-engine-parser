@@ -54,6 +54,8 @@ EMPTY_ON_PURPOSE = {
         ("fe-9.4-gns3-lab6-fe-02", ("show_virtual-ist",)),
         ("fe-9.4-gns3-lab6-fe-03", (*_NO_SMLT_NO_VIST, "show_ip_arp_vrf_blue")),
         ("fe-9.4-gns3-lab6-fe-04", _NO_MLT_NO_VIST),
+        # round 4 (switch-migrator lab): no fabric yet, so no I-SID FDB entry
+        ("fe-9.4-gns3-r4-node-a", ("show_i-sid_mac-address-entry",)),
     )
     for command in commands
 }

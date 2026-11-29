@@ -1,0 +1,67 @@
+[
+  {
+    "isid": 30100,
+    "status": "learned",
+    "mac": "00:50:79:66:68:01",
+    "interface": "Port-1/2",
+    "port": "1/2",
+    "entry_type": "LOCAL",
+    "dest_mac": null,
+    "bvlan": null,
+    "dest_sysname": null,
+    "area_role": null,
+    "area_name": null
+  },
+  {
+    "isid": 30200,
+    "status": "learned",
+    "mac": "00:50:79:66:68:03",
+    "interface": "MLT-403",
+    "port": null,
+    "entry_type": "LOCAL",
+    "dest_mac": null,
+    "bvlan": null,
+    "dest_sysname": null,
+    "area_role": null,
+    "area_name": null
+  },
+  {
+    "isid": 30100,
+    "status": "learned",
+    "mac": "00:50:79:66:68:02",
+    "interface": "Port-1/1",
+    "port": "1/1",
+    "entry_type": "NON-LOCAL",
+    "dest_mac": "02:bb:00:00:82:00",
+    "bvlan": 4051,
+    "dest_sysname": "node-b",
+    "area_role": null,
+    "area_name": null
+  },
+  {
+    "isid": 30200,
+    "status": "learned",
+    "mac": "00:50:79:66:68:04",
+    "interface": "MLT-403",
+    "port": null,
+    "entry_type": "IST_PEER",
+    "dest_mac": null,
+    "bvlan": null,
+    "dest_sysname": null,
+    "area_role": null,
+    "area_name": null
+  },
+  {
+    "isid": 30100,
+    "status": "self",
+    "mac": "0c:63:ca:7a:00:81",
+    "interface": "Port-cpp",
+    "port": null,
+    "entry_type": "LOCAL",
+    "dest_mac": null,
+    "bvlan": null,
+    "dest_sysname": null,
+    "area_role": null,
+    "area_name": null
+  }
+]
