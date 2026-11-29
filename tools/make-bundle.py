@@ -22,7 +22,7 @@ The bundle is plain ASCII (a base64-encoded tar.gz) with a SHA-256 checksum, so 
 attachment is detected before anything is written. It never contains, overwrites or removes
 the site's own files (.venv, .git, dist/), so it is also the way to update. Only files
 under git are packed - as they are on disk, uncommitted edits included (they are listed) -
-and council/ stays home.
+council/ stays home, and of tests/fixtures/ only BUNDLED_CAPTURES.
 
 Building needs git. Unpacking needs Python 3.8+ and nothing else. The library itself has no
 dependencies; tools/capture.py needs netmiko from pip ('.[capture]').
@@ -64,7 +64,26 @@ class Part:
 
 # --- what this bundle is (the only part that differs between the projects) ----------------
 FOLDER = "fabric-engine-parser"  # the folder a fresh unpack creates
-PARTS = (Part("fabric-weft", ROOT, "", r"^(?!council/)", "src/fabric_weft/__init__.py"),)
+# Of tests/fixtures/ only these real captures ship: together they hold every command a
+# fixture exists for, so the suite run from an unpacked copy still covers every parser.
+# The rest - the doc-derived and unverified shapes, and the repeated lab runs - is our
+# evidence archive and stays home. tests/test_make_bundle.py pins the coverage.
+BUNDLED_CAPTURES = (
+    "prod-vsp7254-voss8.10",
+    "fe-9.4-gns3-lab6-fe-01",
+    "fe-9.4-gns3-lab6-fe-04",
+    "fe-9.4-gns3-r5-node-a",
+)
+_KEPT = "|".join(re.escape(name) for name in BUNDLED_CAPTURES)
+PARTS = (
+    Part(
+        "fabric-weft",
+        ROOT,
+        "",
+        rf"^(?!council/)(?!tests/fixtures/(?!(?:{_KEPT})/|README\.md$))",
+        "src/fabric_weft/__init__.py",
+    ),
+)
 # the site's own files: never packed, never overwritten, never removed by an update
 SITE_FILES = (
     r"(^|/)(dist|build|\.git|\.venv|venv|\.claude|__pycache__|\.pytest_cache|\.ruff_cache"
