@@ -102,3 +102,19 @@ def test_the_same_contents_give_the_same_bundle(
     mb, script = bundle
     assert mb.build(script.parent) == script
     assert "already up to date" in capsys.readouterr().out
+
+
+def test_only_real_capture_sets_ship_and_they_cover_every_command(
+    bundle: tuple[ModuleType, Path],
+) -> None:
+    """The bundle carries a few real capture sets, not the archive - and still a
+    fixture for every command any set has, so no parser goes untested on site."""
+    mb, _ = bundle
+    shipped = mb.part_files(mb.PARTS[0])
+    fixtures = [n for n in shipped if n.startswith("tests/fixtures/")]
+    sets = {n.split("/")[2] for n in fixtures if n.count("/") >= 3}
+    assert sets == set(mb.BUNDLED_CAPTURES)
+    archive = ROOT / "tests" / "fixtures"
+    every_command = {p.name for p in archive.glob("*/*.txt")}
+    shipped_commands = {Path(n).name for n in fixtures if n.endswith(".txt")}
+    assert sorted(every_command - shipped_commands) == []
