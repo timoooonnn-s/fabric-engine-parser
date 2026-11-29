@@ -1,4 +1,5 @@
-"""Fabric Connect service instances: `show i-sid` and `show isis spbm i-sid all`."""
+"""Fabric Connect service instances: `show i-sid`, `show isis spbm i-sid all` and the
+I-SID forwarding database, `show i-sid mac-address-entry`."""
 
 from __future__ import annotations
 
@@ -9,7 +10,7 @@ from dataclasses import dataclass
 from fabric_weft.output import Output, fullmatch
 from fabric_weft.registry import parser
 from fabric_weft.tables import Columns
-from fabric_weft.values import nickname, optional, optional_int, ports, system_id
+from fabric_weft.values import mac, nickname, optional, optional_int, port_of, ports, system_id
 
 
 @dataclass(frozen=True, slots=True)
@@ -213,6 +214,79 @@ def parse_spbm_isids(output: Output) -> Iterator[SpbmIsid]:
             isid_name=optional(isid_name),
             area=optional(area),
             area_name=optional(area_name),
+        )
+
+    yield from output.build_each(map(columns.cut, table.rows), build)
+
+
+@dataclass(frozen=True, slots=True)
+class IsidMacEntry:
+    """One entry of the I-SID forwarding database.
+
+    On a flex-UNI port (an ELAN I-SID with `c-vid` or `untagged-traffic`) the switch
+    learns end-device MACs here, not in `show vlan mac-address-entry`.
+    """
+
+    isid: int
+    status: str  # 'learned', 'self', ... kept as printed
+    mac: str
+    interface: str  # as printed: 'Port-1/1', 'Port-cpp', ...
+    port: str | None  # '1/1' when the interface is a front port, else None
+    # 'LOCAL': learned on this switch's own UNI; 'NON-LOCAL': behind the fabric
+    # (the row names the BEB it sits behind). Kept as printed.
+    entry_type: str
+    dest_mac: str | None  # the remote BEB's B-MAC; None when printed all zero (a LOCAL entry)
+    bvlan: int | None  # None when printed 0 (a LOCAL entry)
+    dest_sysname: str | None
+    area_role: str | None  # 'HOME' / 'REMOTE' (multi-area SPB)
+    area_name: str | None
+
+
+_ZERO_MAC = "00:00:00:00:00:00"
+
+
+@parser("show i-sid mac-address-entry")
+def parse_isid_mac_entries(output: Output) -> Iterator[IsidMacEntry]:
+    """`show i-sid mac-address-entry` -> one IsidMacEntry per FDB entry.
+
+    Cut by column: a LOCAL entry leaves DEST-SYSNAME, AREA-ROLE and AREA-NAME empty.
+    The header and a NON-LOCAL row are from a real 9.4 capture (GNS3 round 5); a
+    LOCAL row has only been seen in the doc-derived fixture so far.
+    """
+    table = output.table("I-SID", "MAC-ADDRESS", "DEST-MAC", "BVLAN")
+    if table is None:
+        return
+    columns = Columns.locate(
+        table.header,
+        "I-SID",
+        "STATUS",
+        "MAC-ADDRESS",
+        "INTERFACE",
+        "TYPE",
+        "DEST-MAC",
+        "BVLAN",
+        "DEST-SYSNAME",
+        "AREA-ROLE",
+        "AREA-NAME",
+    )
+
+    def build(cells: list[str]) -> IsidMacEntry:
+        isid, status, address, interface, kind, dest, bvlan, sysname, role, area = cells
+        if not isid.isdigit() or not interface or not kind:
+            raise ValueError("line does not have the expected format")
+        dest_mac = mac(dest)
+        return IsidMacEntry(
+            isid=int(isid),
+            status=status,
+            mac=mac(address),
+            interface=interface,
+            port=port_of(interface),
+            entry_type=kind,
+            dest_mac=None if dest_mac == _ZERO_MAC else dest_mac,
+            bvlan=int(bvlan) or None,
+            dest_sysname=optional(sysname),
+            area_role=optional(role),
+            area_name=optional(area),
         )
 
     yield from output.build_each(map(columns.cut, table.rows), build)

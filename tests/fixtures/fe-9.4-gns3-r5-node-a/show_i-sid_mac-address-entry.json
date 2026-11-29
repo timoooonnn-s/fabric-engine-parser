@@ -1,0 +1,15 @@
+[
+  {
+    "isid": 15999999,
+    "status": "learned",
+    "mac": "0c:22:ce:9d:01:00",
+    "interface": "Port-1/1",
+    "port": "1/1",
+    "entry_type": "NON-LOCAL",
+    "dest_mac": "0c:22:ce:9d:00:84",
+    "bvlan": 4051,
+    "dest_sysname": "node-b",
+    "area_role": "HOME",
+    "area_name": null
+  }
+]
