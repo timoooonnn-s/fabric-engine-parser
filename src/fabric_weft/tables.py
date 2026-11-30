@@ -84,23 +84,46 @@ def split_tables(lines: Iterable[str], *, gaps: bool = False) -> list[Table]:
     return tables
 
 
+# What a column may hold, for a spill-tolerant `Columns` (see `cut`).
+TOKEN = re.compile(r"\S+")
+"""One word, never spaces: a port, an id, a nick-name, a host name."""
+TEXT = None
+"""Free text that may contain spaces: a service or interface name."""
+
+# The shift `_start_in` recognises is exactly one character with a space
+# before it, so it needs two characters of line left of the column: no column
+# starting before offset 2 can have moved.
+_MIN_SHIFTABLE_COLUMN = 2
+
+
 @dataclass(frozen=True, slots=True)
 class Columns:
     """Fixed-width columns, located by their labels in a header line.
 
     Used for tables whose cells may be empty or contain spaces, where splitting
     on whitespace cannot tell the columns apart (`show lldp neighbor summary`).
+
+    With `shapes`, the columns also tolerate a value that OVERFLOWS its column
+    - see `cut`. Without them nothing changes, so a parser opts in per table.
     """
 
     starts: tuple[int, ...]
+    # what each column may hold, left to right: TOKEN, TEXT, or a pattern of
+    # the parser's own. Empty = cut at the header offsets and nothing else.
+    shapes: tuple[re.Pattern[str] | None, ...] = ()
 
     @classmethod
-    def locate(cls, header: str | Sequence[str], *labels: str) -> Columns:
+    def locate(cls, header: str | Sequence[str], *labels: str,
+               shapes: Sequence[re.Pattern[str] | None] | None = None) -> Columns:
         """Find each label left to right; repeated labels (two 'PORT's) are fine.
 
         `header` is one header line, or all of them: then each label is taken from
         whichever line has it first after the previous label (a two-line header
         such as `show i-sid` puts ORIGIN on the first line, NAME on the second).
+
+        `shapes` makes the result spill-tolerant and must have one entry per
+        label - a mismatch is a programming error, not bad device output, so it
+        raises rather than guessing which column the missing shape belongs to.
         """
         lines = [header] if isinstance(header, str) else list(header)
         uppers = [line.upper() for line in lines]
@@ -115,23 +138,96 @@ class Columns:
             starts.append(found.start())
             position = found.end()
         starts[0] = 0  # the first column always starts at the left margin
-        return cls(tuple(starts))
+        if shapes is not None and len(shapes) != len(labels):
+            raise ValueError(f"{len(labels)} column(s) but {len(shapes)} shape(s): "
+                             f"a spill-tolerant Columns needs one shape per column")
+        return cls(tuple(starts), tuple(shapes) if shapes is not None else ())
 
     def cut(self, line: str) -> list[str]:
-        """Cut a line at the column starts.
+        """Cut a line into its cells.
 
-        A word that begins one character left of its column header belongs to that
-        column: 9.x `show lldp neighbor summary` prints SYSDESCR values one position
-        left of the header, which would otherwise cut '5520-24T' into '5' + '520-24T'.
+        Without `shapes`, at the column starts. A word that begins one character
+        left of its column header belongs to that column: 9.x `show lldp neighbor
+        summary` prints SYSDESCR values one position left of the header, which
+        would otherwise cut '5520-24T' into '5' + '520-24T'.
+
+        With `shapes`, each value starts at its header offset **or just after
+        the previous value, whichever is later**. Fabric Engine pads a value to
+        its column but never cuts it: a value longer than its column pushes the
+        NEXT value right, and the columns after that snap back to their header
+        offset as soon as there is room. A real 8.x `show i-sid` did exactly
+        this - a 19-character port list moved the MLT cell one position and
+        left ORIGIN where it was. Cutting at header offsets then splits a long
+        value in two: half a VLAN name glued to the I-SID name, a host name cut
+        short, ORIGIN read as part of a name - a confidently wrong record with
+        nothing skipped, which is the one failure mode decision 0005 promises
+        cannot happen.
+
+        A TOKEN or pattern column ends where its match ends. A TEXT column ends
+        at the next header offset, unless its value runs straight across it, in
+        which case it ends at the next space.
         """
-        starts = [self._start_in(line, start) for start in self.starts]
-        ends = (*starts[1:], None)
-        return [line[start:end].strip() for start, end in zip(starts, ends, strict=True)]
+        if not self.shapes:
+            starts = [self._start_in(line, start) for start in self.starts]
+            ends = (*starts[1:], None)
+            return [line[start:end].strip()
+                    for start, end in zip(starts, ends, strict=True)]
+        return self._cut_spilled(line)
+
+    def _cut_spilled(self, line: str) -> list[str]:
+        values: list[str] = []
+        floor = 0
+        last = len(self.starts) - 1
+        for index, (start, shape) in enumerate(zip(self.starts, self.shapes,
+                                                   strict=True)):
+            at = max(self._start_in(line, start), floor)
+            if index == last:
+                values.append(line[at:].strip())
+                break
+            nxt = self.starts[index + 1]
+            if shape is TEXT:
+                value, floor = self._cut_text(line, at, nxt)
+            else:
+                value, floor = self._cut_shaped(line, at, nxt, shape)
+            values.append(value)
+        return values
+
+    def _cut_text(self, line: str, at: int, nxt: int) -> tuple[str, int]:
+        """Free text: up to the next column, or to the next space when the
+        value runs straight across it.
+
+        The boundary is the next column's start AS THIS LINE PRINTS IT, not as
+        the header says - decision 0012's one-left shift has to apply here too.
+        Using the raw header offset pulled the first character of a shifted
+        value into this cell: every `show lldp neighbor summary` row of the 9.4
+        captures came back with `system_name='fe-02                     5'`.
+        """
+        end = max(self._start_in(line, nxt), at)
+        if (_MIN_SHIFTABLE_COLUMN <= end < len(line)
+                and " " not in line[end - 2 : end + 1]):
+            while end < len(line) and not line[end].isspace():
+                end += 1
+            return line[at:end].strip(), end + 1
+        return line[at:end].strip(), 0
+
+    def _cut_shaped(self, line: str, at: int, nxt: int,
+                    shape: re.Pattern[str]) -> tuple[str, int]:
+        """A column whose value has a known shape: it ends where that match
+        ends, wherever in the column it started."""
+        # the value's first character lies before the next column's (which may
+        # itself sit one left of its header word)
+        limit = max(self._start_in(line, nxt), at + 1)
+        first = next((j for j in range(at, min(limit, len(line)))
+                      if not line[j].isspace()), None)
+        found = shape.match(line, first) if first is not None else None
+        if found is None:
+            return "", at
+        return found.group().strip(), found.end() + 1
 
     @staticmethod
     def _start_in(line: str, start: int) -> int:
         if (
-            2 <= start < len(line)
+            _MIN_SHIFTABLE_COLUMN <= start < len(line)
             and line[start - 2] == " "
             and " " not in line[start - 1 : start + 1]
         ):

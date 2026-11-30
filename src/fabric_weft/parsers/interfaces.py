@@ -15,7 +15,7 @@ from datetime import datetime
 
 from fabric_weft.output import Output, fullmatch
 from fabric_weft.registry import parser
-from fabric_weft.tables import Columns, header_line_with
+from fabric_weft.tables import TEXT, TOKEN, Columns, header_line_with
 from fabric_weft.values import (
     PORT,
     PORT_LIST,
@@ -179,7 +179,15 @@ def parse_port_names(output: Output) -> Iterator[PortName]:
     labels += ["LINKTRAP"] if has_link_trap else []
     labels += ["STATUS", "DUPLEX", "SPEED"]
     labels += ["VLAN"] if has_vlan_mode else []
-    columns = Columns.locate(header_line_with(table, "DUPLEX"), *labels)
+    # NAME is whatever a human typed into the port's config, so it is the cell
+    # most likely to outgrow its column; DESCRIPTION is the media string.
+    # Everything after them is a single word. Spill-tolerant per decision 0018.
+    shapes: list[re.Pattern[str] | None] = [TOKEN, TEXT, TEXT]
+    shapes += [TOKEN] if has_link_trap else []
+    shapes += [TOKEN, TOKEN, TOKEN]
+    shapes += [TOKEN] if has_vlan_mode else []
+    columns = Columns.locate(header_line_with(table, "DUPLEX"), *labels,
+                             shapes=shapes)
 
     def build(cells: list[str]) -> PortName:
         number, name, description = cells[:3]
@@ -284,6 +292,9 @@ def parse_port_isids(output: Output) -> Iterator[PortIsid]:
         "NAME",
         "BPDU",
         "SUNI",
+        # spill-tolerant per decision 0018: ORIGIN and NAME contain spaces, and
+        # the I-SID name is a cell a human chose the length of
+        shapes=(TOKEN, TOKEN, TOKEN, TOKEN, TOKEN, TOKEN, TEXT, TEXT, TOKEN, TEXT),
     )
 
     def build(cells: list[str]) -> PortIsid:

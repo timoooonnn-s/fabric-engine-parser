@@ -22,6 +22,7 @@ record that says which one it supersedes, and the old record gets a "superseded 
 | [0015](0015-mypy-strict.md) | mypy in strict mode is a development check | accepted |
 | [0016](0016-config-contexts.md) | A config context is opened by a known command, not found by layout | accepted, user may veto |
 | [0017](0017-second-record-type.md) | A second record type from the same output gets its own, unregistered parser | accepted, user may veto |
+| [0018](0018-columns-that-overflow.md) | A value may overflow its column and must not be cut in two (opt-in `shapes`); the whole migration-night path is opted in | accepted, user may veto |
 
 Template: **Status**, **Date**, **Proposed by**, **Objection**, then *Decision*, *Why*,
 and the objection with its answer.

@@ -9,7 +9,7 @@ from typing import Any
 
 from fabric_weft.output import Output
 from fabric_weft.registry import parser
-from fabric_weft.tables import Columns, header_line_with
+from fabric_weft.tables import TEXT, TOKEN, Columns, header_line_with
 from fabric_weft.values import PORT, optional, port
 
 
@@ -85,6 +85,11 @@ def parse_lldp_summary(output: Output) -> Iterator[LldpNeighborSummary]:
         "PORT",
         "SYSNAME",
         "SYSDESCR",
+        # Spill-tolerant (decision 0018). The remote PORT is free text - a real
+        # capture has 'Embedded ALOM, Po~' there - and both the host name and
+        # the SysDescr can outgrow their column. Decision 0012 already handles
+        # a one-character straddle here; this is the general case.
+        shapes=(TOKEN, TOKEN, TOKEN, TOKEN, TEXT, TEXT, TEXT),
     )
 
     def build(cells: list[str]) -> LldpNeighborSummary:

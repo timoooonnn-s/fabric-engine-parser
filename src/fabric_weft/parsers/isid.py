@@ -9,7 +9,7 @@ from dataclasses import dataclass
 
 from fabric_weft.output import Output, fullmatch
 from fabric_weft.registry import parser
-from fabric_weft.tables import Columns
+from fabric_weft.tables import TEXT, TOKEN, Columns
 from fabric_weft.values import mac, nickname, optional, optional_int, port_of, ports, system_id
 
 
@@ -131,9 +131,20 @@ def parse_isids(output: Output) -> Iterator[Isid]:
 def _parse_isids_9x(
     output: Output, header: tuple[str, ...], rows: tuple[str, ...]
 ) -> Iterator[Isid]:
-    """9.x adds VLANID and prints ORIGIN as flag slots with spaces, so cut by column."""
+    """9.x adds VLANID and prints ORIGIN as flag slots with spaces, so cut by column.
+
+    Spill-tolerant (decision 0018): the two INTERFACES columns hold port and
+    MLT lists, which are the cells that grow. A list wider than its column
+    pushed the next cell right, the cut split it, and `_split_members` then
+    raised on the fragment - losing the WHOLE I-SID, its name and every other
+    endpoint, over ports it could have placed. ORIGIN is flag slots with
+    spaces inside, so it is TEXT: a value that straddles the NAME column is
+    extended to the end of that slot rather than cut inside it.
+    """
     columns = Columns.locate(
-        header, "ISID", "TYPE", "VLANID", "INTERFACES", "INTERFACES", "ORIGIN", "NAME"
+        header,
+        "ISID", "TYPE", "VLANID", "INTERFACES", "INTERFACES", "ORIGIN", "NAME",
+        shapes=(TOKEN, TOKEN, TOKEN, TOKEN, TOKEN, TEXT, TEXT),
     )
 
     def build(cells: list[str]) -> Isid:
@@ -268,6 +279,11 @@ def parse_isid_mac_entries(output: Output) -> Iterator[IsidMacEntry]:
         "DEST-SYSNAME",
         "AREA-ROLE",
         "AREA-NAME",
+        # spill-tolerant (decision 0018): INTERFACE holds a port or an MLT and
+        # DEST-SYSNAME a host name, either of which can be longer than its
+        # column. This table is read on the migration night, against a MAC
+        # baseline, to decide whether a re-patched link came back.
+        shapes=(TOKEN, TOKEN, TOKEN, TOKEN, TOKEN, TOKEN, TOKEN, TEXT, TEXT, TEXT),
     )
 
     def build(cells: list[str]) -> IsidMacEntry:

@@ -8,7 +8,7 @@ from dataclasses import dataclass
 
 from fabric_weft.output import Output, fullmatch
 from fabric_weft.registry import parser
-from fabric_weft.tables import Columns
+from fabric_weft.tables import TEXT, TOKEN, Columns
 from fabric_weft.values import flag, mac, optional, optional_int, port_of, ports
 
 
@@ -111,7 +111,11 @@ def parse_vlan_members(output: Output) -> Iterator[VlanMembers]:
     labels = ["VLAN", "PORT", "ACTIVE", "STATIC"]
     if table.has_columns("NOT_ALLOW"):  # not printed by every release
         labels.append("NOT_ALLOW")
-    columns = Columns.locate(table.header[0], *labels)
+    # every cell is a port list, never with spaces inside: spill-tolerant
+    # (decision 0018), because a list wider than its column is exactly what a
+    # fully-patched 48-port switch prints
+    columns = Columns.locate(table.header[0], *labels,
+                             shapes=tuple(TOKEN for _ in labels))
 
     def build(cells: list[str]) -> VlanMembers:
         vlan_id, members, active, static, *not_allowed = cells
@@ -139,7 +143,11 @@ def parse_vlan_isids(output: Output) -> Iterator[VlanIsid]:
     labels = (
         ["VLAN_ID", "I-SID", "VLAN", "I-SID"] if has_vlan_name else ["VLAN_ID", "I-SID", "I-SID"]
     )
-    columns = Columns.locate(table.header, *labels)
+    # the ids are single words; the names are free text that may contain
+    # spaces, and a long VLAN name used to be cut in half with the rest glued
+    # onto the I-SID name (decision 0018)
+    shapes = (TOKEN, TOKEN, TEXT, TEXT) if has_vlan_name else (TOKEN, TOKEN, TEXT)
+    columns = Columns.locate(table.header, *labels, shapes=shapes)
 
     def build(cells: list[str]) -> VlanIsid:
         vlan_id, isid, *names = cells

@@ -1,0 +1,232 @@
+"""A value wider than its column, table by table (decision 0018).
+
+Every row here is a **reconstruction**, not a capture: decision 0006 keeps those
+apart, which is why they live in a unit test and not under `tests/fixtures/`.
+They are built the way the switch prints an overflow - the long value pushes the
+next value right, and the columns after it snap back to their header offset as
+soon as there is room. The one real capture of this shape is 8.x `show i-sid`
+(`tests/fixtures/shapes-unverified/show_i-sid.txt`, the 19-character port list),
+and that release is parsed by a whitespace regex that was never affected.
+
+Each test states what the old column cut did, because that is the point: these
+are not hypotheticals about syntax, they are what a 48-port switch with long
+port lists and human-typed port names prints.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from fabric_weft import parse
+
+FIXTURES = Path(__file__).parent / "fixtures"
+
+
+def _records(command: str, text: str) -> tuple[list, tuple]:
+    result = parse(command, text)
+    return list(result), result.skipped
+
+
+# --------------------------------------------------------------------------- #
+# show i-sid (9.x)
+# --------------------------------------------------------------------------- #
+
+ISID_9X = """\
+==========================================================================================
+                                        Isid Info
+==========================================================================================
+ISID      ISID              PORT               MLT                ORIGIN                      ISID
+ID        TYPE     VLANID   INTERFACES         INTERFACES                                     NAME
+------------------------------------------------------------------------------------------
+20040     CVLAN    40       c40:1/4,1/5,1/6,1/7,1/8,1/9 -         C  ---  -  ---  -  -  --    ISID-20040
+20060     CVLAN    60       -                  20                 C  ---  -  ---  -  -  --    ISID-20060
+"""
+
+
+def test_a_port_list_wider_than_its_column_keeps_every_port() -> None:
+    """The old cut split the list, `_split_members` raised on the fragment, and
+    the WHOLE I-SID was lost - its name, its origin and every other endpoint -
+    over ports it could have placed. An honest loss rather than a wrong record
+    (the skipped line said `invalid literal for int(): '1/8'`), but a loss of
+    the one service the row was about."""
+    records, skipped = _records("show i-sid", ISID_9X)
+    assert not skipped
+    assert [r.isid for r in records] == [20040, 20060]
+    first = records[0]
+    assert [(b.port, b.customer_vid) for b in first.port_bindings] == [
+        ("1/4", 40), ("1/5", 40), ("1/6", 40), ("1/7", 40), ("1/8", 40), ("1/9", 40)]
+    # and the cells after the overflow are still themselves
+    assert first.mlt_bindings == ()
+    assert first.origin == "C  ---  -  ---  -  -  --"
+    assert first.name == "ISID-20040"
+
+
+# --------------------------------------------------------------------------- #
+# show vlan members
+# --------------------------------------------------------------------------- #
+
+# header taken verbatim from tests/fixtures/fe-9.4-gns3-lab6-fe-01; only the
+# row is a reconstruction
+VLAN_MEMBERS = """\
+====================================================================================================
+                                   Vlan Port
+====================================================================================================
+VLAN PORT               ACTIVE             STATIC             NOT_ALLOW
+ID   MEMBER             MEMBER             MEMBER             MEMBER
+-----------------------------------------------------------------------------------------------------------
+100  1/1-1/12,1/14,1/16,1/18 1/1-1/12           -                  -
+"""
+
+
+def test_a_vlan_port_list_wider_than_its_column_is_not_split() -> None:
+    """What a fully patched access switch prints. The old cut ended the member
+    list mid-range and handed the remainder to ACTIVE MEMBER, so a VLAN came
+    back with ports it does not have and members it does."""
+    records, skipped = _records("show vlan members", VLAN_MEMBERS)
+    assert not skipped
+    assert len(records) == 1
+    row = records[0]
+    assert row.vlan_id == 100
+    assert row.ports == (*(f"1/{n}" for n in range(1, 13)), "1/14", "1/16", "1/18")
+    assert row.active_ports == tuple(f"1/{n}" for n in range(1, 13))
+    assert row.static_ports == ()
+
+
+# --------------------------------------------------------------------------- #
+# show vlan i-sid
+# --------------------------------------------------------------------------- #
+
+VLAN_ISID = """\
+=================================================================
+                          Vlan I-SID
+=================================================================
+VLAN_ID   I-SID     VLAN NAME            I-SID NAME
+-----------------------------------------------------------------
+695       2500695   E010035016000_21_production Server-VLAN-695
+735       2510735   short                 Server-VLAN-735
+"""
+
+
+def test_a_vlan_name_wider_than_its_column_does_not_eat_the_isid_name() -> None:
+    """VLAN NAME is 21 characters wide here. The old cut gave
+    `vlan_name='E010035016000_21_prod'` and `isid_name='uction
+    Server-VLAN-695'`: both names wrong, nothing skipped, and a record that
+    looks perfectly ordinary. Estate VLAN names of this length are normal -
+    the production capture has `E010035016000_21`."""
+    records, skipped = _records("show vlan i-sid", VLAN_ISID)
+    assert not skipped
+    assert [(r.vlan_id, r.vlan_name, r.isid_name) for r in records] == [
+        (695, "E010035016000_21_production", "Server-VLAN-695"),
+        (735, "short", "Server-VLAN-735"),
+    ]
+
+
+# --------------------------------------------------------------------------- #
+# show lldp neighbor summary - and decision 0012's one-left shift
+# --------------------------------------------------------------------------- #
+
+LLDP_SUMMARY = """\
+==============================================================================================
+                                     LLDP Neighbor Summary
+==============================================================================================
+LOCAL          IP/IPv6                                  CHASSIS            REMOTE
+PORT    PROT   ADDR                                     ID                 PORT    SYSNAME                    SYSDESCR
+----------------------------------------------------------------------------------------------
+1/1     LLDP   10.99.0.12                               0c:e7:42:7f:00:00  1/1     dc1-row04-rack11-leaf-02-mgmt 5520-24T-FabricEngine (9.4.0.0)
+"""
+
+
+def test_a_long_neighbour_name_does_not_take_the_sysdescr_with_it() -> None:
+    """SYSNAME is 27 characters wide; a 29-character host name pushes the
+    SysDescr right. The old cut truncated the name and started the SysDescr
+    two characters in, so the switch model came back as '20-24T-FabricEngine'
+    - and this is the table that says which neighbour is on which port."""
+    records, skipped = _records("show lldp neighbor summary", LLDP_SUMMARY)
+    assert not skipped
+    neighbour = records[0]
+    assert neighbour.system_name == "dc1-row04-rack11-leaf-02-mgmt"
+    assert neighbour.system_description == "5520-24T-FabricEngine (9.4.0.0)"
+
+
+def test_a_free_text_cell_still_honours_the_one_character_left_shift() -> None:
+    """Decision 0012 and 0018 have to agree about the boundary, and at first
+    they did not: the overflow rule measured the next column from its HEADER
+    offset, while 9.4 prints SYSDESCR one position left of it. Every row of
+    every 9.4 capture came back as `system_name='fe-02                     5'`
+    with the SysDescr a character short - 18 golden files said so.
+    """
+    text = (FIXTURES / "fe-9.4-gns3-lab6-fe-01"
+            / "show_lldp_neighbor_summary.txt").read_text()
+    records, skipped = _records("show lldp neighbor summary", text)
+    assert not skipped
+    assert {r.system_name for r in records} == {"fe-02", "fe-03", "fe-04"}
+    assert {r.system_description for r in records} == {
+        "5520-24T-FabricEngine (9.4.0.0)"}
+
+
+# --------------------------------------------------------------------------- #
+# show interfaces gigabitEthernet name
+# --------------------------------------------------------------------------- #
+
+# header taken verbatim from tests/fixtures/fe-9.4-gns3-fe-01; only the rows
+# are a reconstruction
+PORT_NAMES = """\
+==============================================================================================================
+                                                  Port Name
+==============================================================================================================
+PORT                                                        OPERATE  OPERATE  OPERATE
+NUM      NAME                           DESCRIPTION         STATUS   DUPLEX   SPEED    VLAN
+--------------------------------------------------------------------------------------------------------------
+1/1      srv-esx-01-nic1-vmotion-trunk-ab 1000BaseTX        up       full     1000     Access
+1/2      short                          1000BaseTX          up       full     1000     Access
+"""
+
+
+def test_a_port_name_someone_typed_too_long_keeps_the_columns_after_it() -> None:
+    """`NAME` is free text a human writes, so it is the cell most likely to
+    outgrow its column - and every cell after it carries a decision: whether
+    the port is up, how fast, tagged or access."""
+    records, skipped = _records("show interfaces gigabitethernet name", PORT_NAMES)
+    assert not skipped
+    first, second = records
+    assert first.name == "srv-esx-01-nic1-vmotion-trunk-ab"
+    assert first.description == "1000BaseTX"
+    assert first.oper_up is True
+    assert first.speed_mbps == 1000
+    assert first.vlan_mode == "Access"
+    assert second.name == "short"
+    assert second.speed_mbps == 1000
+
+
+# --------------------------------------------------------------------------- #
+# show i-sid mac-address-entry - the table the migration night is verified on
+# --------------------------------------------------------------------------- #
+
+# header taken verbatim from tests/fixtures/fe-9.4-gns3-r5-node-a; only the row
+# is a reconstruction. DEST-SYSNAME is 19 characters wide here.
+ISID_FDB = """\
+============================================================================================================================================
+                                                              I-SID Fdb Table
+============================================================================================================================================
+I-SID     STATUS     MAC-ADDRESS        INTERFACE        TYPE       DEST-MAC           BVLAN DEST-SYSNAME       AREA-ROLE  AREA-NAME
+--------------------------------------------------------------------------------------------------------------------------------------------
+15999999  learned    0c:22:ce:9d:01:00  Port-1/1         NON-LOCAL  0c:22:ce:9d:00:84  4051  dc1-row04-rack11-leaf-02 HOME   area-one
+"""
+
+
+def test_a_long_dest_sysname_does_not_swallow_the_area_role() -> None:
+    """This is the table `--verify-migration --mac-baseline` reads at 03:00 to
+    decide whether a re-patched link came back. A host name longer than its
+    column pushed AREA-ROLE right; the old cut truncated the name and read the
+    remainder as the role, so a decision was made on a wrong record with
+    nothing skipped."""
+    records, skipped = _records("show i-sid mac-address-entry", ISID_FDB)
+    assert not skipped
+    entry = records[0]
+    assert entry.isid == 15999999
+    assert entry.interface == "Port-1/1"
+    assert entry.port == "1/1"
+    assert entry.dest_sysname == "dc1-row04-rack11-leaf-02"
+    assert entry.area_role == "HOME"
+    assert entry.area_name == "area-one"
+    assert entry.bvlan == 4051

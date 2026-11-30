@@ -1,6 +1,10 @@
 from __future__ import annotations
 
-from fabric_weft.tables import Columns, split_tables
+import re
+
+import pytest
+
+from fabric_weft.tables import TEXT, TOKEN, Columns, split_tables
 
 TWO_TABLES = """\
 ====================
@@ -76,3 +80,112 @@ def test_cut_takes_a_word_starting_one_left_of_its_header() -> None:
     columns = Columns.locate("SYSNAME    SYSDESCR", "SYSNAME", "SYSDESCR")
     assert columns.cut("fe-01     5520-24T (9.4.0.0)") == ["fe-01", "5520-24T (9.4.0.0)"]
     assert columns.cut("fe-01      5520-24T") == ["fe-01", "5520-24T"]
+
+
+# --------------------------------------------------------------------------- #
+# Spill-tolerant columns
+#
+# Fabric Engine pads a value to its column but never cuts it: a value longer
+# than its column pushes the NEXT value right, and the columns after that snap
+# back to their header offset as soon as there is room. Cutting at header
+# offsets splits such a value in two and produces a confidently wrong record
+# with nothing skipped - the one failure mode decision 0005 says cannot
+# happen. `shapes` makes a column end where its value ends.
+# --------------------------------------------------------------------------- #
+
+# A real 8.x `show i-sid` shape: the port list is wider than its column, so it
+# has pushed the MLT cell right while ORIGIN stayed at its header offset.
+ISID_8X = """\
+============================================================
+                         Isid Info
+============================================================
+ISID     ISID          PORT                MLT  ORIGIN
+ID       TYPE   VLANID INTERFACES          ID
+------------------------------------------------------------
+2500695  ELAN   695    1/14,1/15,1/16,1/17,1/18 35   CONFIG
+"""
+
+ISID_LABELS = ("ISID", "TYPE", "VLANID", "INTERFACES", "ID", "ORIGIN")
+ISID_SHAPES = (TOKEN, TOKEN, TOKEN, TOKEN, TOKEN, TOKEN)
+
+
+def test_a_value_that_overflows_its_column_is_not_cut_in_two() -> None:
+    table = split_tables(ISID_8X.splitlines())[0]
+    columns = Columns.locate(table.header, *ISID_LABELS, shapes=ISID_SHAPES)
+    assert columns.cut(table.rows[0]) == [
+        "2500695", "ELAN", "695", "1/14,1/15,1/16,1/17,1/18", "35", "CONFIG"]
+
+
+def test_without_shapes_every_cell_after_the_overflow_is_wrong() -> None:
+    """What the tolerance is for, stated as a test. Cutting at header offsets
+    does not merely lose the end of the port list: the leftover becomes the
+    MLT id, so a PORT NUMBER is read as an MLT, and ORIGIN swallows the real
+    MLT id. Nothing is skipped and nothing looks wrong."""
+    table = split_tables(ISID_8X.splitlines())[0]
+    cells = Columns.locate(table.header, *ISID_LABELS).cut(table.rows[0])
+    assert cells == [
+        "2500695", "ELAN", "695", "1/14,1/15,1/16,1/17,", "1/18", "35   CONFIG"]
+
+
+def test_free_text_keeps_its_spaces_and_stops_at_the_next_column() -> None:
+    header = "ID   NAME                 STATE"
+    row = "7    Server VLAN uplink   up"
+    columns = Columns.locate(header, "ID", "NAME", "STATE",
+                             shapes=(TOKEN, TEXT, TOKEN))
+    assert columns.cut(row) == ["7", "Server VLAN uplink", "up"]
+
+
+def test_free_text_that_runs_across_the_next_column_ends_at_its_own_space() -> None:
+    """A name longer than its column pushes the next value right instead of
+    being cut: 'Server-VLAN-uplink-very-long' must come back whole."""
+    header = "ID   NAME             STATE"
+    row = "7    Server-VLAN-uplink-very-long up"
+    columns = Columns.locate(header, "ID", "NAME", "STATE",
+                             shapes=(TOKEN, TEXT, TOKEN))
+    assert columns.cut(row) == ["7", "Server-VLAN-uplink-very-long", "up"]
+
+
+def test_an_empty_shaped_cell_comes_back_empty_and_does_not_eat_the_next() -> None:
+    header = "ID   MLT  ORIGIN"
+    row = "7         CONFIG"
+    columns = Columns.locate(header, "ID", "MLT", "ORIGIN",
+                             shapes=(TOKEN, TOKEN, TOKEN))
+    assert columns.cut(row) == ["7", "", "CONFIG"]
+
+
+def test_the_last_column_still_takes_the_rest_of_the_line() -> None:
+    header = "ID   NAME   DESCR"
+    row = "7    srv-a  a long free-text description, commas and all"
+    columns = Columns.locate(header, "ID", "NAME", "DESCR",
+                             shapes=(TOKEN, TOKEN, TEXT))
+    assert columns.cut(row)[2] == "a long free-text description, commas and all"
+
+
+def test_a_shape_of_the_parsers_own_is_honoured() -> None:
+    """Not every column is one word: a VLAN list is 'digits, commas and
+    dashes' and must not swallow the name beside it."""
+    vlan_list = re.compile(r"[\d,\-]+")
+    header = "MLT  VLANIDS          NAME"
+    row = "35   4051,4052,100-104 MLT035.srv"
+    columns = Columns.locate(header, "MLT", "VLANIDS", "NAME",
+                             shapes=(TOKEN, vlan_list, TEXT))
+    assert columns.cut(row) == ["35", "4051,4052,100-104", "MLT035.srv"]
+
+
+def test_shapes_and_labels_must_match_in_number() -> None:
+    """A missing shape is a programming error, and guessing which column it
+    belongs to would silently mis-cut every row of that table."""
+    with pytest.raises(ValueError, match="one shape per column"):
+        Columns.locate("ID  NAME", "ID", "NAME", shapes=(TOKEN,))
+
+
+def test_cut_rows_still_folds_continuation_lines_with_shapes() -> None:
+    """The two tolerances are independent and have to compose: a port list
+    broken across two lines AND overflowing its column."""
+    header = "ISID     PORT                MLT"
+    rows = ["2500695  1/14,1/15,1/16,1/17, 35",
+            "                  1/18,1/19"]
+    columns = Columns.locate(header, "ISID", "PORT", "MLT",
+                             shapes=(TOKEN, TOKEN, TOKEN))
+    assert columns.cut_rows(rows) == [
+        ["2500695", "1/14,1/15,1/16,1/17,1/18,1/19", "35"]]
