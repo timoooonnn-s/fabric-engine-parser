@@ -61,6 +61,24 @@ EMPTY_ON_PURPOSE = {
 }
 
 
+# Commands that are empty in EVERY GNS3 lab, so listing them per folder would
+# just repeat the same line 19 times. No lab ever had a DvR instance: each of
+# those captures is the single line 'There is no DVR instance.', which
+# `parsers/dvr.py` reads as no records with nothing skipped - that is the
+# normal answer on a Leaf, not an error. Scoped to the lab folders on purpose:
+# `shapes-unverified/show_dvr_interfaces.txt` DOES have rows, and the rule that
+# a fixture must produce records is what proves the parser reads them.
+EMPTY_IN_EVERY_LAB = {"show_dvr_interfaces"}
+_LAB_PREFIX = "fe-9.4-gns3"
+
+
+def empty_on_purpose(capture: Path) -> bool:
+    if f"{capture.parent.name}/{capture.stem}" in EMPTY_ON_PURPOSE:
+        return True
+    return (capture.stem in EMPTY_IN_EVERY_LAB
+            and capture.parent.name.startswith(_LAB_PREFIX))
+
+
 def command_of(capture: Path) -> str:
     return capture.stem.replace("_", " ")
 
@@ -84,8 +102,8 @@ def test_capture_matches_golden(capture: Path, request: pytest.FixtureRequest) -
         golden.write_text(actual)
     assert golden.exists(), f"no golden file, run: pytest --update-golden ({golden.name})"
     assert actual == golden.read_text()
-    if f"{capture.parent.name}/{capture.stem}" in EMPTY_ON_PURPOSE:
-        assert not result.records, "listed in EMPTY_ON_PURPOSE but has records"
+    if empty_on_purpose(capture):
+        assert not result.records, "listed as empty on purpose but has records"
     else:
         assert result.records, "a fixture should contain at least one record"
 

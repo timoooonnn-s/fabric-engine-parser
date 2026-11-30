@@ -366,3 +366,66 @@ def parse_port_l1_config(output: Output) -> Iterator[PortL1Config]:
         )
 
     yield from output.build_each(map(columns.cut, table.rows), build)
+
+
+@dataclass(frozen=True, slots=True)
+class PortAutoSense:
+    """One port's auto-sense settings and what auto-sense has made of it."""
+
+    port: str
+    enabled: bool  # AUTO-SENSE STATUS
+    # AUTO-SENSE STATE, as the switch spells it: 'DOWN' on a factory-default
+    # port with nothing on it, 'OFF' once auto-sense is disabled, and the
+    # fabric/voice/data states it moves to once it recognises a neighbour.
+    # An open vocabulary, so it is kept as printed (decision 0004) - a state
+    # nobody recognises must not read as 'nothing happened'.
+    state: str
+    data_isid: int | None  # the I-SID an auto-sensed data port is put into
+    wait_interval_seconds: int | None
+    no_nni: bool | None  # auto-sense may not turn this port into an NNI
+
+
+@parser("show interfaces gigabitethernet auto-sense", arguments=PORT_LIST)
+def parse_port_auto_sense(output: Output) -> Iterator[PortAutoSense]:
+    """`show interfaces gigabitEthernet auto-sense` (9.x) -> one record per port.
+
+    Every port, not only the ones where auto-sense is on: which ports it is OFF
+    on is the answer a check before pasting a config needs. A port left in
+    auto-sense refuses to become an MLT member, and a port auto-sense has
+    turned into a fabric link says so in STATE.
+
+    `gaps=True`, and this is not optional: the real 9.4 output puts a BLANK
+    LINE after every twelfth row (a page break, at ports 1/12 and 1/24 of a
+    26-port node). Without it the table body ended at the first gap and ports
+    1/13-1/26 were dropped with `complete=True` - exactly the silent loss this
+    library is supposed not to have. Found by comparing against
+    `switch-migrator`'s whitespace parser on the same capture while retiring
+    it: 26 ports against 12.
+
+    Auto-sense is 9.x only. What an 8.x box answers to this command is NOT
+    captured anywhere - `switch-migrator` reads it with `absent_ok`, so it has
+    never had to know. If 8.x refuses it with a '%' line, `Output` raises a
+    `DeviceError` before this parser runs; if it answers something else, this
+    reports no table rather than guessing.
+    """
+    table = output.table("STATUS", "STATE", "NO-NNI", gaps=True)
+    if table is None:
+        return
+    labels = ["NUM", "STATUS", "STATE", "PORT-DATA-ISID", "PORT-WAIT-INTERVAL", "NO-NNI"]
+    columns = Columns.locate(table.header, *labels,
+                             shapes=tuple(TOKEN for _ in labels))
+
+    def build(cells: list[str]) -> PortAutoSense:
+        number, status, state, data_isid, wait, no_nni = cells
+        if not state:
+            raise ValueError("line does not have the expected format")
+        return PortAutoSense(
+            port=port(number),
+            enabled=flag(status),
+            state=state,
+            data_isid=optional_int(data_isid),
+            wait_interval_seconds=optional_int(wait),
+            no_nni=flag(no_nni) if optional(no_nni) else None,
+        )
+
+    yield from output.build_each(columns.cut_rows(table.rows), build)

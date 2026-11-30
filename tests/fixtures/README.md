@@ -20,6 +20,8 @@ reconstruction are not the same evidence. Only a real capture proves a parser.
 | `fe-9.4-gns3-lab4-fe-01/`, `…-fe-02/` | fe-01 and fe-02 on 2026-11-22 after global `lacp enable`: MLT 10 up with members 1/5–1/6 and the other switch as LACP partner. Enabling LACP also added `vlacp enable` and dropped `vlan mlt 50 10`, so MLT 10 is an access MLT without VLANs here. | **Real** |
 | `fe-9.4-gns3-lab5-fe-01/`, `…-fe-02/` | fe-01 and fe-02 on 2026-11-22 after `vlan mlt 50 10` and an attempt at `mlt 10 encapsulation dot1q` (LACP off, change, LACP on). The encapsulation did not stick: MLT 10 is an access LACP MLT carrying VLAN 50 untagged on 1/5–1/6. | **Real** |
 | `fe-9.4-gns3-lab6-fe-01/` … `fe-04/` | All four on 2026-11-22 after a clean rebuild from `tools/lab/` (build 2). MLT 10 is a trunk LACP MLT; MLT 20 is an SMLT whose links ended up between fe-01 and fe-02 (a leftover cable), so fe-03's MLT 20 and VRF blue VLAN 103 are down; the vIST lines did not take, so there is no vIST. `tools/lab/README.md` records what worked and what did not. | **Real** |
+| `fe-9.4-gns3-factory/` | `show interfaces gigabitEthernet auto-sense` from the switch-migrator GNS3 lab on 2026-11-28, 9.4.0.0, on a **factory-default** node: auto-sense Enable on every port, STATE `DOWN`. Copied from `switch-migrator/tests/fixtures/voss_94_lab3/factory_*`. The only capture with auto-sense ON, so it is in `BUNDLED_CAPTURES`. | **Real** |
+| `fe-9.4-gns3-r2-node-a/` | the same command on the same lab (round 2, 2026-11-28) **after auto-sense was switched off by hand** - Disable / `OFF` on every port. That is how the data centre runs: auto-sense is for ZTP only. Copied from `switch-migrator/tests/fixtures/voss_94_lab3/r2_node-a_*`. | **Real** |
 | `fe-9.4-gns3-r4-node-a/`, `fe-9.4-gns3-r5-node-a/` | `show i-sid mac-address-entry` from the switch-migrator GNS3 lab (rounds 4 and 5, 2026-11-29, 9.4.0.0, auto-sense off, fabric built by hand). r4: no fabric yet, empty (`EMPTY_ON_PURPOSE`). r5: one NON-LOCAL row (node-b's onboarding MAC). Copied from `switch-migrator/tests/fixtures/voss_94_lab3/r4_*`, `r5_*`. | **Real** |
 
 ## Changes made while copying
@@ -28,6 +30,17 @@ reconstruction are not the same evidence. Only a real capture proves a parser.
   were replaced with `core-sw-a`, `core-sw-b`, `dist-sw-02` and `access-sw-1`, padded
   to the same width so every column stays where it was. Nothing else was changed.
 - File names now follow the rule above (`show_vlan_i_sid` → `show_vlan_i-sid`).
+- `shapes-unverified/show_dvr_interfaces.txt`: copied from
+  `switch-migrator/tests/fixtures/voss/`, unchanged. It is the **only** capture
+  anywhere with DvR interface rows in it - every real lab capture of
+  `show dvr interfaces` is the single line `There is no DVR instance.`, because
+  no GNS3 lab ever had a DvR instance. So `parsers/dvr.py` reads the empty
+  answer against 19 real captures and its row layout against this one shape-only
+  file. A real Controller capture would be worth having (it is part of C1/C2).
+- `fe-9.4-gns3-factory/` and `fe-9.4-gns3-r2-node-a/` hold one command each: the
+  two auto-sense states. They are kept apart rather than merged into one folder
+  because they are two different switch states, and a folder here means "one
+  source, one moment".
 
 The lab configs from build 2 on (`fe-9.4-gns3-lab6-*`) are in `tools/lab/`, so those
 captures can be traced to the exact config that produced them.

@@ -1,0 +1,210 @@
+[
+  {
+    "port": "1/1",
+    "enabled": false,
+    "state": "OFF",
+    "data_isid": null,
+    "wait_interval_seconds": 35,
+    "no_nni": false
+  },
+  {
+    "port": "1/2",
+    "enabled": false,
+    "state": "OFF",
+    "data_isid": null,
+    "wait_interval_seconds": 35,
+    "no_nni": false
+  },
+  {
+    "port": "1/3",
+    "enabled": false,
+    "state": "OFF",
+    "data_isid": null,
+    "wait_interval_seconds": 35,
+    "no_nni": false
+  },
+  {
+    "port": "1/4",
+    "enabled": false,
+    "state": "OFF",
+    "data_isid": null,
+    "wait_interval_seconds": 35,
+    "no_nni": false
+  },
+  {
+    "port": "1/5",
+    "enabled": false,
+    "state": "OFF",
+    "data_isid": null,
+    "wait_interval_seconds": 35,
+    "no_nni": false
+  },
+  {
+    "port": "1/6",
+    "enabled": false,
+    "state": "OFF",
+    "data_isid": null,
+    "wait_interval_seconds": 35,
+    "no_nni": false
+  },
+  {
+    "port": "1/7",
+    "enabled": false,
+    "state": "OFF",
+    "data_isid": null,
+    "wait_interval_seconds": 35,
+    "no_nni": false
+  },
+  {
+    "port": "1/8",
+    "enabled": false,
+    "state": "OFF",
+    "data_isid": null,
+    "wait_interval_seconds": 35,
+    "no_nni": false
+  },
+  {
+    "port": "1/9",
+    "enabled": false,
+    "state": "OFF",
+    "data_isid": null,
+    "wait_interval_seconds": 35,
+    "no_nni": false
+  },
+  {
+    "port": "1/10",
+    "enabled": false,
+    "state": "OFF",
+    "data_isid": null,
+    "wait_interval_seconds": 35,
+    "no_nni": false
+  },
+  {
+    "port": "1/11",
+    "enabled": false,
+    "state": "OFF",
+    "data_isid": null,
+    "wait_interval_seconds": 35,
+    "no_nni": false
+  },
+  {
+    "port": "1/12",
+    "enabled": false,
+    "state": "OFF",
+    "data_isid": null,
+    "wait_interval_seconds": 35,
+    "no_nni": false
+  },
+  {
+    "port": "1/13",
+    "enabled": false,
+    "state": "OFF",
+    "data_isid": null,
+    "wait_interval_seconds": 35,
+    "no_nni": false
+  },
+  {
+    "port": "1/14",
+    "enabled": false,
+    "state": "OFF",
+    "data_isid": null,
+    "wait_interval_seconds": 35,
+    "no_nni": false
+  },
+  {
+    "port": "1/15",
+    "enabled": false,
+    "state": "OFF",
+    "data_isid": null,
+    "wait_interval_seconds": 35,
+    "no_nni": false
+  },
+  {
+    "port": "1/16",
+    "enabled": false,
+    "state": "OFF",
+    "data_isid": null,
+    "wait_interval_seconds": 35,
+    "no_nni": false
+  },
+  {
+    "port": "1/17",
+    "enabled": false,
+    "state": "OFF",
+    "data_isid": null,
+    "wait_interval_seconds": 35,
+    "no_nni": false
+  },
+  {
+    "port": "1/18",
+    "enabled": false,
+    "state": "OFF",
+    "data_isid": null,
+    "wait_interval_seconds": 35,
+    "no_nni": false
+  },
+  {
+    "port": "1/19",
+    "enabled": false,
+    "state": "OFF",
+    "data_isid": null,
+    "wait_interval_seconds": 35,
+    "no_nni": false
+  },
+  {
+    "port": "1/20",
+    "enabled": false,
+    "state": "OFF",
+    "data_isid": null,
+    "wait_interval_seconds": 35,
+    "no_nni": false
+  },
+  {
+    "port": "1/21",
+    "enabled": false,
+    "state": "OFF",
+    "data_isid": null,
+    "wait_interval_seconds": 35,
+    "no_nni": false
+  },
+  {
+    "port": "1/22",
+    "enabled": false,
+    "state": "OFF",
+    "data_isid": null,
+    "wait_interval_seconds": 35,
+    "no_nni": false
+  },
+  {
+    "port": "1/23",
+    "enabled": false,
+    "state": "OFF",
+    "data_isid": null,
+    "wait_interval_seconds": 35,
+    "no_nni": false
+  },
+  {
+    "port": "1/24",
+    "enabled": false,
+    "state": "OFF",
+    "data_isid": null,
+    "wait_interval_seconds": 35,
+    "no_nni": false
+  },
+  {
+    "port": "1/25",
+    "enabled": false,
+    "state": "OFF",
+    "data_isid": null,
+    "wait_interval_seconds": 35,
+    "no_nni": false
+  },
+  {
+    "port": "1/26",
+    "enabled": false,
+    "state": "OFF",
+    "data_isid": null,
+    "wait_interval_seconds": 35,
+    "no_nni": false
+  }
+]

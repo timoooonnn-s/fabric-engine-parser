@@ -13,13 +13,16 @@ Every parser can also be called directly, e.g. `parse_mlts(text)`.
 
 from fabric_weft.errors import DeviceError, ParseError, UnknownCommandError, WeftError
 from fabric_weft.parsers.config import ConfigCommand, parse_running_config
+from fabric_weft.parsers.dvr import DvrInterface, parse_dvr_interfaces
 from fabric_weft.parsers.interfaces import (
+    PortAutoSense,
     PortInterface,
     PortIsid,
     PortL1Config,
     PortName,
     PortState,
     PortVlans,
+    parse_port_auto_sense,
     parse_port_interfaces,
     parse_port_isids,
     parse_port_l1_config,
@@ -110,6 +113,7 @@ __all__ = [
     "ArpEntry",
     "ConfigCommand",
     "DeviceError",
+    "DvrInterface",
     "IpInterface",
     "IpRoute",
     "Isid",
@@ -129,6 +133,7 @@ __all__ = [
     "MltBinding",
     "ParseError",
     "ParseResult",
+    "PortAutoSense",
     "PortBinding",
     "PortInterface",
     "PortIsid",
@@ -155,6 +160,7 @@ __all__ = [
     "find_parser",
     "parse",
     "parse_arp_entries",
+    "parse_dvr_interfaces",
     "parse_ip_interfaces",
     "parse_ip_routes",
     "parse_isid_mac_entries",
@@ -170,6 +176,7 @@ __all__ = [
     "parse_lldp_summary",
     "parse_mac_entries",
     "parse_mlts",
+    "parse_port_auto_sense",
     "parse_port_interfaces",
     "parse_port_isids",
     "parse_port_l1_config",

@@ -73,6 +73,10 @@ BUNDLED_CAPTURES = (
     "fe-9.4-gns3-lab6-fe-01",
     "fe-9.4-gns3-lab6-fe-04",
     "fe-9.4-gns3-r5-node-a",
+    # the only capture of `show interfaces gigabitEthernet auto-sense` with
+    # auto-sense ON, which is the state a switch arrives in from ZTP and the
+    # one a check before pasting has to recognise
+    "fe-9.4-gns3-factory",
 )
 _KEPT = "|".join(re.escape(name) for name in BUNDLED_CAPTURES)
 PARTS = (

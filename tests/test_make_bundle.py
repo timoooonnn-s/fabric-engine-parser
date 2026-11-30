@@ -108,13 +108,20 @@ def test_only_real_capture_sets_ship_and_they_cover_every_command(
     bundle: tuple[ModuleType, Path],
 ) -> None:
     """The bundle carries a few real capture sets, not the archive - and still a
-    fixture for every command any set has, so no parser goes untested on site."""
+    fixture for every command any set has, so no parser goes untested on site.
+
+    Measured against what is IN GIT, because that is what the bundle is built
+    from: `part_files` lists `git ls-files` and prints anything untracked as
+    "not included - commit it to ship it". A capture added to the working tree
+    but not yet committed cannot be shipped and is not this test's business;
+    once it is committed, its command has to be covered like every other.
+    """
     mb, _ = bundle
     shipped = mb.part_files(mb.PARTS[0])
     fixtures = [n for n in shipped if n.startswith("tests/fixtures/")]
     sets = {n.split("/")[2] for n in fixtures if n.count("/") >= 3}
-    assert sets == set(mb.BUNDLED_CAPTURES)
-    archive = ROOT / "tests" / "fixtures"
-    every_command = {p.name for p in archive.glob("*/*.txt")}
+    assert sets <= set(mb.BUNDLED_CAPTURES)
+    tracked = set(mb._git(ROOT, "ls-files", "tests/fixtures"))
+    every_command = {Path(n).name for n in tracked if n.endswith(".txt")}
     shipped_commands = {Path(n).name for n in fixtures if n.endswith(".txt")}
     assert sorted(every_command - shipped_commands) == []

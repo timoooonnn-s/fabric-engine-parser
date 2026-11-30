@@ -230,3 +230,56 @@ def test_a_long_dest_sysname_does_not_swallow_the_area_role() -> None:
     assert entry.area_role == "HOME"
     assert entry.area_name == "area-one"
     assert entry.bvlan == 4051
+
+
+# --------------------------------------------------------------------------- #
+# show dvr interfaces: the answer on a switch that has no DvR instance
+# --------------------------------------------------------------------------- #
+
+NO_DVR = """\
+************************************************************************************
+\t\tCommand Execution Time: Sun Nov 22 11:56:22 2026 UTC
+************************************************************************************
+There is no DVR instance.
+"""
+
+
+def test_no_dvr_instance_is_not_an_error_and_not_a_skipped_line() -> None:
+    """Every DvR command on a Leaf answers this, and a Leaf is most of the
+    fabric. Letting `output.table` report it as a missing table would make
+    `complete=False` the normal state of a healthy switch, and then a
+    `complete=False` that matters would be read as background noise.
+
+    The 19 lab captures pin the same thing through their golden files; this
+    states the reason.
+    """
+    result = parse("show dvr interfaces", NO_DVR)
+    assert list(result) == []
+    assert result.complete
+    assert result.skipped == ()
+
+
+# --------------------------------------------------------------------------- #
+# show interfaces gigabitEthernet auto-sense: the page break
+# --------------------------------------------------------------------------- #
+
+def test_auto_sense_rows_survive_the_page_break_after_every_twelfth() -> None:
+    """The real 9.4 output puts a blank line after every twelfth row. A blank
+    line normally ends a table body, so without `gaps=True` the parser stopped
+    at port 1/12 and dropped 1/13-1/26 with `complete=True` - and the golden
+    file written at that moment pinned the loss as correct.
+
+    Caught by comparing the new parser against the whitespace parser it
+    replaces, on the same capture: 26 ports against 12. Which is why a
+    consumer is never migrated on the new parser's word alone.
+    """
+    text = (FIXTURES / "fe-9.4-gns3-factory"
+            / "show_interfaces_gigabitethernet_auto-sense.txt").read_text()
+    result = parse("show interfaces gigabitethernet auto-sense", text)
+    records = list(result)
+    assert result.complete
+    assert [r.port for r in records] == [f"1/{n}" for n in range(1, 27)]
+    # the rows after both page breaks are real rows, not header leftovers
+    assert {r.state for r in records} == {"DOWN"}
+    assert all(r.enabled for r in records)
+    assert {r.wait_interval_seconds for r in records} == {35}
