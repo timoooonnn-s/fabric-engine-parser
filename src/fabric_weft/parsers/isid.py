@@ -10,7 +10,16 @@ from dataclasses import dataclass
 from fabric_weft.output import Output, fullmatch
 from fabric_weft.registry import parser
 from fabric_weft.tables import TEXT, TOKEN, Columns
-from fabric_weft.values import mac, nickname, optional, optional_int, port_of, ports, system_id
+from fabric_weft.values import (
+    id_list,
+    mac,
+    nickname,
+    optional,
+    optional_int,
+    port_of,
+    ports,
+    system_id,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -180,14 +189,23 @@ def _isid(
         isid=int(isid),
         isid_type=isid_type,
         port_bindings=tuple(
-            PortBinding(single, vid) for vid, member in port_bindings for single in ports(member)
+            PortBinding(single, vid)
+            for vid, member in port_bindings
+            # membership, as in `show vlan members` (decision 0020)
+            for single in ports(member, guess_channels=True)
         ),
-        mlt_bindings=tuple(MltBinding(int(mlt), vid) for vid, mlt in mlt_bindings),
+        # an MLT binding may name a RANGE: 'c2200:401-402' is `c-vid 2200` on
+        # both MLT 401 and MLT 402 (9.4 lab3, after the paste). `int()` on the
+        # whole cell lost the entire I-SID - its name, its c-vid and every port
+        # endpoint - over two MLTs it could have placed.
+        mlt_bindings=tuple(
+            MltBinding(single, vid) for vid, mlt in mlt_bindings for single in id_list(mlt)
+        ),
         origin=origin,
         name=name,
         vlan_id=vlan_id,
-        vlan_member_ports=ports(",".join(member_ports)),
-        vlan_member_mlts=tuple(int(mlt) for mlt in member_mlts),
+        vlan_member_ports=ports(",".join(member_ports), guess_channels=True),
+        vlan_member_mlts=id_list(",".join(member_mlts)),
     )
 
 
@@ -206,9 +224,18 @@ def parse_spbm_isids(output: Output) -> Iterator[SpbmIsid]:
     if table is None:
         return
     labels = ["ISID", "SOURCE", "VLAN", "SYSID", "TYPE", "HOST_NAME"]
+    # HOST_NAME is a switch name and switch names are long: on 9.x, where
+    # ISID NAME follows it, a plain cut at the next column's start lost the end
+    # of one - 'gx-11-s72-p1-core-distribution-01' came back without its '01'.
+    # It is who ADVERTISES the service, so a truncated one matches no switch in
+    # the fabric comparison. TOKEN takes the whole run however far it spills
+    # (decision 0018); the two NAME columns are TEXT because a name there may
+    # contain spaces.
+    shapes: list[re.Pattern[str] | None] = [TOKEN] * 6
     if table.has_columns("AREA"):  # 9.x
         labels += ["ISID", "AREA", "AREA"]
-    columns = Columns.locate(table.header, *labels)
+        shapes += [TEXT, TOKEN, TEXT]
+    columns = Columns.locate(table.header, *labels, shapes=shapes)
 
     def build(cells: list[str]) -> SpbmIsid:
         isid, source, bvlan, system, origin, host, *names = cells

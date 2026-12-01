@@ -120,11 +120,30 @@ _INTERFACE_ROW = re.compile(
     r"(?P<link_trap>\S+)\s+(?P<port_lock>\S+)\s+(?P<mtu>\d+)\s+(?P<mac>\S+)\s+"
     r"(?P<admin>\S+)\s+(?P<oper>\S+)"
 )
-_STATE_COLUMNS = (
-    rf"(?P<port>{PORT})\s+(?P<admin>\S+)\s+(?P<oper>\S+)"
-    r"(?:\s+(?P<reason>.*?))?(?:\s+(?P<changed>\d\d/\d\d/\d\d \d\d:\d\d:\d\d))?"
-)
-_STATE_ROW = re.compile(_STATE_COLUMNS)
+# `show interfaces gigabitEthernet state`: PORT NUM, ADMINSTATUS, PORTSTATE,
+# then REASON (free text - 'who or what changed the state last'), then DATE,
+# then on 9.x FA/Flex UNI.
+#
+# The DATE is anchored on the RIGHT, in a pattern of its own that is tried
+# first. It used to be an optional group after `(?P<reason>.*?)`, which meant a
+# date in any shape this pattern did not know became part of REASON instead:
+# `reason='--            11/22/2026 11:51:53'`, `changed_at=None`, no error and
+# `complete` still True - a record that says the port's last state change was
+# never recorded. 0005 says an unknown value never turns silently into a wrong
+# one, so a row with something date-shaped where the date belongs that this
+# parser cannot read is reported instead.
+_STATE_BASE = rf"(?P<port>{PORT})\s+(?P<admin>\S+)\s+(?P<oper>\S+)"
+_STATE_REASON = r"(?:\s+(?P<reason>\S.*?))?"
+_STATE_DATE = r"\d{1,2}/\d{1,2}/(?:\d{4}|\d{2})\s+\d{1,2}:\d{2}:\d{2}"
+# two digits or four: a release that prints the year in full is read, not refused
+_STATE_LAYOUTS = ("%m/%d/%y %H:%M:%S", "%m/%d/%Y %H:%M:%S")
+# anything left in REASON that looks like somebody's idea of a date. A clock is
+# the surest sign: every value this column prints carries a time, and no REASON
+# ever does - they are words like 'SSH', 'CLI' and '--'.
+_DATE_SHAPED = re.compile(
+    r"\d{1,2}:\d{2}:\d{2}|\d{1,2}\s*/\s*\d{1,2}\s*/\s*\d{2,4}|\d{4}-\d{1,2}-\d{1,2}")
+_STATE_ROW = re.compile(rf"{_STATE_BASE}{_STATE_REASON}\s+(?P<changed>{_STATE_DATE})")
+_STATE_NO_DATE = re.compile(_STATE_BASE + _STATE_REASON)
 _PORT_VLANS_COLUMNS = (
     rf"(?P<port>{PORT})\s+(?P<tagging>\S+)\s+(?P<discard_tagged>\S+)\s+(?P<discard_untagged>\S+)\s+"
     r"(?P<default_vlan>\d+)\s+(?P<vlans>[\d,]+)\s+(?P<port_type>\S+)\s+(?P<untag_default>\S+)\s+"
@@ -132,7 +151,10 @@ _PORT_VLANS_COLUMNS = (
 )
 _PORT_VLANS_ROW = re.compile(_PORT_VLANS_COLUMNS)
 _PORT_VLANS_ROW_9X = re.compile(_PORT_VLANS_COLUMNS + r"\s+(?P<flex_uni>\S+)")
-_STATE_ROW_9X = re.compile(_STATE_COLUMNS + r"\s+(?P<flex_uni>\S+)")  # 9.x adds FA/Flex UNI
+_FLEX_UNI = r"\s+(?P<flex_uni>\S+)"            # 9.x adds FA/Flex UNI
+_STATE_ROW_9X = re.compile(
+    rf"{_STATE_BASE}{_STATE_REASON}\s+(?P<changed>{_STATE_DATE}){_FLEX_UNI}")
+_STATE_NO_DATE_9X = re.compile(_STATE_BASE + _STATE_REASON + _FLEX_UNI)
 
 
 @parser(
@@ -215,20 +237,42 @@ def parse_port_states(output: Output) -> Iterator[PortState]:
     if table is None:
         return
     has_flex_uni = table.has_columns("FA/FLEX")
-    pattern = _STATE_ROW_9X if has_flex_uni else _STATE_ROW
+    dated = _STATE_ROW_9X if has_flex_uni else _STATE_ROW
+    undated = _STATE_NO_DATE_9X if has_flex_uni else _STATE_NO_DATE
 
     def build(row: str) -> PortState:
-        cells = fullmatch(pattern, row)
+        line = row.rstrip()
+        cells = dated.fullmatch(line) or fullmatch(undated, line)
+        reason = " ".join((cells["reason"] or "").split())
+        if reason and set(reason) <= {"-", " "}:
+            reason = ""              # REASON and an empty DATE, both printed '--'
+        changed = cells.groupdict().get("changed")
+        if changed is None and _DATE_SHAPED.search(reason):
+            raise ValueError(
+                f"the DATE column of this row is not a date this parser reads: "
+                f"{reason!r} - the port's last state change would be lost")
         return PortState(
             port=cells["port"],
             admin_up=flag(cells["admin"]),
             oper_up=flag(cells["oper"]),
-            reason=optional(cells["reason"] or ""),
-            changed_at=timestamp(cells["changed"] or ""),
+            reason=optional(reason),
+            changed_at=_state_time(changed),
             flex_uni=flag(cells["flex_uni"]) if has_flex_uni else None,
         )
 
     yield from output.build_each(table.rows, build)
+
+
+def _state_time(cell: str | None) -> datetime | None:
+    """The DATE column, in either of the two year spellings a release may use."""
+    if not cell:
+        return None
+    for layout in _STATE_LAYOUTS[:-1]:
+        try:
+            return timestamp(cell, layout)
+        except ValueError:
+            continue
+    return timestamp(cell, _STATE_LAYOUTS[-1])
 
 
 def _vlan_ids(cell: str) -> tuple[int, ...]:

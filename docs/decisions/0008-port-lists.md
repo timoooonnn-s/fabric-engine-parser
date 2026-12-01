@@ -1,5 +1,10 @@
 # 0008 · How port lists are expanded
 
+> **Rule 2 is superseded by [0020](0020-channel-guessing-is-the-callers-choice.md)**
+> (2026-11-30): the guess is no longer unconditional. It is what a caller asks
+> for with `ports(..., guess_channels=True)`, which membership lists do and
+> lists of MLT members do not. Rules 1 and 3 below are unchanged.
+
 - **Status:** accepted
 - **Date:** 2026-11-21 · **Proposed by:** Vera · **Objection:** Kurt (on rule 3)
 

@@ -16,13 +16,14 @@ port lists and human-typed port names prints.
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
-from fabric_weft import parse
+from fabric_weft import SkippedLine, parse
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
 
-def _records(command: str, text: str) -> tuple[list, tuple]:
+def _records(command: str, text: str) -> tuple[list[Any], tuple[SkippedLine, ...]]:
     result = parse(command, text)
     return list(result), result.skipped
 
@@ -283,3 +284,44 @@ def test_auto_sense_rows_survive_the_page_break_after_every_twelfth() -> None:
     assert {r.state for r in records} == {"DOWN"}
     assert all(r.enabled for r in records)
     assert {r.wait_interval_seconds for r in records} == {35}
+
+
+# --------------------------------------------------------------------------- #
+# show isis spbm i-sid all (9.x)
+# --------------------------------------------------------------------------- #
+# Header and rows copied from switch-migrator's
+# tests/fixtures/voss_94_lab3/fe-02_show_isis_spbm_i_sid_all.txt, which is a
+# real 9.4 capture - of a lab whose core switch has a 33-character name, and
+# therefore the only capture in either repository where HOST_NAME overflows its
+# column. Nothing in THIS repository's corpus can show it: 561 golden rows
+# carry a host name and the longest is 21 characters.
+SPBM_ISID_9X = """\
+                                                                              SPBM ISID INFO
+==============================================================================================================
+ISID      SOURCE NAME    VLAN   SYSID                TYPE         HOST_NAME                      ISID NAME                        AREA       AREA NAME
+--------------------------------------------------------------------------------------------------------------
+15999999  0.00.12        4051   0c8b.dbdf.0084       config       fe-02                          Onboarding I-SID                 HOME
+15999999  0.00.11        4051   0cf1.32f1.0084       discover     gx-11-s72-p1-core-distribution-01 Onboarding I-SID                 HOME
+"""
+
+
+def test_a_host_name_longer_than_its_column_keeps_its_end() -> None:
+    """HOST_NAME is which node ADVERTISES the I-SID, and switch names are long.
+
+    Cut at the next column's start it lost its end -
+    'gx-11-s72-p1-core-distribution-01' came back as
+    'gx-11-s72-p1-core-distribution-' - and a truncated name matches no switch
+    in a fabric comparison, so the service looks like it is advertised by
+    nobody. This table was not in decision 0018's opted-in list; it is now.
+    """
+    records, skipped = _records("show isis spbm i-sid all", SPBM_ISID_9X)
+
+    assert skipped == ()
+    assert [r.host_name for r in records] == [
+        "fe-02",
+        "gx-11-s72-p1-core-distribution-01",
+    ]
+    # and the columns after it are still their own
+    assert [r.isid_name for r in records] == ["Onboarding I-SID"] * 2
+    assert [r.area for r in records] == ["HOME"] * 2
+    assert [r.origin for r in records] == ["config", "discover"]

@@ -36,6 +36,38 @@ class Table:
         return all(label.upper() in words for label in labels)
 
 
+class _HeaderBlock:
+    """The title and column lines gathered above a rule.
+
+    Its own type because the rules are not obvious: ONE blank line inside the
+    block does not end it (9.4 prints `show mlt`'s data-path table with a blank
+    line between its stacked title lines and its column line, and losing those
+    title lines lost the whole table), two in a row do, and a footer is never
+    part of it - a sentence glued onto a header makes `has_columns` answer yes
+    to words nobody printed as a column.
+    """
+
+    __slots__ = ("blanks", "lines")
+
+    def __init__(self) -> None:
+        self.lines: list[str] = []
+        self.blanks = 0
+
+    def take(self, line: str) -> None:
+        if not _FOOTER.match(line):
+            self.lines.append(line)
+        self.blanks = 0
+
+    def blank(self) -> None:
+        if self.blanks:
+            self.lines = []
+        self.blanks = 1
+
+    def clear(self) -> None:
+        self.lines = []
+        self.blanks = 0
+
+
 def split_tables(lines: Iterable[str], *, gaps: bool = False) -> list[Table]:
     """Cut the lines into tables. A blank line normally ends a table body.
 
@@ -47,7 +79,7 @@ def split_tables(lines: Iterable[str], *, gaps: bool = False) -> list[Table]:
     tables: list[Table] = []
     title = ""
     header: tuple[str, ...] = ()
-    pending: list[str] = []  # non-blank lines since the last blank line or rule
+    pending = _HeaderBlock()
     rows: list[str] | None = None  # None while not inside a table body
     gap = False  # the previous line was a blank line inside a body (gaps=True)
 
@@ -65,19 +97,19 @@ def split_tables(lines: Iterable[str], *, gaps: bool = False) -> list[Table]:
             tables.append(Table(title, header, tuple(rows)))
             rows = None
             if not rule:
-                pending = []
+                pending.clear()
                 continue
         if rule:
             if rule.group(1) == "=":
-                if pending:
-                    title = " ".join(text.strip() for text in pending)
-            elif pending:
-                header, rows = tuple(pending), []
-            pending = []
+                if pending.lines:
+                    title = " ".join(text.strip() for text in pending.lines)
+            elif pending.lines:
+                header, rows = tuple(pending.lines), []
+            pending.clear()
         elif line.strip():
-            pending.append(line)
+            pending.take(line)
         else:
-            pending = []
+            pending.blank()
 
     if rows is not None:
         tables.append(Table(title, header, tuple(rows)))

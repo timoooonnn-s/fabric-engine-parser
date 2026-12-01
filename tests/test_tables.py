@@ -189,3 +189,48 @@ def test_cut_rows_still_folds_continuation_lines_with_shapes() -> None:
                              shapes=(TOKEN, TOKEN, TOKEN))
     assert columns.cut_rows(rows) == [
         ["2500695", "1/14,1/15,1/16,1/17,1/18,1/19", "35"]]
+
+
+def test_a_header_block_survives_one_blank_line_but_not_two() -> None:
+    """9.4 prints `show mlt`'s data-path table with a blank line between its
+    stacked title lines and its column line. A blank line used to clear the
+    block, so 'WHICH PORTS / PROGRAMMED' never reached the header - and the
+    table was found by `("CREATED", "PROGRAMMED")`, so it was not found at all.
+    What was lost with it is the `PROGRAMMED IN DATA PATH` column, the only
+    member-liveness signal there is on a box that answers no `show interfaces`
+    variant.
+    """
+    lines = [
+        "                             WHICH PORTS",
+        "             WHERE      LOCAL          PROGRAMMED",
+        "",
+        "MLTID NAME   CREATED    PORT MEMBERS   IN DATA PATH",
+        "-------------------------------------------------------",
+        "403   f13    LOCAL      1/3-1/4        LOCAL",
+    ]
+    (table,) = split_tables(lines)
+    assert table.has_columns("CREATED", "PROGRAMMED", "WHICH", "MLTID")
+    assert table.rows == ("403   f13    LOCAL      1/3-1/4        LOCAL",)
+
+    # two blank lines mean the lines above really were something else
+    (far,) = split_tables([lines[0], lines[1], "", "", *lines[3:]])
+    assert far.has_columns("CREATED", "MLTID")
+    assert not far.has_columns("PROGRAMMED")
+
+
+def test_a_footer_is_never_part_of_the_next_header() -> None:
+    """'All 1 out of 1 Total Num of mlt displayed' sits one blank line above the
+    next table's title block, and a header block that survives a blank line
+    would otherwise take it with it - making `has_columns` answer yes to words
+    from a sentence."""
+    (table,) = split_tables([
+        "All 1 out of 1 Total Num of mlt displayed",
+        "",
+        "             WHERE      LOCAL",
+        "MLTID NAME   CREATED    PORT MEMBERS",
+        "-------------------------------------",
+        "403   f13    LOCAL      1/3-1/4",
+    ])
+    assert table.has_columns("WHERE", "CREATED")
+    for word in ("ALL", "TOTAL", "DISPLAYED"):
+        assert not table.has_columns(word)

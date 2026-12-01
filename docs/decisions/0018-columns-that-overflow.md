@@ -96,11 +96,41 @@ fails without its shapes.
   | `show lldp neighbor summary` | remote PORT, SYSNAME, SYSDESCR |
   | `show interfaces gigabitEthernet name` | NAME, DESCRIPTION |
   | `show interfaces gigabitEthernet i-sid` | ORIGIN, NAME |
+  | `show isis spbm i-sid all` | HOST_NAME, ISID NAME, AREA NAME — **added 2026-11-30, see the correction below** |
 
   `show mlt` is **not** in the list and needs nothing: `mlt.py` parses it with
   whitespace regexes, which overflow cannot affect. Every remaining
   `Columns` table (ARP, IP interfaces, IS-IS, SPBM nicknames, port state) is
   still the plain cut.
+
+### Correction (2026-11-30): one table of the night path was missed
+
+`show isis spbm i-sid all` belongs to the migration-night path - it is where
+the fabric comparison learns which node advertises which I-SID - and it was not
+in the list above. Its HOST_NAME column is a switch name, and switch names are
+long: cut at the next column's start,
+`gx-11-s72-p1-core-distribution-01` came back as
+`gx-11-s72-p1-core-distribution-`. A truncated name matches no switch, so the
+service reads as advertised by nobody.
+
+**Nothing in this repository could have found it.** 561 golden rows carry a
+`host_name` and the longest is 21 characters; the column is 31 wide. The only
+capture in either repository where it overflows is switch-migrator's
+`tests/fixtures/voss_94_lab3/fe-02_show_isis_spbm_i_sid_all.txt`, a real 9.4
+capture of a lab whose core switch happens to have a 33-character name - and it
+was found by the comparison switch-migrator runs before retiring one of its own
+parsers (its D27). That rule has now found four defects, two of them of exactly
+this shape.
+
+Opted in with `shapes = [TOKEN] * 6` and, on 9.x, `[TEXT, TOKEN, TEXT]` for
+ISID NAME / AREA / AREA NAME. No golden file moved; pinned by
+`tests/test_column_overflow.py::test_a_host_name_longer_than_its_column_keeps_its_end`.
+
+**The lesson for the next opt-in:** "the whole migration-night path" was a list
+written by reading the parsers, and a list read off by hand is how this one was
+missed. The set that matters is the commands the consumer actually sends on the
+night, which is enumerable from `switch_migrator`'s collectors rather than from
+here.
 - All 665 parsed captures came out **byte-identical** after the opt-ins. A probe
   over the corpus (patching `Columns.cut` to report a cut landing between two
   non-space characters) found **zero** mis-cuts in any real capture, so this is

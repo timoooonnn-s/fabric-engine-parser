@@ -121,10 +121,15 @@ def parse_vlan_members(output: Output) -> Iterator[VlanMembers]:
         vlan_id, members, active, static, *not_allowed = cells
         return VlanMembers(
             vlan_id=int(vlan_id),
-            ports=ports(members),
-            active_ports=ports(active),
-            static_ports=ports(static),
-            not_allowed_ports=ports(not_allowed[0]) if not_allowed else (),
+            # membership, not members: a consumer joins these against the real
+            # port table, so a guessed channel is dropped there and a missing
+            # one silently loses the VLAN (decision 0020)
+            ports=ports(members, guess_channels=True),
+            active_ports=ports(active, guess_channels=True),
+            static_ports=ports(static, guess_channels=True),
+            not_allowed_ports=(
+                ports(not_allowed[0], guess_channels=True) if not_allowed else ()
+            ),
         )
 
     yield from output.build_each(columns.cut_rows(table.rows), build)

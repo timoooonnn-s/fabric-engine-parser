@@ -1,0 +1,76 @@
+[
+  {
+    "isid": 2500695,
+    "isid_type": "ELAN",
+    "port_bindings": [
+      {
+        "port": "1/18",
+        "customer_vid": 695
+      }
+    ],
+    "mlt_bindings": [],
+    "origin": "C  ---  -  ---  -  -  --",
+    "name": "ISID-2500695",
+    "vlan_id": null,
+    "vlan_member_ports": [],
+    "vlan_member_mlts": []
+  },
+  {
+    "isid": 2502200,
+    "isid_type": "ELAN",
+    "port_bindings": [],
+    "mlt_bindings": [
+      {
+        "mlt_id": 401,
+        "customer_vid": 2200
+      },
+      {
+        "mlt_id": 402,
+        "customer_vid": 2200
+      }
+    ],
+    "origin": "C  ---  -  ---  -  -  --",
+    "name": "ISID-2502200",
+    "vlan_id": null,
+    "vlan_member_ports": [],
+    "vlan_member_mlts": []
+  },
+  {
+    "isid": 2510735,
+    "isid_type": "ELAN",
+    "port_bindings": [
+      {
+        "port": "1/20",
+        "customer_vid": 735
+      }
+    ],
+    "mlt_bindings": [],
+    "origin": "C  ---  -  ---  -  -  --",
+    "name": "ISID-2510735",
+    "vlan_id": null,
+    "vlan_member_ports": [],
+    "vlan_member_mlts": []
+  },
+  {
+    "isid": 15999999,
+    "isid_type": "CVLAN",
+    "port_bindings": [],
+    "mlt_bindings": [],
+    "origin": "C  ---  -  ---  -  -  --",
+    "name": "Onboarding I-SID",
+    "vlan_id": 4048,
+    "vlan_member_ports": [],
+    "vlan_member_mlts": []
+  },
+  {
+    "isid": 16777001,
+    "isid_type": "ELAN",
+    "port_bindings": [],
+    "mlt_bindings": [],
+    "origin": "C  ---  -  ---  -  -  --",
+    "name": "FAN-ISID",
+    "vlan_id": null,
+    "vlan_member_ports": [],
+    "vlan_member_mlts": []
+  }
+]

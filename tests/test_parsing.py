@@ -9,6 +9,8 @@ import pytest
 from fabric_weft import (
     DeviceError,
     ParseError,
+    ParseResult,
+    PortState,
     UnknownCommandError,
     find_parser,
     parse,
@@ -362,3 +364,138 @@ def test_one_binding_over_several_ports_keeps_its_customer_vid() -> None:
     ]
     assert [(b.mlt_id, b.customer_vid) for b in elan.mlt_bindings] == [(20, 100), (21, 100)]
     assert elan.vlan_member_ports == ()
+
+
+# The header and the good row are copied verbatim from
+# tests/fixtures/fe-9.4-gns3-lab6-fe-02/show_mlt.txt. The second row is that
+# same row with its MEMBERS cell replaced, in place and at the same width, by a
+# channelized range that crosses parent ports. No capture of an MLT on breakout
+# ports exists anywhere - this is a reconstruction, and decision 0006 asks that
+# it say so rather than sit in tests/fixtures/ looking like evidence. One more
+# change while copying: the switch pads its header lines with trailing spaces
+# and this file may not carry them, so they are gone. The table is found by
+# where its labels START, so nothing here depends on them.
+MLT_ON_BREAKOUT_PORTS = """\
+                                     PORT    MLT   MLT       PORT                                                  VLAN
+MLTID IFINDEX NAME                   TYPE   ADMIN CURRENT   MEMBERS                                   ORIGIN        IDS
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+10    6153    lacp-to-peer          trunk   norm   norm     1/6-1/7                                   CONFIG        50
+20    6163    smlt-breakout          trunk   norm   norm     1/17/1-1/18/4                             CONFIG        50
+"""
+
+
+def test_an_mlt_on_breakout_ports_loses_the_row_rather_than_gaining_members() -> None:
+    """'1/17/1-1/18/4' does not say how many channels port 17 has. Guessed, it
+    is eight members; four of them may not exist, and a member that does not
+    exist is a leg the next comparison looks for and does not find - which
+    reads as a degraded MLT on the one check that says whether a re-patched
+    link came back. So the row is reported instead (decision 0020).
+    """
+    result = parse("show mlt", MLT_ON_BREAKOUT_PORTS)
+
+    assert [(mlt.mlt_id, mlt.members) for mlt in result] == [(10, ("1/6", "1/7"))]
+    assert not result.complete
+    (skipped,) = result.skipped
+    assert "1/17/1-1/18/4" in skipped.reason
+    assert "does not guess" in skipped.reason
+    assert "6163" in skipped.line                 # the row it could not read
+    # and nothing anywhere claims a channel that was never printed
+    assert not [port for mlt in result for port in mlt.members if port.count("/") > 1]
+
+
+# `show interfaces gigabitEthernet state`, header and first row copied from
+# tests/fixtures/shapes-unverified/show_interfaces_gigabitethernet_state.txt
+# (8.x) and tests/fixtures/fe-9.4-gns3-lab3-fe-01/... (9.4). The DATE cells
+# below are reconstructions: no capture shows a release printing the year in
+# full, or printing anything else there (decision 0006).
+_STATE_8X = (
+    "PORT NUM   ADMINSTATUS  PORTSTATE   REASON        DATE\n"
+    "----------------------------------------------------------------------\n"
+)
+_STATE_9X = (
+    "PORT NUM   ADMINSTATUS  PORTSTATE   REASON        DATE               FA/Flex UNI\n"
+    "----------------------------------------------------------------------------------\n"
+)
+
+
+def _states(header: str, *rows: str) -> ParseResult[PortState]:
+    return parse("show interfaces gigabitethernet state", header + "".join(r + "\n" for r in rows))
+
+
+def test_the_date_column_is_read_however_the_release_spells_the_year() -> None:
+    """It used to be an optional group behind `(?P<reason>.*?)`, so a year in
+    full fell through it and into REASON: the record then said the port's last
+    state change was never recorded, with no error and `complete` still True.
+    """
+    result = _states(
+        _STATE_8X,
+        "1/1        up           up          --            03/08/26 08:13:38",
+        "1/2        up           up          --            03/08/2026 08:13:38",
+    )
+    assert result.complete
+    assert [str(port.changed_at) for port in result] == [
+        "2026-03-08 08:13:38",
+        "2026-03-08 08:13:38",
+    ]
+    assert [port.reason for port in result] == [None, None]
+
+
+def test_a_date_this_parser_cannot_read_loses_the_row_and_says_so() -> None:
+    """Anything with a clock in it belongs to DATE: no REASON this column ever
+    prints carries a time - they are words like 'SSH', 'CLI' and '--'. So a
+    shape this parser does not know is reported rather than filed as text.
+    """
+    result = _states(
+        _STATE_8X,
+        "1/1        up           up          --            2026-03-08 08:13:38",
+        "1/2        up           up          SSH           03/08/26 08:13:38",
+    )
+    assert [port.port for port in result] == ["1/2"]       # the good row survives
+    assert not result.complete
+    (skipped,) = result.skipped
+    assert "not a date this parser reads" in skipped.reason
+    assert "2026-03-08 08:13:38" in skipped.reason
+    # the thing that must never happen: a record that quietly says 'never changed'
+    assert not [port for port in result if port.changed_at is None]
+
+
+def test_a_reason_a_release_prints_as_a_word_still_reads_as_one() -> None:
+    result = _states(
+        _STATE_9X,
+        "1/48       down         down        SSH           05/13/26 15:54:53  disable",
+    )
+    (port,) = list(result)
+    assert (port.reason, str(port.changed_at), port.flex_uni) == (
+        "SSH",
+        "2026-05-13 15:54:53",
+        False,
+    )
+
+
+def test_an_empty_reason_and_an_empty_date_are_both_nothing() -> None:
+    """Two columns of '--' used to arrive as one REASON of '--            --'."""
+    result = _states(
+        _STATE_9X,
+        "1/9        up           down        --            --                 disable",
+    )
+    (port,) = list(result)
+    assert (port.reason, port.changed_at) == (None, None)
+    assert result.complete
+
+
+def test_an_isid_binding_may_name_a_range_of_mlts() -> None:
+    """`c2200:401-402` is `c-vid 2200` on MLT 401 AND 402. `int('401-402')`
+    raised and the whole I-SID went with it - its name, its c-vid and every
+    port endpoint - over two MLTs it could have placed. An MLT id is a flat
+    number, so the range needs no guess (0020).
+
+    The capture is the only output anywhere with that shape, which is why it
+    was copied in; `tests/test_fixtures.py` pins the rest of its rows.
+    """
+    capture = (Path(__file__).parent / "fixtures" / "fe-9.4-gns3-r1-after-paste"
+               / "show_i-sid.txt").read_text()
+    isids = {row.isid: row for row in parse("show i-sid", capture)}
+    binding = isids[2502200]
+    assert [(b.mlt_id, b.customer_vid) for b in binding.mlt_bindings] == [
+        (401, 2200), (402, 2200)]
+    assert binding.name == "ISID-2502200"

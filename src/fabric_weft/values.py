@@ -76,22 +76,79 @@ def int_list(cell: str) -> tuple[int, ...]:
     return tuple(int(token) for token in cell.split())
 
 
-def ports(cell: str) -> tuple[str, ...]:
+# a range wider than this is a misread cell, not a list of ids: the widest flat
+# id space Fabric Engine has is the VLAN one, 1-4094
+_ID_RANGE_LIMIT = 4096
+
+
+def id_list(cell: str) -> tuple[int, ...]:
+    """A list of flat numeric ids, ranges expanded, in the order printed.
+
+    '401'            -> (401,)
+    '401-402,405'    -> (401, 402, 405)
+    '401 402'        -> (401, 402)
+    '-', 'NONE', ''  -> ()
+
+    For MLT ids, VLAN ids and I-SIDs - the id spaces that are a single flat
+    number. Nothing is guessed, which is what separates this from a PORT range
+    (`ports` and decision 0020): '1/17/1-1/18/4' needs a channel count the
+    output does not print, while '401-402' can only mean 401 and 402.
+
+    Raises on a descending or absurdly wide range rather than returning
+    something plausible, so a cell that was cut in the wrong place is reported
+    instead of turning into ids nobody configured.
+    """
+    found: list[int] = []
+    for group in cell.split():
+        for chunk in group.split(","):
+            if optional(chunk) is None:
+                continue
+            low, dash, high = chunk.strip().partition("-")
+            if not low.isdigit() or (dash and not high.isdigit()):
+                raise ValueError(f"not a numeric id or range: {chunk!r}")
+            first, last = int(low), int(high) if dash else int(low)
+            if last < first:
+                raise ValueError(f"id range counts down: {chunk!r}")
+            if last - first >= _ID_RANGE_LIMIT:
+                raise ValueError(f"id range too wide to be a list of ids: {chunk!r}")
+            found.extend(range(first, last + 1))
+    return tuple(found)
+
+
+def ports(cell: str, *, guess_channels: bool = False) -> tuple[str, ...]:
     """Expand a Fabric Engine port list into single ports.
 
     '1/1-1/3,1/10'   -> ('1/1', '1/2', '1/3', '1/10')
     '1/17/1-1/17/4'  -> ('1/17/1', '1/17/2', '1/17/3', '1/17/4')
     'NONE', '-', ''  -> ()
 
-    See docs/decisions/0008-port-lists.md for the channelized-range rule and why
-    a range across slots is rejected instead of guessed.
+    `guess_channels` decides what happens to a channelized range that crosses
+    PARENT ports, such as '1/17/1-1/18/4', where the number of channels per
+    port is not printed anywhere in the output:
+
+    * False (the default) - raise, so the line is reported as skipped and no
+      port is invented. Right for a list of MLT MEMBERS: an invented member is
+      a leg the next check looks for and does not find, which fakes a degraded
+      MLT on the one comparison that says whether a re-patched link came back.
+    * True - take the range's own last sub-port as the channel count. Right for
+      a list of VLAN or I-SID MEMBERSHIP, which every consumer joins against
+      the real port table: a port that does not exist is dropped on that join,
+      while a port left OUT silently loses its VLAN.
+
+    A range within one parent port needs no guess either way, and a range
+    across slots is always rejected. See
+    docs/decisions/0020-channel-guessing-is-the-callers-choice.md.
     """
     if optional(cell) is None:
         return ()
     expanded: list[str] = []
     for chunk in filter(None, cell.strip().split(",")):
         first, _, last = chunk.partition("-")
-        expanded.extend(_port_range(first, last) if last else (port(first),))
+        expanded.extend(
+            _port_range(first, last, guess_channels=guess_channels)
+            if last
+            else (port(first),)
+        )
     return tuple(expanded)
 
 
@@ -113,7 +170,7 @@ def port(cell: str) -> str:
     return cell
 
 
-def _port_range(first: str, last: str) -> list[str]:
+def _port_range(first: str, last: str, *, guess_channels: bool = False) -> list[str]:
     start = [int(part) for part in port(first).split("/")]
     end = [int(part) for part in port(last).split("/")]
     if len(start) != len(end) or start[0] != end[0] or start > end:
@@ -121,8 +178,15 @@ def _port_range(first: str, last: str) -> list[str]:
     slot = start[0]
     if len(start) == 2:
         return [f"{slot}/{port}" for port in range(start[1], end[1] + 1)]
-    # Channelized range. When it spans several parent ports, the last sub-port
-    # of the range is taken as the channel count (decision 0008).
+    if start[1] == end[1]:
+        # one parent port: its channels are both printed, nothing is guessed
+        return [f"{slot}/{start[1]}/{sub}" for sub in range(start[2], end[2] + 1)]
+    if not guess_channels:
+        raise ValueError(
+            f"port range {first}-{last} crosses parent ports and the number of "
+            f"channels per port is not printed; this caller does not guess it")
+    # Several parent ports, and the channel count is nowhere in the output: the
+    # range's own last sub-port is taken as the count (decision 0020).
     channels = end[2]
     if start[2] > channels:
         raise ValueError(f"port range cannot be expanded: {first}-{last}")
