@@ -56,6 +56,10 @@ EMPTY_ON_PURPOSE = {
         ("fe-9.4-gns3-lab6-fe-04", _NO_MLT_NO_VIST),
         # round 4 (switch-migrator lab): no fabric yet, so no I-SID FDB entry
         ("fe-9.4-gns3-r4-node-a", ("show_i-sid_mac-address-entry",)),
+        # round 2 (switch-migrator lab): every entry this leaf had was on Port-cpp,
+        # and `fdb-entry` prints front ports only - a header and no rows, while
+        # `show vlan mac-address-entry` printed all four at the same second (0026)
+        ("fe-9.4-gns3-r2-node-a", ("show_interfaces_gigabitethernet_fdb-entry",)),
     )
     for command in commands
 }

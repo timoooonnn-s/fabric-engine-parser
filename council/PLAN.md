@@ -229,6 +229,35 @@ Still unread, and nothing asks for them: `show interfaces gigabitEthernet
 fdb-entry` and `show spanning-tree mstp port-role`. The sweep lists them every run
 rather than hiding them.
 
+## Done: the FDB, and the switch's own row count (2026-12-01)
+
+Decision 0026. `show interfaces gigabitEthernet fdb-entry` has a parser
+(`parse_port_fdb` -> `PortFdbEntry`): the old VOSS spelling of the VLAN FDB,
+front ports only, no TUNNEL column, so a record of its own rather than a
+`MacEntry` with `tunnel=None`. It was on the sweep's "nothing asks for it" list
+and that was wrong - switch-migrator has read it since before the migration, with
+a shape-guessing local parser D27 never moved.
+
+Writing it put the same forwarding database beside `show vlan mac-address-entry`
+from the same switch at the same second, which found the real defect: a **page
+break** in a table body (a blank line after the thirteenth row) ended the body.
+`show vlan mac-address-entry` returned 13 of its 18 rows with nothing skipped,
+`complete=True`, and the golden file agreed because it had been generated from
+the same wrong answer. Both FDB parsers now pass `gaps=True`, and `split_tables`
+treats a legend line (`c: customer vid   u: untagged-traffic`) like a footer -
+not a row, and the end of the body.
+
+`tests/test_counts.py` is the general answer: a golden file records what the
+parser did, so it cannot catch a parser that drops rows, but 253 captures carry
+the switch's own tally and nothing else in them can contradict the parser. The
+check is one-sided (fewer records than counted fails, more never does) and it
+fails on the page-break capture the moment `gaps=True` is removed.
+
+Four new captures, all real: `fe-9.4-gns3-r1-fe-03/` (the pair that decided it,
+one of them the only capture anywhere with a page break), and the Port Fdb of
+`fe-9.4-gns3-r5-node-a/` and of `fe-9.4-gns3-r2-node-a/` (empty on purpose: every
+entry that leaf had was on `Port-cpp`). No golden file moved.
+
 ## Next: finish build 2 (vIST, SMLT to fe-03), capture as lab7
 
 The lab is rebuilt clean from `tools/lab/fe-0X.cli` (cabling, order and checks in

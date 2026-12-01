@@ -4,6 +4,11 @@ The bare `show interfaces gigabitEthernet` prints several tables on some
 releases (Port Interface, Port Name, Port Config) and is rejected on others,
 where `... interface` has to be used. Each parser below looks for its own
 table, so the bare command's output can be given to any of them.
+
+`... fdb-entry` is here too, although what it prints is a forwarding database
+and not a port table: it is the old VOSS spelling of `show vlan
+mac-address-entry`, filtered to front ports. Its record is `PortFdbEntry` rather
+than `vlan.MacEntry`, because this command has no TUNNEL column to report.
 """
 
 from __future__ import annotations
@@ -26,6 +31,7 @@ from fabric_weft.values import (
     optional,
     optional_int,
     port,
+    port_of,
     timestamp,
 )
 
@@ -474,3 +480,79 @@ def parse_port_auto_sense(output: Output) -> Iterator[PortAutoSense]:
         )
 
     yield from output.build_each(columns.cut_rows(table.rows), build)
+
+
+@dataclass(frozen=True, slots=True)
+class PortFdbEntry:
+    """One forwarding database entry as the per-port command prints it.
+
+    The same rows as `vlan.MacEntry` minus its TUNNEL column, which this command
+    does not print. A record of its own rather than a `MacEntry` with
+    `tunnel=None`, because None there means "the switch printed '-'" - one value
+    for "no tunnel" and "never asked" is the silent wrong answer 0005 forbids.
+    A caller that needs the tunnel reads `show vlan mac-address-entry`.
+    """
+
+    vlan_id: int
+    status: str  # 'self', 'learned', ... kept as printed
+    mac: str
+    interface: str  # as printed: 'Port-1/1', 'MLT035.s.1/2/23/24'
+    port: str | None  # '1/1' when the interface is a front port, else None
+    smlt_remote: bool
+
+
+_PORT_FDB_ROW = re.compile(
+    r"(?P<vlan_id>\d+)\s+(?P<status>\S+)\s+(?P<mac>\S+)\s+(?P<interface>\S+)\s+"
+    r"(?P<smlt_remote>\S+)"
+)
+
+
+@parser("show interfaces gigabitethernet fdb-entry", arguments=PORT_LIST)
+def parse_port_fdb(output: Output) -> Iterator[PortFdbEntry]:
+    """`show interfaces gigabitEthernet fdb-entry` -> one record per FDB entry.
+
+    The old VOSS spelling of the VLAN forwarding database, and still the only
+    one some releases have. It prints the same table as `show vlan
+    mac-address-entry` with two differences, both seen in the same session on
+    the same switch at the same second (decision 0026):
+
+    * no TUNNEL column, so there is no `tunnel` field here;
+    * **front ports only.** `Port-cpp`, the switch's own CPU, is left out:
+      `fdb-entry` answered '12 out of 16 entries' where `vlan mac-address-entry`
+      printed all 18 rows, the six extra being cpp ones. On a leaf whose only
+      entries are cpp ones, this command prints a header and no rows at all
+      ('0 out of 2 entries') while the VLAN FDB has four. An empty table here is
+      therefore an answer, not a failure, and the caller must not re-ask per
+      port because of it.
+
+    Matched on the title `Port Fdb`: the two commands' headers are otherwise
+    the same but for TUNNEL, and a `Vlan Fdb` read by this parser would drop
+    that column's value without saying so.
+
+    The INTERFACE column is kept as printed because an MLT appears there under
+    its NAME - `MLT035.s.1/2/23/24` on a real 8.10 box - which only the caller
+    can resolve against the MLTs it knows. `port` is filled in when the
+    interface is a front port, and is None for everything else.
+
+    The per-port form `... fdb-entry 1/7` is declared (`arguments=PORT_LIST`)
+    because `switch-migrator` sends it when a release refuses the bare command,
+    but no capture of it exists: the one attempt in the lab was mistyped and
+    rejected. Its output is read as the same table, which is what the rows and
+    not the argument decide.
+    """
+    table = output.table("VLAN", "MAC", "INTERFACE", "REMOTE", title="Port Fdb", gaps=True)
+    if table is None:
+        return
+
+    def build(row: str) -> PortFdbEntry:
+        cells = fullmatch(_PORT_FDB_ROW, row)
+        return PortFdbEntry(
+            vlan_id=int(cells["vlan_id"]),
+            status=cells["status"],
+            mac=mac(cells["mac"]),
+            interface=cells["interface"],
+            port=port_of(cells["interface"]),
+            smlt_remote=flag(cells["smlt_remote"]),
+        )
+
+    yield from output.build_each(table.rows, build)

@@ -17,6 +17,7 @@ from fabric_weft import (
     parse_lacp_aggregators,
     parse_lacp_ports,
     parse_mlts,
+    parse_port_fdb,
     parse_port_interfaces,
     parse_port_isids,
     parse_port_names,
@@ -552,3 +553,48 @@ def test_a_table_title_the_switch_never_prints_is_still_missing() -> None:
     assert len(result) == 0
     assert not result.complete
     assert "'LACP Extension' or 'LACP Extention'" in result.skipped[0].reason
+
+
+def test_the_port_fdb_leaves_out_the_switchs_own_cpu_port() -> None:
+    """`fdb-entry` is the VLAN FDB filtered to front ports (decision 0026).
+
+    Both captures in `fe-9.4-gns3-r1-fe-03/` are the same switch at the same
+    second: `show interfaces gigabitEthernet fdb-entry` answered '12 out of 16'
+    and `show vlan mac-address-entry` printed all 18 rows. The six it left out
+    are the `Port-cpp` ones, so the per-port command is not a smaller FDB - it
+    is the same FDB without the CPU.
+
+    That is why an empty Port Fdb is an ANSWER: a leaf whose only entries are
+    cpp ones prints a header and no rows, and a caller that re-asks per port
+    because of it spends up to 48 commands learning the same nothing
+    (`fe-9.4-gns3-r2-node-a/`, '0 out of 2 entries').
+    """
+    source = FIXTURES / "fe-9.4-gns3-r1-fe-03"
+    ports = parse_port_fdb((source / "show_interfaces_gigabitethernet_fdb-entry.txt").read_text(),
+                           strict=True)
+    vlans = parse("show vlan mac-address-entry",
+                  (source / "show_vlan_mac-address-entry.txt").read_text(), strict=True)
+    assert len(ports) == 12
+    assert len(vlans) == 18
+    assert {(r.vlan_id, r.mac) for r in ports} == {
+        (r.vlan_id, r.mac) for r in vlans if r.interface != "Port-cpp"
+    }
+    assert all(record.port for record in ports)       # every row is a front port
+    assert {r.interface for r in vlans if not r.port} == {"Port-cpp"}
+
+
+def test_a_vlan_fdb_is_not_read_as_a_port_fdb() -> None:
+    """The two tables differ by one column, so the title has to decide (0026).
+
+    Read as a Port Fdb, `show vlan mac-address-entry` would come back with the
+    same rows and no TUNNEL anywhere - a column dropped without a word, which is
+    what 0005 forbids. `PortFdbEntry` has no `tunnel` field at all, so the only
+    way to be wrong here is to read the wrong table, and the title stops that.
+    """
+    text = (FIXTURES / "fe-9.4-gns3-r1-fe-03" / "show_vlan_mac-address-entry.txt").read_text()
+    lenient = parse_port_fdb(text)
+    assert not lenient.records
+    assert not lenient.complete
+    assert "titled 'Port Fdb'" in lenient.skipped[0].reason
+    with pytest.raises(ParseError):
+        parse_port_fdb(text, strict=True)

@@ -16,6 +16,7 @@ from fabric_weft.parsers.config import ConfigCommand, parse_running_config
 from fabric_weft.parsers.dvr import DvrInterface, parse_dvr_interfaces
 from fabric_weft.parsers.interfaces import (
     PortAutoSense,
+    PortFdbEntry,
     PortInterface,
     PortIsid,
     PortL1Config,
@@ -23,6 +24,7 @@ from fabric_weft.parsers.interfaces import (
     PortState,
     PortVlans,
     parse_port_auto_sense,
+    parse_port_fdb,
     parse_port_interfaces,
     parse_port_isids,
     parse_port_l1_config,
@@ -135,6 +137,7 @@ __all__ = [
     "ParseResult",
     "PortAutoSense",
     "PortBinding",
+    "PortFdbEntry",
     "PortInterface",
     "PortIsid",
     "PortL1Config",
@@ -177,6 +180,7 @@ __all__ = [
     "parse_mac_entries",
     "parse_mlts",
     "parse_port_auto_sense",
+    "parse_port_fdb",
     "parse_port_interfaces",
     "parse_port_isids",
     "parse_port_l1_config",

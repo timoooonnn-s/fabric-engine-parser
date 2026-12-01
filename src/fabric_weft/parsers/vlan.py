@@ -170,7 +170,7 @@ def parse_vlan_isids(output: Output) -> Iterator[VlanIsid]:
 @parser("show vlan mac-address-entry")
 def parse_mac_entries(output: Output) -> Iterator[MacEntry]:
     """`show vlan mac-address-entry` -> one MacEntry per FDB entry."""
-    table = output.table("VLAN", "MAC", "INTERFACE", "TUNNEL")
+    table = output.table("VLAN", "MAC", "INTERFACE", "TUNNEL", gaps=True)
     if table is None:
         return
 

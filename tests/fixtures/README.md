@@ -23,7 +23,9 @@ reconstruction are not the same evidence. Only a real capture proves a parser.
 | `fe-9.4-gns3-factory/` | `show interfaces gigabitEthernet auto-sense` from the switch-migrator GNS3 lab on 2026-11-28, 9.4.0.0, on a **factory-default** node: auto-sense Enable on every port, STATE `DOWN`. Copied from `switch-migrator/tests/fixtures/voss_94_lab3/factory_*`. The only capture with auto-sense ON, so it is in `BUNDLED_CAPTURES`. | **Real** |
 | `fe-9.4-gns3-r2-node-a/` | the same command on the same lab (round 2, 2026-11-28) **after auto-sense was switched off by hand** - Disable / `OFF` on every port. That is how the data centre runs: auto-sense is for ZTP only. Copied from `switch-migrator/tests/fixtures/voss_94_lab3/r2_node-a_*`. | **Real** |
 | `fe-9.4-gns3-r1-after-paste/` | `show i-sid` from the switch-migrator GNS3 lab (round 1, 2026-11-28, 9.4.0.0) on the node the generated config had just been pasted onto. Copied from `switch-migrator/tests/fixtures/voss_94_lab3/after_paste_show_i_sid.txt`. The only capture anywhere with an MLT **range** in a binding (`c2200:401-402`, from `c-vid 2200 mlt 401` and `mlt 402`), which this library read as no I-SID at all until 2026-12-01 (see decision 0020's correction). Also the only one with a two-word I-SID name (`Onboarding I-SID`). | **Real** |
-| `fe-9.4-gns3-r4-node-a/`, `fe-9.4-gns3-r5-node-a/` | `show i-sid mac-address-entry` from the switch-migrator GNS3 lab (rounds 4 and 5, 2026-11-29, 9.4.0.0, auto-sense off, fabric built by hand). r4: no fabric yet, empty (`EMPTY_ON_PURPOSE`). r5: one NON-LOCAL row (node-b's onboarding MAC). Copied from `switch-migrator/tests/fixtures/voss_94_lab3/r4_*`, `r5_*`. | **Real** |
+| `fe-9.4-gns3-r4-node-a/`, `fe-9.4-gns3-r5-node-a/` | `show i-sid mac-address-entry` (and on r5 `show interfaces gigabitEthernet fdb-entry`, 5 rows) from the switch-migrator GNS3 lab (rounds 4 and 5, 2026-11-29, 9.4.0.0, auto-sense off, fabric built by hand). r4: no fabric yet, empty (`EMPTY_ON_PURPOSE`). r5: one NON-LOCAL row (node-b's onboarding MAC). Copied from `switch-migrator/tests/fixtures/voss_94_lab3/r4_*`, `r5_*`. | **Real** |
+| `fe-9.4-gns3-r1-fe-03/` | `show interfaces gigabitEthernet fdb-entry` and `show vlan mac-address-entry` from node fe-03 of the switch-migrator GNS3 lab (round 1, 2026-11-28 14:32:36, 9.4.0.0), **at the same second**. The pair that decided 0026: `fdb-entry` answered '12 out of 16' and the VLAN FDB printed all 18 rows, the six extra being `Port-cpp`. The VLAN FDB capture is also the only one anywhere with a PAGE BREAK inside a table body (a blank line after the thirteenth row), which this library read as a 13-row table with nothing skipped until 2026-12-01. | **Real** |
+| `fe-9.4-gns3-r2-node-a/` (second command) | `show interfaces gigabitEthernet fdb-entry` on the same node at the same second as its auto-sense capture: a header and no rows ('0 out of 2 entries') while the VLAN FDB had four, all `Port-cpp`. In `EMPTY_ON_PURPOSE`: an empty Port Fdb is an answer. | **Real** |
 
 ## Changes made while copying
 
@@ -38,10 +40,21 @@ reconstruction are not the same evidence. Only a real capture proves a parser.
   no GNS3 lab ever had a DvR instance. So `parsers/dvr.py` reads the empty
   answer against 19 real captures and its row layout against this one shape-only
   file. A real Controller capture would be worth having (it is part of C1/C2).
-- `fe-9.4-gns3-factory/` and `fe-9.4-gns3-r2-node-a/` hold one command each: the
-  two auto-sense states. They are kept apart rather than merged into one folder
-  because they are two different switch states, and a folder here means "one
-  source, one moment".
+- `fe-9.4-gns3-r1-fe-03/` and the Port Fdb of `fe-9.4-gns3-r2-node-a/` were lifted
+  out of the lab TRANSCRIPTS (`switch-migrator/tests/fixtures/voss_94_lab3/round1_transcript.md`
+  and `round2_transcript.md`) rather than copied from a saved capture file, because
+  those two commands were run by hand in the session and never written out on their
+  own. The text is the switch's, unedited, from its execution banner to its last
+  footer line; the banner timestamps match the saved captures alongside them, which
+  is how the moment is confirmed. A transcript of a live session is a real capture -
+  it is where it was found that differs, so it is recorded here.
+
+- `fe-9.4-gns3-factory/` and `fe-9.4-gns3-r2-node-a/` hold the two auto-sense
+  states. They are kept apart rather than merged into one folder because they are
+  two different switch states, and a folder here means "one source, one moment".
+  By that rule the round-2 Port Fdb belongs in `fe-9.4-gns3-r2-node-a/` and not in
+  a folder of its own: same node, same second (`Sat Nov 28 15:31:03 2026 UTC` in
+  both banners).
 
 The lab configs from build 2 on (`fe-9.4-gns3-lab6-*`) are in `tools/lab/`, so those
 captures can be traced to the exact config that produced them.

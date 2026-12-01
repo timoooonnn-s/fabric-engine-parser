@@ -30,6 +30,7 @@ record that says which one it supersedes, and the old record gets a "superseded 
 | [0023](0023-a-name-is-read-as-printed.md) | A name is read as printed; only a blank column means "no name" (`free_text` for a column somebody types into, `optional` for the switch's own vocabulary) | accepted |
 | [0024](0024-a-table-title-may-have-several-spellings.md) | A table title is matched in every spelling the switch prints (`LACP Extension` / `LACP Extention`) | accepted |
 | [0025](0025-an-opener-switches-context.md) | A context opener switches context, a restated context is the same one, and `config terminal` re-enters config mode: `show running-config verbose` is read (corrects 0016) | accepted |
+| [0026](0026-the-switch-counts-its-own-rows.md) | `show interfaces gigabitEthernet fdb-entry` is read (`PortFdbEntry`, front ports only); a blank line inside a body is a page break, a legend ends it, and every capture's record count is checked against the tally the switch printed | accepted |
 
 Template: **Status**, **Date**, **Proposed by**, **Objection**, then *Decision*, *Why*,
 and the objection with its answer.

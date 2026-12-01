@@ -1,0 +1,42 @@
+[
+  {
+    "vlan_id": 4048,
+    "status": "learned",
+    "mac": "0c:22:ce:9d:01:00",
+    "interface": "Port-1/1",
+    "port": "1/1",
+    "smlt_remote": false
+  },
+  {
+    "vlan_id": 4051,
+    "status": "self",
+    "mac": "02:00:22:ff:ff:ff",
+    "interface": "Port-1/1",
+    "port": "1/1",
+    "smlt_remote": false
+  },
+  {
+    "vlan_id": 4051,
+    "status": "self",
+    "mac": "0c:22:ce:9d:00:84",
+    "interface": "Port-1/1",
+    "port": "1/1",
+    "smlt_remote": false
+  },
+  {
+    "vlan_id": 4052,
+    "status": "self",
+    "mac": "02:00:22:ff:ff:ff",
+    "interface": "Port-1/1",
+    "port": "1/1",
+    "smlt_remote": false
+  },
+  {
+    "vlan_id": 4052,
+    "status": "self",
+    "mac": "0c:22:ce:9d:00:84",
+    "interface": "Port-1/1",
+    "port": "1/1",
+    "smlt_remote": false
+  }
+]

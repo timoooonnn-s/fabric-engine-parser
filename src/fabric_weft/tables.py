@@ -22,6 +22,15 @@ from dataclasses import dataclass
 
 _RULE = re.compile(r"^\s*([=-])\1{9,}\s*$")
 _FOOTER = re.compile(r"^\s*(?:All\s+)?\d+\s+out\s+of\s+\d+\b", re.IGNORECASE)
+# A key to the flag characters in the rows, printed under the body of the FDB
+# tables: `c: customer vid   u: untagged-traffic`, and three more under
+# `show i-sid mac-address-entry`. Not a row, and like a footer it ends the body.
+# Until now a blank line ended the body before the legend was reached, so no
+# parser had to know - which is why a table with a PAGE BREAK in it could not be
+# read with `gaps=True`: the legend became a skipped line (decision 0026).
+# Checked against all 896 captures in this repository and in switch-migrator:
+# this pattern matches seven distinct lines there and every one is a legend.
+_LEGEND = re.compile(r"^\s*[A-Za-z]:\s")
 
 
 @dataclass(frozen=True, slots=True)
@@ -86,7 +95,8 @@ def split_tables(lines: Iterable[str], *, gaps: bool = False) -> list[Table]:
     for line in lines:
         rule = _RULE.match(line)
         if rows is not None:
-            if line.strip() and not rule and not _FOOTER.match(line):
+            if (line.strip() and not rule
+                    and not _FOOTER.match(line) and not _LEGEND.match(line)):
                 rows.append(line)
                 gap = False
                 continue
