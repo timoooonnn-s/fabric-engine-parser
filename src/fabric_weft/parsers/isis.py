@@ -25,6 +25,7 @@ from fabric_weft.values import (
     SYSTEM_ID,
     duration,
     flag,
+    free_text,
     mac,
     nickname,
     optional,
@@ -220,7 +221,7 @@ def parse_isis_adjacencies(output: Output) -> Iterator[IsisAdjacency]:
             host_name=cells["host"],
             status=cells["status"],
             area=cells["area"],
-            area_name=optional(cells["area_name"] or ""),
+            area_name=free_text(cells["area_name"] or ""),
         )
 
     yield from output.build_each(table.rows, build)
@@ -248,7 +249,7 @@ def parse_isis_interfaces(output: Output) -> Iterator[IsisInterface]:
             oper_l1_metric=int(cells["oper_metric"]),
             origin=cells["origin"],
             area=cells["area"],
-            area_name=optional(cells["area_name"] or ""),
+            area_name=free_text(cells["area_name"] or ""),
         )
 
     yield from output.build_each(table.rows, build)
@@ -275,9 +276,9 @@ def parse_spbm_nicknames(output: Output) -> Iterator[SpbmNickname]:
             lifetime_seconds=int(lifetime),
             nickname=nickname(nick),
             virtual_bmac=mac(virtual_bmac),
-            host_name=optional(host),
+            host_name=free_text(host),
             area=area,
-            area_name=optional(area_name),
+            area_name=free_text(area_name),
         )
 
     yield from output.build_each(map(columns.cut, table.rows), build)
@@ -309,12 +310,12 @@ def parse_spbm_unicast_fib(output: Output) -> Iterator[SpbmUnicastRoute]:
             destination_mac=mac(destination),
             bvlan=int(bvlan),
             system_id=system_id(system),
-            host_name=optional(host),
+            host_name=free_text(host),
             outgoing_interface=interface,
             port=port_of(interface),
             cost=int(cost),
             area=area,
-            area_name=optional(area_name),
+            area_name=free_text(area_name),
         )
 
     yield from output.build_each(map(columns.cut, table.rows), build)
@@ -332,7 +333,7 @@ def parse_isis_system_ids(output: Output) -> Iterator[IsisSystemId]:
         system, area, area_name = cells
         if not area:
             raise ValueError("line does not have the expected format")
-        return IsisSystemId(system_id(system), area, optional(area_name))
+        return IsisSystemId(system_id(system), area, free_text(area_name))
 
     yield from output.build_each(map(columns.cut, table.rows), build)
 
@@ -481,6 +482,9 @@ def parse_spbm_instances(output: Output) -> Iterator[SpbmInstance]:
                         "smlt_virtual_bmac": optional_as(mac, virtual_bmac),
                         "smlt_peer_system_id": optional_as(system_id, peer),
                         "smlt_peer_nickname": nickname(peer_nick),
+                        # `N/A` here is the SWITCH's word for "no peer", printed by
+                        # every 9.4 capture in the corpus - so this column's
+                        # placeholders are its own and `optional` reads them (0023)
                         "smlt_peer_host_name": optional(peer_host),
                     },
                 )
@@ -522,7 +526,7 @@ def parse_isis_lsdb(output: Output) -> Iterator[IsisLsp]:
             lifetime_seconds=int(lifetime),
             sequence_number=int(sequence, 16),
             checksum=int(checksum, 16),
-            host_name=optional(host),
+            host_name=free_text(host),
             area=area,
         )
 

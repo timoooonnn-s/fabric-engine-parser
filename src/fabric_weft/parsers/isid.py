@@ -11,6 +11,7 @@ from fabric_weft.output import Output, fullmatch
 from fabric_weft.registry import parser
 from fabric_weft.tables import TEXT, TOKEN, Columns
 from fabric_weft.values import (
+    free_text,
     id_list,
     mac,
     nickname,
@@ -166,7 +167,7 @@ def _parse_isids_9x(
             port_cell,
             mlt_cell,
             origin,
-            name=optional(name),
+            name=free_text(name),
             vlan_id=optional_int(vlan_id),
         )
 
@@ -248,10 +249,10 @@ def parse_spbm_isids(output: Output) -> Iterator[SpbmIsid]:
             bvlan=int(bvlan),
             system_id=system_id(system),
             origin=origin,
-            host_name=optional(host),
-            isid_name=optional(isid_name),
+            host_name=free_text(host),
+            isid_name=free_text(isid_name),
             area=optional(area),
-            area_name=optional(area_name),
+            area_name=free_text(area_name),
         )
 
     yield from output.build_each(map(columns.cut, table.rows), build)
@@ -327,9 +328,9 @@ def parse_isid_mac_entries(output: Output) -> Iterator[IsidMacEntry]:
             entry_type=kind,
             dest_mac=None if dest_mac == _ZERO_MAC else dest_mac,
             bvlan=int(bvlan) or None,
-            dest_sysname=optional(sysname),
+            dest_sysname=free_text(sysname),
             area_role=optional(role),
-            area_name=optional(area),
+            area_name=free_text(area),
         )
 
     yield from output.build_each(map(columns.cut, table.rows), build)

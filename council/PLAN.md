@@ -181,6 +181,54 @@ FDB). Real 9.4 evidence for the header and a NON-LOCAL row (GNS3 round 5) and fo
 empty table (round 4). A LOCAL row - a MAC on the switch's own port - is still only in
 the doc-derived fixture: the GNS3 lab has not learned one yet.
 
+## Done: the coercion and column fixes (2026-11-30 / 2026-12-01)
+
+Five behaviour fixes, each with a decision record and none of them moving a golden
+file. Four came from switch-migrator retiring its own VOSS parsers: it ran both
+parsers over every capture in both trees and diffed every field of the record its
+collector builds, which is how a defect that no test suite on either side could see
+got found.
+
+* **0020** - whether to guess a channel count is the caller's choice. `ports()` took
+  the last sub-port of `1/17/1-1/18/4` as the channel count unconditionally, which
+  invents MLT members: a leg the next check looks for and does not find, faking a
+  degraded MLT.
+* **0021** - the DATE column of `show interfaces gigabitEthernet state` is matched
+  from the right. A date in an unknown shape, or a blank REASON, used to be absorbed
+  into REASON with `changed_at=None` and `complete` still True.
+* **0022** - a header block survives one blank line, so the 9.4 `show mlt` data-path
+  table is found. It is the only member-liveness signal on boxes that reject every
+  per-port read.
+* **`values.id_list`** - `c2200:401-402` is `c-vid 2200` on MLT 401 **and** 402.
+  `int()` on the whole cell raised and dropped the entire I-SID: its name, its c-vid
+  and every port endpoint. An MLT id is a flat number, so the range needs no guess
+  (a correction to 0020). The capture is in the corpus as
+  `fe-9.4-gns3-r1-after-paste`.
+* **0023** - a name is read as printed; only a blank column means "no name".
+  `optional` was applied by type, so an I-SID called `NONE` came back unnamed.
+
+## Done: the captures nobody had run through this library (2026-12-01)
+
+Both suites pass over the captures they *expect*. Nothing asked what this library
+makes of the ones nobody tried - so switch-migrator got a sweep
+(`tools/weft-sweep.py`) that runs every parser over all 150 Fabric Engine captures
+in its tree, in strict mode. Two defects, on captures that had been sitting there:
+
+* **0024** - `show lacp interface` prints `LACP Extention` on some 9.4 builds and
+  `LACP Extension` on others. That command needs all five of its per-port tables or
+  it yields nothing, so the typo cost every port's LACP state, its selected
+  aggregator and its timers - `timeout-time` included, which is an open question
+  with a capture request against it.
+* **0025** - `show running-config verbose` restates a context in another case,
+  switches context without `exit`, and steps out of config mode for one command.
+  5257 readable lines came back `complete=False` with 33 reported lines, and in
+  strict mode not at all. Three openers were missing with it: `router bfd`,
+  `router vrrp`, `application`. Afterwards: 3945 records, nothing skipped.
+
+Still unread, and nothing asks for them: `show interfaces gigabitEthernet
+fdb-entry` and `show spanning-tree mstp port-role`. The sweep lists them every run
+rather than hiding them.
+
 ## Next: finish build 2 (vIST, SMLT to fe-03), capture as lab7
 
 The lab is rebuilt clean from `tools/lab/fe-0X.cli` (cabling, order and checks in

@@ -20,6 +20,7 @@ from fabric_weft.values import (
     PORT,
     PORT_LIST,
     flag,
+    free_text,
     int_list,
     mac,
     optional,
@@ -355,7 +356,7 @@ def parse_port_isids(output: Output) -> Iterator[PortIsid]:
             untagged_traffic=customer_vid == "untag",
             isid_type=isid_type,
             origin=origin,
-            isid_name=optional(name),
+            isid_name=free_text(name),
             bpdu=optional(bpdu),
             mac_suni=flag(mac_suni),
         )

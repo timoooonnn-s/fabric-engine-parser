@@ -90,6 +90,21 @@ def test_optional_placeholders_become_none(cell: str) -> None:
     assert values.optional(cell) is None
 
 
+@pytest.mark.parametrize("cell", ["", "   ", "-", "--", " -- "])
+def test_free_text_is_none_only_when_the_column_is_blank(cell: str) -> None:
+    assert values.free_text(cell) is None
+
+
+@pytest.mark.parametrize("cell", ["NONE", "none", "N/A", "No name", "n/a  "])
+def test_free_text_keeps_words_a_column_of_names_may_hold(cell: str) -> None:
+    """The words `optional` reads as an absence are legitimate names (0023).
+
+    An I-SID called NONE is a configured I-SID, not an I-SID without a name,
+    and the caller cannot tell the one from the other once the name is gone.
+    """
+    assert values.free_text(cell) == cell.strip()
+
+
 def test_timestamp() -> None:
     assert values.timestamp("03/08/26 08:13:38") == datetime(2026, 3, 8, 8, 13, 38)
     assert values.timestamp("--") is None

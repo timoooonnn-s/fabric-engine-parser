@@ -499,3 +499,56 @@ def test_an_isid_binding_may_name_a_range_of_mlts() -> None:
     assert [(b.mlt_id, b.customer_vid) for b in binding.mlt_bindings] == [
         (401, 2200), (402, 2200)]
     assert binding.name == "ISID-2502200"
+
+
+def test_a_name_column_keeps_the_word_none() -> None:
+    """A name is read as printed; only a blank column means "no name" (0023).
+
+    Built by editing one NAME cell of a real `show i-sid` capture, because no
+    capture has an I-SID somebody called NONE - a name no operator would
+    choose on purpose, and exactly the one a typo or an import can produce.
+    `optional` turned it into `name=None`, which says the I-SID has no name at
+    all, with nothing skipped and `complete` still True.
+    """
+    capture = (FIXTURES / "fe-9.4-gns3-lab2-fe-04" / "show_i-sid.txt").read_text()
+    assert "FAN-ISID" in capture      # the cell this edits, in the real output
+    named = {row.isid: row.name for row in parse("show i-sid", capture.replace("FAN-ISID", "NONE"))}
+    assert named[16777001] == "NONE"
+    assert named[15999999] == "Onboarding I-SID"       # the other rows are untouched
+
+
+def test_a_blank_name_column_is_still_no_name() -> None:
+    """The other direction: the dashes a real capture prints stay an absence."""
+    capture = (FIXTURES / "fe-9.4-gns3-lab2-fe-04" / "show_i-sid.txt").read_text()
+    named = {row.isid: row.name for row in parse("show i-sid", capture.replace("FAN-ISID", "--  "))}
+    assert named[16777001] is None
+
+
+def test_the_lacp_extension_table_is_found_under_either_spelling() -> None:
+    """Some 9.4 builds print `LACP Extention`, with the typo (0024).
+
+    The evidence is a real capture in the consumer's tree,
+    `switch-migrator/tests/fixtures/voss_94_lab3/r4_node-a_show_lacp_interface_up.txt`
+    (GNS3 lab3 round 4, 2026-11-29), which is not copied in because the saved
+    output stops after that table - the four aggregator tables are missing.
+    So the spelling is reconstructed on a full capture instead: one word changed,
+    and the records must not move. `parse_lacp_ports` needs all five tables or it
+    yields nothing at all, so the typo cost every port's LACP state and timers -
+    including `timeout-time`, which is what the open question about the company
+    standard is about.
+    """
+    capture = (FIXTURES / "fe-9.4-gns3-lab4-fe-01" / "show_lacp_interface.txt").read_text()
+    assert "LACP Extension" in capture
+    spelled_wrong = capture.replace("LACP Extension", "LACP Extention")
+    as_printed = parse("show lacp interface", capture, strict=True)
+    assert len(as_printed) == 26                      # every port of the node
+    assert parse("show lacp interface", spelled_wrong, strict=True) == as_printed
+
+
+def test_a_table_title_the_switch_never_prints_is_still_missing() -> None:
+    """Accepting two spellings does not accept any spelling."""
+    capture = (FIXTURES / "fe-9.4-gns3-lab4-fe-01" / "show_lacp_interface.txt").read_text()
+    result = parse("show lacp interface", capture.replace("LACP Extension", "LACP Exterior"))
+    assert len(result) == 0
+    assert not result.complete
+    assert "'LACP Extension' or 'LACP Extention'" in result.skipped[0].reason

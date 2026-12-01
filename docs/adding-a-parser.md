@@ -40,7 +40,7 @@ def parse_isis_adjacencies(output: Output) -> Iterator[IsisAdjacency]:
             interface=cells["interface"],
             state_up=flag(cells["state"]),
             system_id=cells["system_id"],
-            host_name=optional(cells["host"]),
+            host_name=free_text(cells["host"]),  # a name, not the switch's vocabulary
         )
 
     yield from output.build_each(table.rows, build)
@@ -63,9 +63,16 @@ See `parsers/system.py`.
 
 Use the converters in `values.py` so the same value looks the same in every record
 (decision 0004): `flag`, `optional`, `optional_as` (convert unless a placeholder),
-`optional_int`, `ports`, `port`, `port_of` (front port from an interface name), `mac`,
-`system_id`, `nickname`, `int_list`, `timestamp`, `duration`. Keep open vocabularies as
-strings.
+`optional_int`, `free_text`, `ports`, `port`, `port_of` (front port from an interface
+name), `mac`, `system_id`, `nickname`, `int_list`, `id_list`, `timestamp`, `duration`.
+Keep open vocabularies as strings.
+
+For a `str | None` column, ask **who chose these words** (decision 0023). The switch's
+own vocabulary is `optional`, which reads `-`, `--`, `n/a` and `none` as an absence
+(`TUNNEL: none`, `SMLT-PEER-HOST-NAME: N/A`). A column somebody types into is
+`free_text`, which is blank only when the column is: an I-SID really called `NONE` keeps
+its name. A column that prints nothing at all for an absence needs neither; `name or
+None` says it.
 
 When a column header is missing, `Columns.locate` raises `ValueError`; the registry turns
 that into a skipped line (strict: `ParseError`), so a parser needs no handling for it.

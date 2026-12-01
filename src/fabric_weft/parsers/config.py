@@ -25,14 +25,52 @@ class ConfigCommand:
 # "'exit' without a context to close", never as a silent misread.
 _OPENER = re.compile(
     r"interface \S+ \S+"
-    r"|router (?:isis|ospf|rip|bgp|vrf \S+)"
+    r"|router (?:isis|ospf|rip|bgp|bfd|vrrp|vrf \S+)"
     r"|mgmt (?:oob|clip|vlan \d+)"
     r"|i-sid \d+ elan(?:-transparent)?"
+    r"|application"
 )
+# `config terminal` again inside the body: the dump stepped out of config mode to
+# print one operational command and came back (see `_steps_out_of_config_mode`).
+_RE_ENTER_CONFIG = re.compile(r"config(?:ure)? terminal")
+# how far to look for it. The one capture that does this has a single command in
+# between; a wider window would start mistaking an unknown context for this shape.
+_LOOKAHEAD = 4
 
 
 def _is_comment(text: str) -> bool:
     return text.startswith("#")
+
+
+def _commands_after(lines: Sequence[str], index: int) -> Iterator[str]:
+    """The command lines after `index`, blanks and comments left out."""
+    for line in lines[index + 1 :]:
+        text = line.strip()
+        if text and not _is_comment(text):
+            yield text
+
+
+def _steps_out_of_config_mode(lines: Sequence[str], index: int) -> bool:
+    """True when the `exit` at `index` leaves config mode and comes straight back.
+
+    `show running-config verbose` prints one operational command that way:
+
+        no energy-saver enable
+        exit
+        energy-saver deactivate      <- not a configuration command
+        configure terminal           <- and back in
+
+    Any other `exit` with no context open is a context opener this parser does not
+    know. That stays reported, which is how `_OPENER` is extended (0016): the four
+    missing from it until 2026-12-01 - `router bfd`, `router vrrp`, `application`
+    and this - were all found by that report on one verbose capture.
+    """
+    for position, text in enumerate(_commands_after(lines, index)):
+        if _RE_ENTER_CONFIG.fullmatch(text):
+            return True
+        if position >= _LOOKAHEAD or text == "exit" or _OPENER.fullmatch(text):
+            return False
+    return False
 
 
 def _section_name(lines: Sequence[str], index: int) -> str | None:
@@ -72,16 +110,31 @@ def parse_running_config(output: Output) -> Iterator[ConfigCommand]:
                 context = None
             section = _section_name(body, index) or section
             continue
+        if _RE_ENTER_CONFIG.fullmatch(text):
+            context = None          # back in config mode; not a command of its own
+            continue
         if text == "exit":
-            if context is None:
+            if context is None and not _steps_out_of_config_mode(body, index):
                 output.skip(line, "'exit' without a context to close")
             context = None
             continue
         if _OPENER.fullmatch(text):
-            if context is not None:
-                output.skip(line, f"context {context!r} is not closed by 'exit'")
+            # An opener while a context is open SWITCHES context, exactly as it does
+            # when you type it at the CLI. `show running-config verbose` prints both
+            # shapes of that, and neither has an `exit` in it (0025):
+            #
+            #     interface Vlan 1                  interface gigabitEthernet 1/1
+            #     no ip bfd                         ip dhcp-snooping untrusted
+            #     interface vlan 1    <- restated   interface gigabitEthernet 1/2
+            #     no ip igmp proxy                  ip dhcp-snooping untrusted
+            #     exit                <- once       ... 26 ports, then one `exit`
+            #
+            # The line is still yielded, because every command the switch printed is
+            # a record (0014). A context restated in another case keeps its first
+            # spelling, so one context stays one key for whoever groups by it.
+            if context is None or text.lower() != context.lower():
+                context = text
             yield ConfigCommand(section, None, text)
-            context = text
             continue
         yield ConfigCommand(section, context, text)
     if context is not None:

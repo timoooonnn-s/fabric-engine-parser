@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from fabric_weft.output import Output, fullmatch
 from fabric_weft.registry import parser
 from fabric_weft.tables import TEXT, TOKEN, Columns
-from fabric_weft.values import flag, mac, optional, optional_int, port_of, ports
+from fabric_weft.values import flag, free_text, mac, optional, optional_int, port_of, ports
 
 
 @dataclass(frozen=True, slots=True)
@@ -160,8 +160,8 @@ def parse_vlan_isids(output: Output) -> Iterator[VlanIsid]:
         return VlanIsid(
             vlan_id=int(vlan_id),
             isid=optional_int(isid),
-            isid_name=optional(isid_name),
-            vlan_name=optional(vlan_name),
+            isid_name=free_text(isid_name),
+            vlan_name=free_text(vlan_name),
         )
 
     yield from output.build_each(map(columns.cut, table.rows), build)

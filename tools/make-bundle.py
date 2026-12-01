@@ -77,6 +77,11 @@ BUNDLED_CAPTURES = (
     # auto-sense ON, which is the state a switch arrives in from ZTP and the
     # one a check before pasting has to recognise
     "fe-9.4-gns3-factory",
+    # the only capture with an MLT RANGE in an I-SID binding
+    # ('c2200:401-402'), which this library read as no I-SID at all until
+    # 2026-12-01. `tests/test_parsing.py` reads it by name, so a bundle
+    # without it is a suite that cannot find its capture.
+    "fe-9.4-gns3-r1-after-paste",
 )
 _KEPT = "|".join(re.escape(name) for name in BUNDLED_CAPTURES)
 PARTS = (

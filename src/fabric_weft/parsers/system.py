@@ -10,7 +10,7 @@ from datetime import timedelta
 from fabric_weft.fields import required
 from fabric_weft.output import Output
 from fabric_weft.registry import parser
-from fabric_weft.values import duration, flag, mac, optional, optional_as, optional_int
+from fabric_weft.values import duration, flag, free_text, mac, optional, optional_as, optional_int
 
 
 @dataclass(frozen=True, slots=True)
@@ -76,8 +76,8 @@ def parse_sys_info(output: Output) -> Iterator[SysInfo]:
             description=description,
             release=release["release"] if release else None,
             uptime=duration(required(general, "SysUpTime")),
-            contact=optional(general.get("SysContact", "")),
-            location=optional(general.get("SysLocation", "")),
+            contact=free_text(general.get("SysContact", "")),
+            location=free_text(general.get("SysLocation", "")),
             model=required(chassis, "ModelName"),
             chassis=required(chassis, "Chassis"),
             serial_number=optional(chassis.get("Serial#", "")),

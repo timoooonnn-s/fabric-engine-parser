@@ -14,6 +14,9 @@ from typing import TypeVar
 
 # Placeholders Fabric Engine prints for "no value".
 _EMPTY_MARKERS = frozenset({"", "-", "--", "n/a", "none"})
+# What a column prints when there is no value and the WORDS above would be a
+# legitimate one: nothing, or a run of dashes. See `free_text`.
+_BLANK_TEXT = re.compile(r"[-\s]*")
 
 _TRUE_WORDS = frozenset({"true", "enable", "enabled", "up", "yes"})
 _FALSE_WORDS = frozenset({"false", "disable", "disabled", "down", "no"})
@@ -35,9 +38,36 @@ _DURATION = re.compile(r"(?:(?P<days>\d+) days?(?:\(s\))?,\s*)?(?P<h>\d+):(?P<m>
 
 
 def optional(cell: str) -> str | None:
-    """Return the cell, or None for a placeholder such as '-', '--', 'N/A' or 'NONE'."""
+    """Return the cell, or None for a placeholder such as '-', '--', 'N/A' or 'NONE'.
+
+    For a column whose words the SWITCH chooses. A column the operator fills in
+    is `free_text`, where `NONE` is a name and not an absence.
+    """
     cell = cell.strip()
     return None if cell.lower() in _EMPTY_MARKERS else cell
+
+
+def free_text(cell: str) -> str | None:
+    """A cell holding words somebody chose, as printed, or None when it is blank.
+
+    Only an empty cell and a run of dashes are blank here, because that is what
+    Fabric Engine prints in a name column with nothing in it. `optional` also
+    reads the WORDS 'none' and 'n/a' as an absence, which is right for a column
+    whose vocabulary the switch owns (`TUNNEL: none`) and wrong for one somebody
+    typed: an I-SID named NONE, a host named None, or an IP interface named N/A
+    would come back with no name at all, and the caller cannot tell that from a
+    switch that printed nothing.
+
+    Decision 0005 runs in both directions. An unknown value never turns silently
+    into a wrong one - and a value the switch printed plainly never turns into an
+    unknown, which is what a name dropped on the way to the record would be.
+
+    A name that is genuinely one dash is still lost; nothing can be done about
+    that, because an empty name column prints exactly that. A column that prints
+    nothing at all for an absence needs no converter: `name or None` says it.
+    """
+    cell = cell.strip()
+    return None if _BLANK_TEXT.fullmatch(cell) else cell
 
 
 ValueT = TypeVar("ValueT")

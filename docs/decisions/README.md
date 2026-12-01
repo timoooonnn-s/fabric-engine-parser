@@ -27,6 +27,9 @@ record that says which one it supersedes, and the old record gets a "superseded 
 | [0020](0020-channel-guessing-is-the-callers-choice.md) | Whether to guess a channel count is the caller's choice: membership guesses wide, members never invent (supersedes 0008 rule 2) | accepted |
 | [0021](0021-the-date-column-is-anchored-right.md) | A column at the end of a row is read from the right, so free text in front of it cannot absorb it (`show interfaces gigabitEthernet state` DATE) | accepted |
 | [0022](0022-a-header-block-survives-one-blank-line.md) | A header block survives one blank line (9.4 `show mlt` data-path table) and never swallows a footer | accepted |
+| [0023](0023-a-name-is-read-as-printed.md) | A name is read as printed; only a blank column means "no name" (`free_text` for a column somebody types into, `optional` for the switch's own vocabulary) | accepted |
+| [0024](0024-a-table-title-may-have-several-spellings.md) | A table title is matched in every spelling the switch prints (`LACP Extension` / `LACP Extention`) | accepted |
+| [0025](0025-an-opener-switches-context.md) | A context opener switches context, a restated context is the same one, and `config terminal` re-enters config mode: `show running-config verbose` is read (corrects 0016) | accepted |
 
 Template: **Status**, **Date**, **Proposed by**, **Objection**, then *Decision*, *Why*,
 and the objection with its answer.

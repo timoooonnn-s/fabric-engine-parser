@@ -94,20 +94,29 @@ class Output:
         return self._tables
 
     def table(
-        self, *labels: str, required: bool = True, gaps: bool = False, title: str | None = None
+        self,
+        *labels: str,
+        required: bool = True,
+        gaps: bool = False,
+        title: str | tuple[str, ...] | None = None,
     ) -> Table | None:
         """The first table whose header has all labels. A missing required table is skipped.
 
         gaps=True: rows may be separated by single blank lines (see `split_tables`).
         title: only tables with this title (case-insensitive), for commands that print
-        several tables with the same header (`show lacp interface`).
+        several tables with the same header (`show lacp interface`). Several spellings
+        may be given, and a table matching any of them is taken: a title is a string
+        in the firmware and two builds of the same release do not always agree on it
+        (`LACP Extension` / `LACP Extention`, decision 0024).
         """
         tables = split_tables(self.lines, gaps=True) if gaps else self.tables
-        if title is not None:
-            tables = [table for table in tables if table.title.lower() == title.lower()]
+        spellings = (title,) if isinstance(title, str) else title
+        if spellings is not None:
+            wanted = {spelling.lower() for spelling in spellings}
+            tables = [table for table in tables if table.title.lower() in wanted]
         found = first_with(tables, *labels)
         if found is None and required:
-            where = f" titled {title!r}" if title else ""
+            where = f" titled {' or '.join(repr(s) for s in spellings)}" if spellings else ""
             self.skip("", f"no table{where} with the columns {' '.join(labels)}")
         return found
 

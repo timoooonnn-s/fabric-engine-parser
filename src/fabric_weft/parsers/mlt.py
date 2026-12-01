@@ -323,15 +323,28 @@ def _extension(cells: re.Match[str]) -> dict[str, Any]:
 
 
 # (title, header labels, row pattern, column reader). Three tables share one header,
-# so they are told apart by their titles.
+# so they are told apart by their titles. A title may be given in several spellings:
+# the last table is `LACP Extention` on some 9.4 builds and `LACP Extension` on
+# others, and all five tables must be found or the command yields nothing (0024).
 _LACP_TABLES: tuple[
-    tuple[str, tuple[str, ...], re.Pattern[str], Callable[[re.Match[str]], dict[str, Any]]], ...
+    tuple[
+        str | tuple[str, ...],
+        tuple[str, ...],
+        re.Pattern[str],
+        Callable[[re.Match[str]], dict[str, Any]],
+    ],
+    ...,
 ] = (
     ("Actor Admin", _PARTICIPANT_LABELS, _PARTICIPANT_ROW, _participant("actor_admin")),
     ("Actor Oper", ("INDEX", "SELECTED", "ATTACHED"), _ACTOR_OPER_ROW, _actor_oper),
     ("Partner Admin", _PARTICIPANT_LABELS, _PARTICIPANT_ROW, _participant("partner_admin")),
     ("Partner Operational", _PARTICIPANT_LABELS, _PARTICIPANT_ROW, _participant("partner_oper")),
-    ("LACP Extension", ("INDEX", "AGGRWAIT", "TIMEOUT"), _EXTENSION_ROW, _extension),
+    (
+        ("LACP Extension", "LACP Extention"),
+        ("INDEX", "AGGRWAIT", "TIMEOUT"),
+        _EXTENSION_ROW,
+        _extension,
+    ),
 )
 
 

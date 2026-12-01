@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from fabric_weft.output import Output, fullmatch
 from fabric_weft.registry import parser
 from fabric_weft.tables import Columns
-from fabric_weft.values import flag, mac, optional, optional_int, port
+from fabric_weft.values import flag, free_text, mac, optional, optional_int, port
 
 
 @dataclass(frozen=True, slots=True)
@@ -246,7 +246,7 @@ def parse_ip_interfaces(output: Output) -> Iterator[IpInterface]:
             brouter_port=flag(brouter),
             ipsec_enabled=flag(ipsec),
             l3_access=optional(access),
-            ip_name=optional(name),
+            ip_name=free_text(name),
         )
 
     yield from output.build_each(map(columns.cut, table.rows), build)

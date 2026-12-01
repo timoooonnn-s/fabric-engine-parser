@@ -1,6 +1,7 @@
 # 0016 · A config context is opened by a known command, not found by layout
 
-- **Status:** accepted, user may veto
+- **Status:** accepted, user may veto · **corrected by [0025](0025-an-opener-switches-context.md)**
+  (an opener switches context rather than being an anomaly; three openers added)
 - **Date:** 2026-11-22 · **Proposed by:** Claude, from the lab2 9.4 capture · **Objection:** none yet
 
 Supersedes the "How a context is found" part of decision 0014. The record shape of 0014
@@ -11,7 +12,7 @@ Supersedes the "How a context is found" part of decision 0014. The record shape 
 A context is opened by a command from a fixed list and closed by `exit`:
 
 - `interface <kind> <id>` (GigabitEthernet, Vlan, mlt, loopback, …)
-- `router isis|ospf|rip|bgp`, `router vrf <name>`
+- `router isis|ospf|rip|bgp`, `router vrf <name>` (0025 adds `router bfd|vrrp`, `application`)
 - `mgmt oob|clip`, `mgmt vlan <id>`
 - `i-sid <id> elan`, `i-sid <id> elan-transparent`
 
