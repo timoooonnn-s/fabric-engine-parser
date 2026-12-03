@@ -55,19 +55,30 @@ def parse_dvr_interfaces(output: Output) -> Iterator[DvrInterface]:
     """`show dvr interfaces` -> one DvrInterface per routing interface.
 
     Cut by column rather than by a row pattern: the real 9.x header spreads
-    ADMIN STATE / SPBMC STATE / IGMP VERSION over two header lines, the GW-IPV4
+    ADMIN STATE / SPBMC STATE / IGMP VERSION over two header lines, the gateway
     column can be empty, and an L2ISID is seven digits beside a four-digit VLAN
     - a shape that is easy to transpose when counting whitespace. Spill
     tolerant (decision 0018): every cell is one word, and the I-SID and address
     columns are the ones that outgrow their headers.
+
+    The gateway column has TWO spellings (decision 0027). A 9.1 Controller
+    prints `GW IPv4`; the shape-only fixture this parser was written against had
+    `GW-IPV4`, and nothing else did until a real Controller was read. Both are
+    accepted, and the column stays anchored on `GW` rather than being re-pointed
+    at `IPV4`: the VALUES start under `GW`, so locating the column on `IPV4`
+    parses without raising and returns a gateway three characters short
+    ('20.7.1' for '10.20.7.1'). `optional()` does not validate an address, so
+    that would be a confidently wrong record - the one failure mode decision
+    0005 promises cannot happen.
     """
     if any(_NO_INSTANCE.match(line) for line in output.lines):
         return  # no DvR here: the normal answer on a Leaf, and not an error
     table = output.table("INTERFACE", "L2ISID", "VLAN")
     if table is None:
         return
-    labels = ["INTERFACE", "MASK", "L3ISID", "VRFID", "L2ISID", "VLAN", "GW-IPV4",
-              "STATE", "STATE", "VERSION"]
+    labels: list[str | tuple[str, ...]] = [
+        "INTERFACE", "MASK", "L3ISID", "VRFID", "L2ISID", "VLAN",
+        ("GW-IPV4", "GW"), "STATE", "STATE", "VERSION"]
     columns = Columns.locate(table.header, *labels,
                              shapes=tuple(TOKEN for _ in labels))
 

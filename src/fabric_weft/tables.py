@@ -155,13 +155,21 @@ class Columns:
     shapes: tuple[re.Pattern[str] | None, ...] = ()
 
     @classmethod
-    def locate(cls, header: str | Sequence[str], *labels: str,
+    def locate(cls, header: str | Sequence[str], *labels: str | Sequence[str],
                shapes: Sequence[re.Pattern[str] | None] | None = None) -> Columns:
         """Find each label left to right; repeated labels (two 'PORT's) are fine.
 
         `header` is one header line, or all of them: then each label is taken from
         whichever line has it first after the previous label (a two-line header
         such as `show i-sid` puts ORIGIN on the first line, NAME on the second).
+
+        A label may be SEVERAL SPELLINGS instead of one (decision 0027), given as
+        a tuple: the column is found by whichever of them this firmware printed.
+        A label is matched on word boundaries, so a hyphen inside it is part of
+        the word - `GW-IPV4` does not find the `GW IPv4` a 9.1 Controller prints,
+        and the difference is one firmware's punctuation, not another column.
+        Spellings are tried longest first, so a short spelling that is a prefix
+        of a longer one ('GW' beside 'GW-IPV4') cannot win over it.
 
         `shapes` makes the result spill-tolerant and must have one entry per
         label - a mismatch is a programming error, not bad device output, so it
@@ -172,10 +180,17 @@ class Columns:
         starts: list[int] = []
         position = 0
         for label in labels:
-            pattern = re.compile(rf"(?<!\S){re.escape(label.upper())}(?!\S)")
+            spellings = (label,) if isinstance(label, str) else tuple(label)
+            if not spellings:
+                raise ValueError("a column needs at least one spelling")
+            alternatives = "|".join(re.escape(spelling.upper()) for spelling
+                                    in sorted(spellings, key=len, reverse=True))
+            pattern = re.compile(rf"(?<!\S)(?:{alternatives})(?!\S)")
             matches = [m for upper in uppers if (m := pattern.search(upper, position))]
             if not matches:
-                raise ValueError(f"column {label!r} not found in header {lines!r}")
+                named = (repr(spellings[0]) if len(spellings) == 1
+                         else " / ".join(map(repr, spellings)))
+                raise ValueError(f"column {named} not found in header {lines!r}")
             found = min(matches, key=lambda match: match.start())
             starts.append(found.start())
             position = found.end()

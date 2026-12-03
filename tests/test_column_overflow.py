@@ -260,6 +260,30 @@ def test_no_dvr_instance_is_not_an_error_and_not_a_skipped_line() -> None:
     assert result.skipped == ()
 
 
+def test_a_real_controller_prints_gw_ipv4_as_two_words() -> None:
+    """The failure this parser shipped with, for as long as its only fixture
+    with rows was a reconstruction that spelled the column `GW-IPV4`.
+
+    A 9.1 Controller prints `GW IPv4`. `Columns.locate` matches on word
+    boundaries, so the hyphenated label did not find it, the table was skipped,
+    and the parser returned NO records for a Controller holding 61 interfaces -
+    the fabric's own VLAN <-> I-SID statement, gone, behind one skipped line.
+    """
+    text = (FIXTURES / "prod-vsp7400-dvr-controller-9.1"
+            / "show_dvr_interfaces.txt").read_text()
+    assert "GW IPv4" in text, "the fixture's point is the two-word spelling"
+    result = parse("show dvr interfaces", text)
+    rows = list(result)
+    assert result.complete
+    assert result.skipped == ()
+    assert [(row.l2_isid, row.vlan_id) for row in rows] == [
+        (2700040, 300), (2700041, 200), (2512240, 2240)]
+    # the gateway is whole: anchoring the column on `IPV4` instead of `GW`
+    # would return '20.7.1' here and raise nothing (see test_tables.py)
+    assert [row.gateway for row in rows] == [
+        "10.20.7.1", "10.20.8.1", "10.21.112.1"]
+
+
 # --------------------------------------------------------------------------- #
 # show interfaces gigabitEthernet auto-sense: the page break
 # --------------------------------------------------------------------------- #

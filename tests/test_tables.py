@@ -234,3 +234,63 @@ def test_a_footer_is_never_part_of_the_next_header() -> None:
     assert table.has_columns("WHERE", "CREATED")
     for word in ("ALL", "TOTAL", "DISPLAYED"):
         assert not table.has_columns(word)
+
+
+# --------------------------------------------------------------------------- #
+# a column label may have several spellings (decision 0027)
+# --------------------------------------------------------------------------- #
+
+# The two spellings of the DvR gateway column, as the two firmwares print it.
+_GW_SPACED = (
+    "Interface       Mask           L3ISID     VRFID    L2ISID     VLAN     "
+    "GW IPv4          State        State      Version")
+_GW_HYPHENATED = (
+    "INTERFACE        MASK              L3ISID    VRFID  L2ISID     VLAN  "
+    "GW-IPV4         STATE   STATE   VERSION")
+
+
+def test_a_label_is_matched_on_word_boundaries_so_a_hyphen_is_part_of_it() -> None:
+    """Why the alternative spellings are needed at all: `GW-IPV4` is one word
+    and `GW IPv4` is two, so neither spelling finds the other's header."""
+    with pytest.raises(ValueError, match="GW-IPV4"):
+        Columns.locate(_GW_SPACED, "INTERFACE", "GW-IPV4")
+    with pytest.raises(ValueError, match="GW"):
+        Columns.locate(_GW_HYPHENATED, "INTERFACE", "GW")
+
+
+def test_several_spellings_find_the_column_in_either_firmware() -> None:
+    for header in (_GW_SPACED, _GW_HYPHENATED):
+        columns = Columns.locate(header, "INTERFACE", ("GW-IPV4", "GW"))
+        assert columns.starts[1] == header.upper().index("GW")
+
+
+def test_the_longest_spelling_wins_so_a_prefix_cannot_claim_the_column() -> None:
+    """'GW' is a prefix of 'GW-IPV4'. Without longest-first, a header that
+    prints the long spelling could be matched by the short one - which is the
+    same column here, but would not be for a label pair that overlaps."""
+    columns = Columns.locate("A    GW-IPV4   B", "A", ("GW", "GW-IPV4"), "B")
+    assert columns.starts == (0, 5, 15)
+
+
+def test_a_spelling_that_moves_the_column_right_would_truncate_the_value() -> None:
+    """Pins the trap that makes `GW` the right anchor and `IPV4` the wrong one.
+    Re-pointing the column at the second word of a two-word header parses
+    without raising and returns a value three characters short - and nothing
+    downstream validates a gateway, so it would be a confidently wrong record.
+    """
+    row = ("10.20.7.1       255.255.255.0  3700040    40       2700040    300"
+           "      10.20.7.1        enable       disable    2")
+    labels = ["INTERFACE", "MASK", "L3ISID", "VRFID", "L2ISID", "VLAN",
+              "IPV4", "STATE", "STATE", "VERSION"]
+    shapes = tuple(TOKEN for _ in labels)
+    wrong = Columns.locate(_GW_SPACED, *labels, shapes=shapes)
+    assert wrong.cut(row)[6] == "20.7.1"
+
+    labels[6] = "GW"
+    right = Columns.locate(_GW_SPACED, *labels, shapes=shapes)
+    assert right.cut(row)[6] == "10.20.7.1"
+
+
+def test_a_column_needs_at_least_one_spelling() -> None:
+    with pytest.raises(ValueError, match="at least one spelling"):
+        Columns.locate("A   B", "A", ())

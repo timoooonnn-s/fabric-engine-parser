@@ -12,6 +12,7 @@ reconstruction are not the same evidence. Only a real capture proves a parser.
 |---|---|---|
 | `prod-vsp7254-voss8.10/` | Real production captures, copied from `switch-migrator/tests/fixtures/voss_prod/gx-11-s72-p1-priv`. A VSP 7254XSQ. The release was not captured; its vIST peer runs 8.10.9.0, so this box most likely runs 8.10.x too. | **Real** |
 | `shapes-unverified/` | Copied from `switch-migrator/tests/fixtures/voss/`. Origin not recorded. Some files have a real execution banner, some were clearly edited. Realistic shape, details unverified. | Shape only |
+| `prod-vsp7400-dvr-controller-9.1/` | A real production **DvR Controller**, VSP 7400, 9.1, read by hand on 2026-12-03 and relayed through switch-migrator. The first capture anywhere of `show dvr interfaces` **with rows on a Controller**. The header is the switch's, verbatim - it is the whole point of the fixture (`GW IPv4`, two words). The ROWS are reconstructed: the capture was anonymised by masking digits with `**`, which changes each value's width and so moves every column after it, and 61 rows were cut to 2. The three rows here are plausible values padded to the real header's offsets, and the footer tallies them. See "Changes made while copying". | **Header real, rows reconstructed** |
 | `doc-derived-9.x/` | Copied from `switch-migrator/tests/fixtures/voss_9x/`. Rebuilt from the Extreme command reference, **not** captured from a switch. It covers wrapped port lists and channelized ranges. `show_i-sid_mac-address-entry.txt` comes from `switch-migrator/tests/fixtures/voss_94_doc/` (KB 000121112): the only LOCAL, MLT and IST_PEER rows so far. | Shape only |
 | `fe-9.4-gns3-sw1/` | Captured in the GNS3 lab with `tools/capture.py` on 2026-11-21, FEGNS3.9.4.0.0.GA. A lab switch with almost no config: no ports in any VLAN, no MLT, no vIST. `show_mlt` and `show_virtual-ist` are empty on purpose (`EMPTY_ON_PURPOSE` in `tests/test_fixtures.py`). | **Real** |
 | `fe-9.4-gns3-fe-01/` … `fe-04/` | Captured in the GNS3 lab with `tools/capture.py` on 2026-11-22, FEGNS3.9.4.0.0.GA, privileged mode. Four access nodes with IS-IS adjacencies between them, CVLAN I-SIDs (fe-01/02: VLAN 40; fe-03/04: VLANs 10, 20, 30) and end devices. No MLT, no vIST (listed in `EMPTY_ON_PURPOSE`). `show_running-config.txt` checked: no credentials in it. | **Real** |
@@ -34,12 +35,27 @@ reconstruction are not the same evidence. Only a real capture proves a parser.
   to the same width so every column stays where it was. Nothing else was changed.
 - File names now follow the rule above (`show_vlan_i_sid` → `show_vlan_i-sid`).
 - `shapes-unverified/show_dvr_interfaces.txt`: copied from
-  `switch-migrator/tests/fixtures/voss/`, unchanged. It is the **only** capture
-  anywhere with DvR interface rows in it - every real lab capture of
-  `show dvr interfaces` is the single line `There is no DVR instance.`, because
-  no GNS3 lab ever had a DvR instance. So `parsers/dvr.py` reads the empty
-  answer against 19 real captures and its row layout against this one shape-only
-  file. A real Controller capture would be worth having (it is part of C1/C2).
+  `switch-migrator/tests/fixtures/voss/`, unchanged. Until 2026-12-03 it was the
+  **only** capture anywhere with DvR interface rows in it - every real lab
+  capture of `show dvr interfaces` is the single line `There is no DVR
+  instance.`, because no GNS3 lab ever had a DvR instance. So `parsers/dvr.py`
+  read the empty answer against 19 real captures and its row layout against
+  this one unverified file - which spells the gateway column `GW-IPV4`, and a
+  real Controller spells it `GW IPv4`. The parser therefore returned no records
+  on the first real Controller it ever met (decision 0027). The file is kept:
+  that spelling is now one of two the parser accepts, and nothing says which
+  firmware prints which, so dropping it would drop the only evidence for it.
+- `prod-vsp7400-dvr-controller-9.1/show_dvr_interfaces.txt`: the real header,
+  title, execution banner and footer shape of a 9.1 Controller. The rows are
+  **not** the switch's. The capture reached us anonymised by replacing digits
+  with `**` (`255.**.**.0` for `255.255.255.0`), which shortens values and
+  shifts every column to their right, so the row text cannot be used as
+  printed; and only 2 of its 61 rows were shown. The header line is
+  unmasked and is what the parser is located against, so it is copied
+  character for character; the three rows are plausible values padded to that
+  header's own column offsets, and `3 out of 3` matches them so the row-count
+  oracle (decision 0026) still has something true to check. If a full
+  Controller capture ever arrives, replace the rows and keep the header.
 - `fe-9.4-gns3-r1-fe-03/` and the Port Fdb of `fe-9.4-gns3-r2-node-a/` were lifted
   out of the lab TRANSCRIPTS (`switch-migrator/tests/fixtures/voss_94_lab3/round1_transcript.md`
   and `round2_transcript.md`) rather than copied from a saved capture file, because
