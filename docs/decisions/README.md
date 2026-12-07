@@ -35,6 +35,7 @@ record that says which one it supersedes, and the old record gets a "superseded 
 | [0028](0028-session-layer.md) | The session layer lives here, behind the optional `[session]` extra: what it owns, and how that keeps 0002's promise (amends 0002) | accepted |
 | [0029](0029-read-only-guard.md) | The read-only guard: whole-word read verbs per platform, session setup as closed exact literals, guarded at the runner choke point | accepted |
 | [0030](0030-modest-defaults.md) | Defaults are modest, because a sweep runs under a person's own account: `CONSERVATIVE_WORKERS`, `command_pause` | accepted |
+| [0031](0031-an-unverified-platform-ships-labelled.md) | An unverified platform ships labelled `verified=False`, and carries its own line-anchored `error_markers` - Junos does not prefix a rejection with `%` | accepted |
 
 Template: **Status**, **Date**, **Proposed by**, **Objection**, then *Decision*, *Why*,
 and the objection with its answer.

@@ -168,7 +168,7 @@ class SshRunner(BaseRunner):
                 details.append(f"'{command}': {exc.__class__.__name__}: {exc}")
                 self._recover_channel()
                 continue
-            if not looks_like_error(out):
+            if not looks_like_error(out, self.profile.error_markers):
                 self.paging_off = True
                 return
             answer = " | ".join(line.strip() for line in out.splitlines() if line.strip())[:120]
@@ -437,7 +437,7 @@ class SshRunner(BaseRunner):
             break
         self._transport_failures = 0  # the breaker is for a session that stopped
         self._capture(requested, command, output)
-        if looks_like_error(output):
+        if looks_like_error(output, self.profile.error_markers):
             self._log_end(command, started, False, attempts, "device rejected")
             raise DeviceRejected(command, output)
         self._log_end(command, started, True, attempts)

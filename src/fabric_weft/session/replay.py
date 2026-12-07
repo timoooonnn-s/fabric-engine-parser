@@ -17,7 +17,7 @@ from fabric_weft.session.errors import (
     TransportFailed,
     looks_like_error,
 )
-from fabric_weft.session.platforms import Platform, setup_commands
+from fabric_weft.session.platforms import Platform, profile_for, setup_commands
 from fabric_weft.session.runner import BaseRunner, CommandRecord
 
 
@@ -34,9 +34,20 @@ class OfflineRunner(BaseRunner):
     """
 
     def __init__(
-        self, name: str, root: Path, command_overrides: dict[str, str] | None = None
+        self,
+        name: str,
+        root: Path,
+        command_overrides: dict[str, str] | None = None,
+        platform: Platform | None = None,
     ) -> None:
         self.name = name
+        # `platform` is optional because a capture is just text, and switch-migrator
+        # replays without one. Pass it when the platform words a rejection in a way
+        # the shared detector cannot see - Junos does - or a captured error replays
+        # as successful output. It also narrows the read-only guard to that
+        # platform's verbs, which is never wider.
+        self.platform = platform
+        self._error_markers = profile_for(platform).error_markers if platform else ()
         self.setup_warnings: list[str] = []
         self.command_log: list[CommandRecord] = []
         self.command_overrides = dict(command_overrides or {})
@@ -63,7 +74,7 @@ class OfflineRunner(BaseRunner):
             self._log_end(command, started, False, error="no capture file")
             raise TransportFailed(command, f"(offline) no capture file {path}")
         output = path.read_text(encoding="utf-8", errors="replace")
-        if looks_like_error(output):
+        if looks_like_error(output, self._error_markers):
             self._log_end(command, started, False, error="device rejected")
             raise DeviceRejected(command, output)
         self._log_end(command, started, True)

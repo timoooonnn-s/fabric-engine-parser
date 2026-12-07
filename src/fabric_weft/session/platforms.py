@@ -79,7 +79,20 @@ class PlatformProfile:
     patient_login: bool
     """Whether the CLI is gated behind a keystroke (BOSS's `Enter Ctrl-Y to begin`)."""
 
-    verified: bool
+    error_markers: tuple[str, ...] = ()
+    """This platform's own rejection wording, matched at the START of a line.
+
+    Empty for VOSS and ERS: both say `% Invalid input ...`, which the shared
+    detector in `errors.py` already reads. Junos says `error: syntax error` and
+    `unknown command.` instead, and those have to be anchored - the same box's
+    `show interfaces extensive` prints `Input errors: 0`, so an unanchored
+    `error:` would read a healthy counter table as a failed command.
+
+    Without an entry here a platform's rejections come back as *successful
+    output*, and a parser is handed an error message as data.
+    """
+
+    verified: bool = True
     """Whether this profile has run against real hardware in this estate.
 
     `False` means doc-derived: the commands are from the vendor's manual and
@@ -127,6 +140,11 @@ _PROFILES: dict[Platform, PlatformProfile] = {
         privilege_command="",  # operational mode already reads everything
         read_verbs=frozenset({"show"}),
         patient_login=False,
+        # Junos does not prefix a rejection with '%', so without these its
+        # errors would be returned as data (checked 2026-12-07: every form below
+        # was MISSED by the shared detector). Anchored at line start - see the
+        # field's docstring for the `Input errors:` trap.
+        error_markers=("error:", "unknown command", "syntax error"),
         verified=False,  # doc-derived: no Junos capture in this estate yet
     ),
 }

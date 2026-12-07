@@ -106,9 +106,12 @@ Two things it should know:
 
 - **`Platform.JUNOS` exists but is unverified.** Its 0011 wants Junos; the
   profile here is doc-derived and `SshRunner` puts a warning in
-  `setup_warnings` saying so. The first real Junos read should check the driver,
-  the paging command and the prompt, and then flip `verified=True` with a
-  decision record.
+  `setup_warnings` saying so (0031). The first real Junos read should check the
+  driver, the paging command, the prompt and the `error_markers`, and then flip
+  `verified=True` with a decision record.
+- **Pass `platform=` to `OfflineRunner` for a Junos capture.** Junos rejections
+  are not `%`-prefixed, so without the platform a captured error replays as
+  successful output. VOSS and ERS captures do not need it.
 - **Its concurrency should be the cautious one.** It runs under a personal
   account, which is the whole reason for `CONSERVATIVE_WORKERS` and
   `command_pause` (0030).

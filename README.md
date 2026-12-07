@@ -222,7 +222,15 @@ widening the guard means editing `platforms.py` here, with a decision record.
 
 `Platform.JUNOS` is doc-derived: no Junos box in this estate has been read through
 it yet, so `SshRunner` says so in `setup_warnings` rather than letting an
-unverified profile look like a verified one.
+unverified profile look like a verified one. See
+[0031](docs/decisions/0031-an-unverified-platform-ships-labelled.md).
+
+A profile also carries `error_markers`, the platform's own rejection wording,
+matched at the start of a line. VOSS and ERS need none - they say
+`% Invalid input ...`, which the shared detector reads. Junos says
+`error: syntax error` and `unknown command.`, and without those markers its
+rejections would come back as successful output. The line anchor is load-bearing:
+a healthy `show interfaces extensive` prints `Input errors: 0`.
 
 ### Defaults are modest on purpose
 

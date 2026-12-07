@@ -101,22 +101,29 @@ class TransportFailed(CommandError):
         self.args = (f"command {command!r} got no answer: {output}",)
 
 
-def looks_like_error(output: str) -> bool:
+def looks_like_error(output: str, line_markers: tuple[str, ...] = ()) -> bool:
     """Whether a device answered with a CLI error instead of output.
 
-    Two passes, because VOSS makes the naive version wrong. The cheap one scans
-    the first 200 characters. The second scans every line for a `%`-prefixed
-    error, because VOSS prints a `Command Execution Time:` banner framed by
-    84-character rules - over 200 characters - *before* the error, so a
-    head-only scan misses it entirely.
+    Three passes. The cheap one scans the first 200 characters for a marker
+    anywhere. The second scans every line for a `%`-prefixed error, because VOSS
+    prints a `Command Execution Time:` banner framed by 84-character rules -
+    over 200 characters - *before* the error, so a head-only scan misses it
+    entirely. The `%`-prefix requirement is what keeps ordinary table data
+    holding a percent sign (`utilization: 42 %`) from reading as an error.
 
-    The `%`-prefix requirement in the second pass is what keeps ordinary table
-    data holding a percent sign (`utilization: 42 %`) from reading as an error.
+    The third pass takes `line_markers` - a platform's own rejection wording,
+    from `PlatformProfile.error_markers` - and matches each only at the **start
+    of a line**. That anchor is the whole point of the parameter rather than
+    more entries in the shared list: Junos rejects a command with
+    `error: syntax error` and `unknown command.`, while
+    `show interfaces extensive` on the very same box prints `Input errors: 0`
+    and `Output errors: 0`. An unanchored `error:` would read a healthy
+    interface counter table as a failed command.
     """
     head = output.strip().lower()[:_HEAD]
     if any(marker in head for marker in _ERROR_MARKERS):
         return True
-    return any(
-        stripped.startswith("%") and any(k in stripped for k in _ERROR_LINE_KEYWORDS)
-        for stripped in (line.strip().lower() for line in output.splitlines())
-    )
+    lines = [line.strip().lower() for line in output.splitlines()]
+    if any(line.startswith("%") and any(k in line for k in _ERROR_LINE_KEYWORDS) for line in lines):
+        return True
+    return any(line.startswith(line_markers) for line in lines) if line_markers else False

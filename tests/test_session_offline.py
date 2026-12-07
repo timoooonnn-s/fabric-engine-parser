@@ -219,3 +219,74 @@ def test_both_replay_runners_satisfy_the_same_contract(capture: Path) -> None:
         assert runner.setup_warnings == []
         assert len(runner.command_log) == 1
         runner.close()  # must not raise, and must be callable on a runner with no session
+
+
+# --------------------------------------------------------------------------- #
+# A platform that does not word a rejection the way VOSS does (decision 0031)
+# --------------------------------------------------------------------------- #
+
+JUNOS_REJECTIONS = [
+    "error: syntax error, expecting <command>",
+    "unknown command.",
+    "syntax error.",
+    "                       ^\nunknown command.",
+]
+
+# `show interfaces extensive` on a healthy Junos box. Every line here contains
+# the word "errors", and two of them contain "errors:" - which is why the
+# platform's markers are anchored at the start of a line and not substrings.
+JUNOS_COUNTERS = """\
+Physical interface: ge-0/0/0, Enabled, Physical link is Up
+  Input errors:
+    Errors: 0, Drops: 0, Framing errors: 0, Runts: 0
+  Output errors:
+    Carrier transitions: 2, Errors: 0, Drops: 0
+"""
+
+
+@pytest.mark.parametrize("text", JUNOS_REJECTIONS)
+def test_a_junos_rejection_is_recognised(text: str) -> None:
+    """Junos does not prefix a rejection with '%', so the shared detector cannot
+    see one. Without the platform's own markers these came back as *successful
+    output* and a parser was handed an error message as data."""
+    from fabric_weft.session.errors import looks_like_error
+    from fabric_weft.session.platforms import profile_for
+
+    markers = profile_for(Platform.JUNOS).error_markers
+    assert looks_like_error(text, markers)
+    assert not looks_like_error(text)  # and the shared detector alone still cannot
+
+
+def test_interface_counters_are_not_a_rejection() -> None:
+    """The reason the markers are anchored. An unanchored 'error:' would read a
+    healthy counter table as a failed command - the worst kind of false positive,
+    because it would hide a working interface behind a fake error."""
+    from fabric_weft.session.errors import looks_like_error
+    from fabric_weft.session.platforms import profile_for
+
+    assert not looks_like_error(JUNOS_COUNTERS, profile_for(Platform.JUNOS).error_markers)
+
+
+def test_voss_and_ers_need_no_markers_of_their_own() -> None:
+    """Their rejections are '%'-prefixed, which the shared detector reads. An
+    empty tuple here is a statement, not an omission."""
+    from fabric_weft.session.platforms import profile_for
+
+    assert profile_for(Platform.VOSS).error_markers == ()
+    assert profile_for(Platform.ERS).error_markers == ()
+
+
+def test_a_junos_capture_replays_its_rejection_as_a_rejection(tmp_path: Path) -> None:
+    """The replay runner takes a platform for exactly this: without it a captured
+    Junos error replays as output, and a test built on that capture would assert
+    the wrong thing forever."""
+    device = tmp_path / "srx-01"
+    device.mkdir()
+    (device / "show_route.txt").write_text(
+        "error: syntax error, expecting <command>", encoding="utf-8"
+    )
+    with pytest.raises(DeviceRejected):
+        OfflineRunner("srx-01", tmp_path, platform=Platform.JUNOS).run("show route")
+    # and without the platform it is indistinguishable from output - which is the
+    # behaviour switch-migrator relies on for its platform-free replays
+    assert OfflineRunner("srx-01", tmp_path).run("show route").startswith("error:")
