@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Capture show-command output from a switch as test fixtures.
 
-    pip install -e '.[capture]'
+    pip install -e '.[session]'
     python tools/capture.py --host 192.0.2.10 --source fe-9.4-gns3 --vrf RED --vrf BLUE
 
     # several switches in one run, one fixture folder each (<source>-<name>):
@@ -9,12 +9,19 @@
         --host core1=192.0.2.11 --host core2=192.0.2.12 \
         --host access1=192.0.2.21 --host access2=192.0.2.22 --vrf RED
 
-Runs every command in tools/capture_commands.txt over SSH with netmiko (exactly
-what the tools using this library do) and writes each output to
-tests/fixtures/<folder>/<command>.txt. Before the commands it runs `enable` (which
-`show running-config` and others need) and `terminal more disable`; a switch where
-either fails is skipped. --no-enable stays in user mode. Commands the switch rejects
-are listed at the end and not saved.
+Runs every command in tools/capture_commands.txt over SSH through
+fabric_weft.session - the same read-only runner the tools using this library use,
+which is the point: this script is the proof that layer is usable, and it gets the
+privilege step, the verified paging-off, the BOSS login ritual, the retry and the
+read-only guard for free instead of reimplementing them. Each output is written to
+tests/fixtures/<folder>/<command>.txt. Commands the switch rejects are listed at
+the end and not saved.
+
+--no-enable stays in user mode: output that needs privilege is then incomplete, so
+it is for a read-only account that cannot enable at all. The runner reports a
+failed `enable` as a session warning rather than refusing to continue, and this
+script turns that warning into a skipped switch, because user-mode output would
+become a wrong fixture.
 Credentials, asked once for all switches: --username or $FE_USERNAME, then
 $FE_PASSWORD or a prompt; an enable password, if the switch has one, from $FE_SECRET.
 --list prints what would be captured without connecting.
@@ -28,14 +35,19 @@ from __future__ import annotations
 import argparse
 import getpass
 import os
-import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
 
-from netmiko import ConnectHandler
-from netmiko.exceptions import ReadTimeout
+from fabric_weft.session import (
+    Credentials,
+    Device,
+    DeviceRejected,
+    Platform,
+    RunnerSettings,
+    SshRunner,
+    SshSettings,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 COMMAND_FILE = Path(__file__).with_name("capture_commands.txt")
@@ -111,19 +123,26 @@ def main() -> int:
     for target in targets:
         print(f"\n=== {target.host} -> {target.folder.relative_to(ROOT)}/")
         try:
-            with ConnectHandler(
-                device_type="extreme_vsp",
-                host=target.host,
-                username=username,
-                password=password,
-                secret=os.environ.get("FE_SECRET", ""),
-            ) as connection:
-                prepare(connection, privileged=not options.no_enable)
-                rejected, lost = capture(connection, commands, target.folder)
+            runner = SshRunner(
+                Device(target.host, target.host, Platform.VOSS),
+                Credentials(username, password),
+                # a capture must be complete, so give a slow box room; the runner's
+                # own retry handles one dropped read
+                RunnerSettings(ssh=SshSettings(read_timeout=120)),
+            )
         except Exception as error:  # one dead switch must not stop the rest
             print(f"FAILED  {target.host}: {error}", file=sys.stderr)
             failed += 1
             continue
+        try:
+            check_session(runner, privileged=not options.no_enable)
+            rejected, lost = capture(runner, commands, target.folder)
+        except Exception as error:
+            print(f"FAILED  {target.host}: {error}", file=sys.stderr)
+            failed += 1
+            continue
+        finally:
+            runner.close()
         for command, message in rejected:
             print(f"REJECTED {command}: {message}", file=sys.stderr)
         for command, message in lost:
@@ -135,78 +154,56 @@ def main() -> int:
     return 1 if failed else 0
 
 
-def prepare(connection: Any, *, privileged: bool) -> None:
-    """`enable`, then `terminal more disable`, before any show command.
+def check_session(runner: SshRunner, *, privileged: bool) -> None:
+    """Refuse to capture from a session that is not ready to give full output.
 
-    netmiko already sends `terminal more disable` at login, but in user mode. It is sent
-    again after `enable` so no output stops at a --More-- prompt. A switch where either
-    step fails is not captured: user-mode output would be incomplete fixtures.
+    The runner has already entered privileged EXEC and verified that paging is
+    off; both are session setup it owns, and it reports a failure as a warning
+    rather than refusing, because a tool reading one table still gets useful
+    data from an unprivileged session. A fixture is the opposite case: user-mode
+    or paged output becomes a wrong fixture that every later test trusts. So the
+    warnings the runner collected are turned into a skipped switch here, which
+    is this script's policy and not the layer's.
     """
+    for warning in runner.setup_warnings:
+        raise RuntimeError(warning)
     if privileged:
-        connection.enable()
-        if not connection.check_enable_mode():
-            raise RuntimeError("enable did not reach privileged mode (#)")
-        print("ok      enable")
-    answer = connection.send_command("terminal more disable")
-    if answer.strip().startswith(("%", "^")):
-        raise RuntimeError(f"terminal more disable rejected: {answer.strip()}")
-    print("ok      terminal more disable")
+        print("ok      enable, paging off (verified by the runner)")
+    else:
+        print("ok      paging off; staying in user mode (--no-enable)")
 
 
 def capture(
-    connection: Any, commands: list[str], folder: Path
+    runner: SshRunner, commands: list[str], folder: Path
 ) -> tuple[list[tuple[str, str]], list[tuple[str, str]]]:
     """Run the commands and save each output.
 
     Returns the commands the switch rejected, and the ones whose output was lost
-    (empty twice, or no prompt within the timeout). Neither is saved: an empty or cut
-    file would become a wrong fixture. One lost command does not stop the others.
+    (empty, or no answer after the runner's own retry). Neither is saved: an empty or
+    cut file would become a wrong fixture. One lost command does not stop the others.
     """
     folder.mkdir(parents=True, exist_ok=True)
-    # The prompt is matched by this pattern, never found again per command: on a slow
-    # switch netmiko's own prompt search read leftover output as the prompt (fe-04,
-    # 2026-11-22) and every later command then waited for that line.
-    prompt = re.escape(connection.base_prompt) + r"[^\n]*[>#]"
     rejected: list[tuple[str, str]] = []
     lost: list[tuple[str, str]] = []
     for command in commands:
-        output = run(connection, command, prompt)
-        if output is None:
-            lost.append((command, "no output after a retry; run this switch again"))
+        try:
+            output = runner.run(command)
+        except DeviceRejected as error:
+            answer = error.output.strip().splitlines()
+            rejected.append((command, answer[-1] if answer else "rejected"))
             continue
-        if is_rejected(output):
-            rejected.append((command, output.strip().splitlines()[-1]))
+        except Exception as error:  # a lost read, or an abandoned session
+            lost.append((command, f"{error}; run this switch again"))
+            continue
+        if not output.strip():
+            # the runner does not treat empty output as a failure - a switch with
+            # no MLTs configured legitimately answers nothing - but an empty
+            # fixture teaches a parser that the table is always empty
+            lost.append((command, "empty output; run this switch again"))
             continue
         (folder / fixture_name(command)).write_text(output + "\n")
         print(f"saved   {command}")
     return rejected, lost
-
-
-def is_rejected(output: str) -> bool:
-    """The switch refused the command: '% Invalid input …' or 'Error: …', after the banner."""
-    for line in output.splitlines():
-        text = line.strip()
-        if not text or text.startswith(("*", "Command Execution Time")):
-            continue
-        return text.startswith(("%", "^", "Error:"))
-    return False
-
-
-def run(connection: Any, command: str, prompt: str) -> str | None:
-    """One command's output, or None if it came back empty twice or timed out.
-
-    The buffer is cleared first, so a stray prompt from the command before cannot end
-    this one early with empty output.
-    """
-    for _attempt in range(2):
-        connection.clear_buffer()
-        try:
-            output: str = connection.send_command(command, expect_string=prompt, read_timeout=120)
-        except ReadTimeout:
-            continue
-        if output.strip():
-            return output
-    return None
 
 
 if __name__ == "__main__":

@@ -32,6 +32,9 @@ record that says which one it supersedes, and the old record gets a "superseded 
 | [0025](0025-an-opener-switches-context.md) | A context opener switches context, a restated context is the same one, and `config terminal` re-enters config mode: `show running-config verbose` is read (corrects 0016) | accepted |
 | [0026](0026-the-switch-counts-its-own-rows.md) | `show interfaces gigabitEthernet fdb-entry` is read (`PortFdbEntry`, front ports only); a blank line inside a body is a page break, a legend ends it, and every capture's record count is checked against the tally the switch printed | accepted |
 | [0027](0027-a-column-label-may-have-several-spellings.md) | A column label is matched in every spelling the switch prints (`GW-IPV4` / `GW IPv4`), anchored on the first word so a two-word header cannot truncate the value | accepted |
+| [0028](0028-session-layer.md) | The session layer lives here, behind the optional `[session]` extra: what it owns, and how that keeps 0002's promise (amends 0002) | accepted |
+| [0029](0029-read-only-guard.md) | The read-only guard: whole-word read verbs per platform, session setup as closed exact literals, guarded at the runner choke point | accepted |
+| [0030](0030-modest-defaults.md) | Defaults are modest, because a sweep runs under a person's own account: `CONSERVATIVE_WORKERS`, `command_pause` | accepted |
 
 Template: **Status**, **Date**, **Proposed by**, **Objection**, then *Decision*, *Why*,
 and the objection with its answer.

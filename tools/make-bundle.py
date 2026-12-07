@@ -101,9 +101,19 @@ SITE_FILES = (
 REQUIRES = (3, 10)  # the library's own Python floor (pyproject)
 INSTALL = ("-e .",)  # pip install steps, run in order inside the target
 EXAMPLES: tuple[tuple[str, str], ...] = ()
-CHECK = ".venv/bin/python -c 'import fabric_weft; print(fabric_weft.__version__)'"
+# both halves: the parsers, which need nothing, and the session layer's
+# zero-dependency core (decision 0028). A bundle where `fabric_weft.session`
+# imports only with the extra installed has shipped the layering wrong.
+# CHECK is inlined into the unpacker as a double-quoted literal, so it must not
+# hold a double quote of its own.
+CHECK = (
+    ".venv/bin/python -c 'import fabric_weft, fabric_weft.session as s; "
+    "print(fabric_weft.__version__, len(s.PROFILES))'"
+)
 NOTES = (
-    "Working on it: .venv/bin/pip install -e '.[dev]'; tools/capture.py: -e '.[capture]'",
+    "Working on it: .venv/bin/pip install -e '.[dev]'",
+    "The parsers need nothing. fabric_weft.session's live SSH runner and "
+    "tools/capture.py need -e '.[session]' (netmiko, paramiko<4) - decision 0028.",
     "migration-check and switch-migrator do not need this bundle: theirs carry a copy.",
 )
 # ------------------------------------------------------------------------------------------
