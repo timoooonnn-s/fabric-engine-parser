@@ -64,10 +64,18 @@ class Part:
 
 # --- what this bundle is (the only part that differs between the projects) ----------------
 FOLDER = "fabric-engine-parser"  # the folder a fresh unpack creates
-# Of tests/fixtures/ only these real captures ship: together they hold every command a
-# fixture exists for, so the suite run from an unpacked copy still covers every parser.
-# The rest - the doc-derived and unverified shapes, and the repeated lab runs - is our
-# evidence archive and stays home. tests/test_make_bundle.py pins the coverage.
+# Of tests/fixtures/ only these ship: together they hold every command a fixture exists
+# for, so the suite run from an unpacked copy still covers every parser. The rest - the
+# spare doc-derived and unverified shapes, and the repeated lab runs - is our evidence
+# archive and stays home. tests/test_make_bundle.py pins the coverage.
+#
+# Until 2026-12-07 this list was "only REAL captures", because every doc-derived set was
+# a second shape of a command a real capture already covered. The Junos sets below broke
+# that: they are the ONLY evidence their three parsers have (decisions 0031, 0032), so
+# leaving them home would ship three parsers with no fixture at all. The rule that
+# survives is the coverage rule, not the realness of a set - and a set that ships
+# labelled "from the vendor's manual" in tests/fixtures/README.md is read on site with
+# the same caveat it is read with here.
 BUNDLED_CAPTURES = (
     "prod-vsp7254-voss8.10",
     "fe-9.4-gns3-lab6-fe-01",
@@ -77,6 +85,14 @@ BUNDLED_CAPTURES = (
     # auto-sense ON, which is the state a switch arrives in from ZTP and the
     # one a check before pasting has to recognise
     "fe-9.4-gns3-factory",
+    # ERS/BOSS and Junos, the two other OS families (0032). Five real work
+    # captures and four documented samples, ~12 KB in all - and the only
+    # fixtures those eight parsers have, so a site that cannot run them cannot
+    # test half the library. tests/test_ers.py and tests/test_junos.py read all
+    # three folders BY NAME, so a bundle without one is a suite that fails.
+    "ers-7.9-work",
+    "junos-doc-derived",
+    "junos-doc-derived-ae-parents",
     # the only capture with an MLT RANGE in an I-SID binding
     # ('c2200:401-402'), which this library read as no I-SID at all until
     # 2026-12-01. `tests/test_parsing.py` reads it by name, so a bundle
