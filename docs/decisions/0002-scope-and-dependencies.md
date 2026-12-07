@@ -1,7 +1,13 @@
 # 0002 · Text in, records out. Standard library only.
 
-- **Status:** accepted
+- **Status:** accepted; point 1 and point 4 amended by [0028](0028-session-layer.md)
 - **Date:** 2026-11-21 · **Proposed by:** Ines · **Objection:** none
+
+> **Amended by [0028](0028-session-layer.md) (2026-12-07).** The library *does* now
+> open connections, in the separate `fabric_weft.session` subpackage behind the
+> optional `[session]` extra. Point 2 - no runtime dependencies - is unchanged and
+> is the promise 0028 is built to keep: `pip install fabric-weft` still installs
+> nothing, and the parsers still import with nothing.
 
 ## Decision
 

@@ -4,6 +4,9 @@
 takes the text netmiko returns and gives you typed Python records: ports, VLANs,
 I-SIDs, MLTs, LLDP neighbours, and more to come.
 
+**It also has the read-only sessions that fetch that text** - `fabric_weft.session`,
+optional and separate. Jump to [Reading a switch](#reading-a-switch-fabric_weftsession).
+
 Standard library only · Python ≥ 3.10 · tested against real captures
 
 ```python
@@ -127,6 +130,123 @@ What the values look like:
 - `show running-config` is not interpreted: one `ConfigCommand` per line, with the
   section and context it stands in (decision 0014).
 
+## Reading a switch (`fabric_weft.session`)
+
+The parsers above need text. Getting that text - SSH, the login ritual old BOSS
+gear needs, privileged mode, turning the pager off and proving it worked, retry,
+giving up on a dead box - is `fabric_weft.session`. Four tools in this estate were
+keeping their own copy of it; now they share this one. Decision
+[0028](docs/decisions/0028-session-layer.md) says where the layer stops.
+
+It is an **optional extra**, so `pip install fabric-weft` still installs nothing
+but fabric-weft and the parsers still need no dependencies at all:
+
+```bash
+pip install -e '.[session]'   # netmiko, paramiko<4 - only the live SSH runner needs them
+```
+
+A consumer makes three or four calls:
+
+```python
+from fabric_weft import parse
+from fabric_weft.session import Credentials, Device, Platform, RunnerSettings, SshRunner
+
+runner = SshRunner(
+    Device("access-07", "10.1.1.17", Platform.VOSS),   # 1. what, and where
+    Credentials("readonly", password),                  # 2. who
+    RunnerSettings(),                                   # 3. how - the defaults are fine
+)
+try:
+    for mlt in parse("show mlt", runner.run("show mlt")):   # 4. read
+        print(mlt.mlt_id, mlt.members)
+finally:
+    runner.close()
+```
+
+Swap the runner and nothing else changes - which is how a test suite runs with no
+network and no device:
+
+```python
+from fabric_weft.session import DryRunRunner, OfflineRunner
+
+OfflineRunner("access-07", Path("output/raw"))   # replays a saved capture
+DryRunRunner("access-07", Platform.VOSS)         # records what WOULD be sent
+```
+
+`OfflineRunner` reads `<root>/<device>/<command slug>.txt`, which is the layout
+`SshRunner` writes when given `RunnerSettings(raw_dir=...)` - so a capture replays
+with no translation step. `DryRunRunner` answers every command with `""`, which
+walks a collector down every fallback branch, so `runner.commands` afterwards is
+the full list of what the tool could send. That is the honest answer to "prove this
+only reads".
+
+Neither of those two needs the extra: the runner contract, the read-only guard and
+both replay runners are standard library only, and only `SshRunner`,
+`quick_auth_check` and `enable_legacy_ssh_algorithms` need an SSH stack.
+
+### The read-only guarantee lives here
+
+Every command sent through **any** runner goes through one guard, at the choke
+point in `BaseRunner.run()`. This is now the single implementation of the promise
+that switch-migrator, migration-check, netmapper and TRuffle all make to their
+users: *they only ever read*.
+
+```python
+runner.run("show mlt")           # fine
+runner.run("configure terminal") # NotReadOnly, before any transport exists
+runner.run("enable")             # NotReadOnly - session setup is the library's, not yours
+```
+
+Two rules, kept apart on purpose ([0029](docs/decisions/0029-read-only-guard.md)):
+
+- **a caller's command** must have a read verb as its first whole word - today
+  `show`, on every platform, per platform so that a verb which reads on one and
+  writes on another (`diagnose` is a write surface on FortiGate; `set` is Junos's
+  write verb) cannot be allowed globally;
+- **session setup** - `enable`, `terminal more disable`, `set cli screen-length 0`
+  - is a closed set of exact literals this library sends itself. A caller cannot
+  ask for one, and cannot remap one.
+
+Command chaining (`;`, newlines) and metacharacters (`|`, redirects,
+substitutions) are refused outright - `show configuration | save /var/tmp/x`
+writes a file on a Junos box. There is no `force=` and no per-call override:
+widening the guard means editing `platforms.py` here, with a decision record.
+
+### Platforms
+
+| Platform | netmiko driver | Paging off | Privileged mode | Verified |
+|---|---|---|---|---|
+| `Platform.VOSS` | `extreme_vsp` | `terminal more disable`, then `term more dis` | `enable` | yes |
+| `Platform.ERS` | `extreme_ers` | `terminal length 0` | `enable` | yes |
+| `Platform.JUNOS` | `juniper_junos` | `set cli screen-length 0` | none needed | **no** |
+
+`Platform.JUNOS` is doc-derived: no Junos box in this estate has been read through
+it yet, so `SshRunner` says so in `setup_warnings` rather than letting an
+unverified profile look like a verified one. See
+[0031](docs/decisions/0031-an-unverified-platform-ships-labelled.md).
+
+A profile also carries `error_markers`, the platform's own rejection wording,
+matched at the start of a line. VOSS and ERS need none - they say
+`% Invalid input ...`, which the shared detector reads. Junos says
+`error: syntax error` and `unknown command.`, and without those markers its
+rejections would come back as successful output. The line anchor is load-bearing:
+a healthy `show interfaces extensive` prints `Input errors: 0`.
+
+### Defaults are modest on purpose
+
+A sweep usually runs under a named human account, so every login lands in TACACS
+and the SIEM with that person's name on it. `CONSERVATIVE_WORKERS` (2) is the
+suggested concurrency, and `SshSettings(command_pause=...)` paces one session
+deliberately - together they turn a sweep into a trickle. Decision
+[0030](docs/decisions/0030-modest-defaults.md) has the reasoning.
+
+### What it deliberately does not do
+
+It does not choose which commands you send, parse anything, run your thread pool,
+read your configuration file or resolve your credentials. See
+[`docs/session-consumers.md`](docs/session-consumers.md) for what each of the four
+tools needs from it, and what it does not cover.
+
 ## Errors
 
 | | default | `strict=True` |
@@ -146,8 +266,11 @@ pytest                    # every fixture is parsed in strict mode and compared 
 pytest --update-golden    # after adding a capture or changing a parser: review the diff!
 ruff check . && ruff format --check .
 mypy                      # strict, on src and tests (decision 0015)
-python tools/capture.py --host <lab-switch> --source fe-9.4-gns3   # needs '.[capture]'
+python tools/capture.py --host <lab-switch> --source fe-9.4-gns3   # needs '.[session]'
 ```
+
+`tools/capture.py` drives `fabric_weft.session` rather than netmiko directly, so it
+is also the worked example that the session API is usable.
 
 - `docs/adding-a-parser.md`: how a parser is built.
 - `docs/decisions/`: why the code looks the way it does.

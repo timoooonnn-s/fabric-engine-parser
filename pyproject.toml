@@ -5,15 +5,24 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "fabric-weft"
 version = "0.1.0"
-description = "Turns Extreme Fabric Engine / VOSS show-command output into typed Python records"
+description = "Extreme Fabric Engine / VOSS show-command output into typed Python records, and the read-only sessions that fetch it"
 readme = "README.md"
 # The work server runs 3.11; 3.10 is the floor so the Mac and older tools can use it too.
 requires-python = ">=3.10"
 dependencies = []  # standard library only, see docs/decisions/0002
 
 [project.optional-dependencies]
-dev = ["pytest>=7", "ruff>=0.4", "mypy>=1.10"]
-capture = ["netmiko>=4"]  # only for tools/capture.py, never imported by the library
+dev = ["pytest>=7", "ruff>=0.4", "mypy>=1.10", "netmiko>=4,<5", "paramiko>=3.4,<4"]
+# The live SSH runner in fabric_weft.session, and tools/capture.py which drives it.
+# The parsers import neither package, and `import fabric_weft` keeps working with none
+# of this installed - decision 0028 explains why an optional extra keeps 0002's promise.
+#
+# paramiko is held below 4.x on purpose: 4.x removed the ssh-dss host key, which the
+# oldest ERS/BOSS boxes still present as their only one, so a routine bump would strand
+# that gear. tests/test_session_contract.py asserts the pin. Inherited from
+# switch-migrator, not rediscovered.
+session = ["netmiko>=4,<5", "paramiko>=3.4,<4"]
+capture = ["fabric-weft[session]"]  # an alias now: tools/capture.py drives the runner
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -31,6 +40,11 @@ files = ["src", "tests"]
 python_version = "3.10"
 strict = true
 
+[[tool.mypy.overrides]]
+# netmiko and paramiko ship no stubs; the session layer holds them behind `Any`
+module = ["netmiko.*", "paramiko.*"]
+ignore_missing_imports = true
+
 [tool.ruff]
 line-length = 100
 target-version = "py310"
@@ -40,10 +54,12 @@ select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "PL", "C4", "PIE", "RET",
 ignore = [
     "PLR2004",  # magic values: column counts and VLAN limits read better inline
     "PLR0913",  # dataclass-like constructors take many arguments by design
+    "PLC0415",  # fabric_weft.session imports netmiko/paramiko inside functions on
+                # purpose: they are an optional extra, so the rest must import without
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/*" = ["E501"]  # captured switch output is wider than 100 columns
+"tests/*" = ["E501", "SLF001"]  # wide captured output; the session tests poke privates
 
 [tool.ruff.format]
 quote-style = "double"
