@@ -104,6 +104,36 @@ The records are frozen dataclasses. Their fields are listed in the source, one m
 command family under `src/fabric_weft/parsers/`. Next up: vIST/SMLT
 (see `council/PLAN.md`).
 
+### Two more OS families, by name rather than through `parse()`
+
+ERS/BOSS and Junos spell several commands exactly as Fabric Engine does
+(`show sys-info`, `show mlt`, `show lldp neighbor`, `show interfaces`) and print
+something else entirely under them. The command map is keyed on command text, so
+these parsers are **not in it**: `parse("show mlt", text)` stays the Fabric
+Engine answer, and a caller that knows which family it opened the session with
+imports the parser it wants (decision
+[0032](docs/decisions/0032-a-second-os-family-is-not-in-the-command-map.md)).
+
+| Family | Command | Function | Record | Evidence |
+|---|---|---|---|---|
+| ERS / BOSS | `show sys-info` | `parse_ers_sys_info` | `ErsSysInfo` (name, model, HW/FW/SW, uptime) | **real** work captures |
+| ERS / BOSS | `show interfaces` | `parse_ers_interfaces` | `ErsInterface` (port, trunk, admin/oper/link, speed) | **real** |
+| ERS / BOSS | `show mlt` | `parse_ers_mlts` | `ErsMlt` (id, name, members, mode, enabled) | **real** |
+| ERS / BOSS | `show lldp neighbor` | `parse_ers_lldp_neighbors` | `ErsLldpNeighbor` (one block per neighbour) | **real** |
+| ERS / BOSS | `show ist` | `parse_ers_ist` | `ErsIst` (peer IP, IST VLAN, session) | **real** |
+| Junos | `show version` | `parse_junos_version` | `JunosVersion` (host name, model, release, family) | vendor docs only |
+| Junos | `show interfaces terse` | `parse_junos_interfaces_terse` | `JunosInterface` (state, families, addresses, `aenet` parent) | vendor docs only |
+| Junos | `show lldp neighbors` | `parse_junos_lldp_neighbors` | `JunosLldpNeighbor` (local and parent interface, chassis id, port info) | vendor docs only |
+
+**Verified column, read it.** The ERS parsers were written against real captures
+of production switches. The Junos ones were written against sample output copied
+from Juniper's CLI reference - no Junos box in this estate has been read through
+this library, the same standing `Platform.JUNOS` carries
+([0031](docs/decisions/0031-an-unverified-platform-ships-labelled.md)).
+`tests/fixtures/README.md` names the page every Junos fixture came from.
+Port lists on BOSS are flat (`49-50`, `1/1-1/3` on a stack), so that family has
+its own `ers_ports`; `values.ports` reads Fabric Engine's `slot/port` form only.
+
 ## What you get back
 
 ```python

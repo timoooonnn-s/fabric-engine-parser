@@ -27,8 +27,25 @@ reconstruction are not the same evidence. Only a real capture proves a parser.
 | `fe-9.4-gns3-r4-node-a/`, `fe-9.4-gns3-r5-node-a/` | `show i-sid mac-address-entry` (and on r5 `show interfaces gigabitEthernet fdb-entry`, 5 rows) from the switch-migrator GNS3 lab (rounds 4 and 5, 2026-11-29, 9.4.0.0, auto-sense off, fabric built by hand). r4: no fabric yet, empty (`EMPTY_ON_PURPOSE`). r5: one NON-LOCAL row (node-b's onboarding MAC). Copied from `switch-migrator/tests/fixtures/voss_94_lab3/r4_*`, `r5_*`. | **Real** |
 | `fe-9.4-gns3-r1-fe-03/` | `show interfaces gigabitEthernet fdb-entry` and `show vlan mac-address-entry` from node fe-03 of the switch-migrator GNS3 lab (round 1, 2026-11-28 14:32:36, 9.4.0.0), **at the same second**. The pair that decided 0026: `fdb-entry` answered '12 out of 16' and the VLAN FDB printed all 18 rows, the six extra being `Port-cpp`. The VLAN FDB capture is also the only one anywhere with a PAGE BREAK inside a table body (a blank line after the thirteenth row), which this library read as a 13-row table with nothing skipped until 2026-12-01. | **Real** |
 | `fe-9.4-gns3-r2-node-a/` (second command) | `show interfaces gigabitEthernet fdb-entry` on the same node at the same second as its auto-sense capture: a header and no rows ('0 out of 2 entries') while the VLAN FDB had four, all `Port-cpp`. In `EMPTY_ON_PURPOSE`: an empty Port Fdb is an answer. | **Real** |
+| `ers-7.9-work/` | **ERS / BOSS**, a second OS family. Real work captures of production ERS switches, copied from `switch-migrator/tests/fixtures/ers/` where they have been the evidence for that tool's BOSS path since September 2026 (its decision 0006: "BOSS shapes come from switch-migrator's `tests/fixtures/ers/`, from work"). An ERS 5952GTS on 7.6/7.9. **Not one box at one moment:** the folder is an assembled set - the five files were captured from more than one switch over several months (`show mlt` from `old-access-07`, `show sys-info` from a box calling itself `old-acc-01`), which is why its VLAN ids and MLT names do not line up across files. Each file is a real capture; the SET is a composite. | **Real** |
+| `junos-doc-derived/` | **Juniper Junos**, a third OS family. Sample output from Juniper's own CLI reference, copied character for character from the `<pre>` blocks of the pages below, **not** captured from a device - the same standing as `doc-derived-9.x` and as `Platform.JUNOS` itself (decision 0031). `show_version.txt`: the "show version (SRX1600, SRX2300, SRX4120, SRX4300 and SRX4700)" sample of `.../junos/cli-reference/topics/ref/command/show-version.html`. `show_interfaces_terse.txt`: the third sample of `.../cli-reference/topics/ref/command/show-interfaces-terse.html`, an SRX chassis cluster (`reth`, `fab`, `aenet` members). `show_lldp_neighbors.txt`: the second plain-table sample of `.../cli-reference/topics/ref/command/show-lldp-neighbors.html` (`fxp0`/`xe-`, no parent interface, numeric Port info). Each file keeps the sample's `user@host>` echo line, so the parsers have to tolerate one. | Shape only, from vendor documentation |
+| `junos-doc-derived-ae-parents/` | The FIRST plain-table sample of the same `show lldp neighbors` page: every neighbour behind a parent interface `ae31.0`, with interface-name Port info. Its own folder because it is a second documented sample of one command, and a folder here holds one file per command. It is the only evidence anywhere in this repository for the Parent Interface column carrying a value. | Shape only, from vendor documentation |
 
 ## Changes made while copying
+
+- `ers-7.9-work/show_sys-info.txt` was `show_sys_info.txt` in switch-migrator;
+  renamed for the file-name rule above (`show sys-info` keeps its hyphen). The
+  other four files are byte-identical copies. The two files of that folder this
+  repository has no parser for - `show_vlan.txt` and `show_running_config.txt` -
+  were **not** copied: `show vlan` has no BOSS parser here, and a BOSS
+  `show running-config` prints RADIUS keys and SNMP communities in the clear,
+  which is not something to carry into a second repository for no reader.
+- The Junos folders hold vendor sample output, so "copying" is the whole of it:
+  the `<pre>` block of each page was taken with its spacing untouched, because
+  the column offsets ARE the fixture. Nothing was reflowed, completed or
+  trimmed, and no sample output was written from memory. The pages redirect to
+  `networkingdocs.hpe.com` (HPE owns Juniper as of 2025) and serve the same
+  document.
 
 - `prod-vsp7254-voss8.10/show_lldp_neighbor_summary.txt`: the neighbour host names
   were replaced with `core-sw-a`, `core-sw-b`, `dist-sw-02` and `access-sw-1`, padded

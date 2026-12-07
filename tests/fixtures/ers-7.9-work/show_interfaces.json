@@ -1,0 +1,62 @@
+[
+  {
+    "port": "1",
+    "trunk_id": null,
+    "admin_up": true,
+    "oper_up": true,
+    "link_up": true,
+    "link_trap": true,
+    "negotiation": "Custom",
+    "speed_mbps": 1000,
+    "duplex": "Full",
+    "flow_control": "Asymm"
+  },
+  {
+    "port": "2",
+    "trunk_id": null,
+    "admin_up": true,
+    "oper_up": false,
+    "link_up": false,
+    "link_trap": true,
+    "negotiation": "Enabled",
+    "speed_mbps": null,
+    "duplex": null,
+    "flow_control": null
+  },
+  {
+    "port": "3",
+    "trunk_id": null,
+    "admin_up": false,
+    "oper_up": false,
+    "link_up": false,
+    "link_trap": true,
+    "negotiation": "Enabled",
+    "speed_mbps": null,
+    "duplex": null,
+    "flow_control": null
+  },
+  {
+    "port": "49",
+    "trunk_id": 1,
+    "admin_up": true,
+    "oper_up": true,
+    "link_up": true,
+    "link_trap": true,
+    "negotiation": "Custom",
+    "speed_mbps": 10000,
+    "duplex": "Full",
+    "flow_control": "Asymm"
+  },
+  {
+    "port": "50",
+    "trunk_id": 1,
+    "admin_up": true,
+    "oper_up": true,
+    "link_up": true,
+    "link_trap": true,
+    "negotiation": "Custom",
+    "speed_mbps": 10000,
+    "duplex": "Full",
+    "flow_control": "Asymm"
+  }
+]

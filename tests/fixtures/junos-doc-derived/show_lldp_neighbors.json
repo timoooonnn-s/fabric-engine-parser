@@ -1,0 +1,23 @@
+[
+  {
+    "local_interface": "fxp0",
+    "parent_interface": null,
+    "chassis_id": "78:fe:3d:ee:4e:00",
+    "port_info": "151",
+    "system_name": "x2-sw35"
+  },
+  {
+    "local_interface": "xe-0/0/0",
+    "parent_interface": null,
+    "chassis_id": "a8:d0:e5:50:26:c0",
+    "port_info": "512",
+    "system_name": "sitara"
+  },
+  {
+    "local_interface": "xe-0/0/1",
+    "parent_interface": null,
+    "chassis_id": "a8:d0:e5:50:26:c0",
+    "port_info": "513",
+    "system_name": "sitara"
+  }
+]
