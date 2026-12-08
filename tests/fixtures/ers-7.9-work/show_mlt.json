@@ -1,0 +1,44 @@
+[
+  {
+    "mlt_id": 1,
+    "name": "UPLINK MLT",
+    "members": [
+      "49",
+      "50"
+    ],
+    "bpdu": "All",
+    "mode": "Basic",
+    "enabled": true,
+    "trunk_type": "Trunk"
+  },
+  {
+    "mlt_id": 2,
+    "name": "old-leftover",
+    "members": [],
+    "bpdu": "All",
+    "mode": "Basic",
+    "enabled": true,
+    "trunk_type": "Trunk"
+  },
+  {
+    "mlt_id": 3,
+    "name": "Trunk #3",
+    "members": [],
+    "bpdu": "All",
+    "mode": "Basic",
+    "enabled": false,
+    "trunk_type": "Normal"
+  },
+  {
+    "mlt_id": 6,
+    "name": "IST",
+    "members": [
+      "47",
+      "48"
+    ],
+    "bpdu": "All",
+    "mode": "Advance",
+    "enabled": true,
+    "trunk_type": "Trunk"
+  }
+]

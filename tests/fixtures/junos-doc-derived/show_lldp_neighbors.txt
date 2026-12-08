@@ -1,0 +1,7 @@
+user@host> show lldp neighbors   
+
+Local Interface    Parent Interface    Chassis Id          Port info          System Name
+fxp0               -                   78:fe:3d:ee:4e:00   151                x2-sw35
+xe-0/0/0           -                   a8:d0:e5:50:26:c0   512                sitara
+xe-0/0/1           -                   a8:d0:e5:50:26:c0   513                sitara
+

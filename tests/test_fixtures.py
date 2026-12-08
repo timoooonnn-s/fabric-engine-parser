@@ -5,6 +5,12 @@ with spaces replaced by '_' (hyphens stay): 'show_vlan_i-sid.txt' -> 'show vlan 
 The expected records live next to it in '<command>.json'. A new capture needs no
 new test code: add the .txt, run `pytest --update-golden`, review the .json, commit.
 Captures of commands without a parser yet show up as skipped tests: the backlog.
+
+A capture of a SECOND OS FAMILY needs one line of test code, in `BY_FAMILY`
+below: `show mlt` on an ERS and `show mlt` on a VOSS box are the same words over
+different output, so a folder of ERS or Junos output cannot be resolved through
+the command registry (decision 0032). The folder name says which family it is,
+which is also why those folders are named for it.
 """
 
 from __future__ import annotations
@@ -15,7 +21,19 @@ from typing import Any
 
 import pytest
 
-from fabric_weft import UnknownCommandError, find_parser, parse_lacp_aggregators
+from fabric_weft import (
+    UnknownCommandError,
+    find_parser,
+    parse_ers_interfaces,
+    parse_ers_ist,
+    parse_ers_lldp_neighbors,
+    parse_ers_mlts,
+    parse_ers_sys_info,
+    parse_junos_interfaces_terse,
+    parse_junos_lldp_neighbors,
+    parse_junos_version,
+    parse_lacp_aggregators,
+)
 
 FIXTURES = Path(__file__).parent / "fixtures"
 CAPTURES = sorted(FIXTURES.glob("*/*.txt"))
@@ -83,8 +101,45 @@ def empty_on_purpose(capture: Path) -> bool:
             and capture.parent.name.startswith(_LAB_PREFIX))
 
 
+# Which parser reads a command in a folder of another OS family's output. Keyed
+# by the prefix of the folder name, so a new ERS or Junos capture set is covered
+# by naming its folder after the family (decision 0032).
+BY_FAMILY: dict[str, dict[str, Any]] = {
+    "ers-": {
+        "show sys-info": parse_ers_sys_info,
+        "show interfaces": parse_ers_interfaces,
+        "show mlt": parse_ers_mlts,
+        "show lldp neighbor": parse_ers_lldp_neighbors,
+        "show ist": parse_ers_ist,
+    },
+    "junos-": {
+        "show version": parse_junos_version,
+        "show interfaces terse": parse_junos_interfaces_terse,
+        "show lldp neighbors": parse_junos_lldp_neighbors,
+    },
+}
+
+
 def command_of(capture: Path) -> str:
     return capture.stem.replace("_", " ")
+
+
+def parser_for(capture: Path, command: str) -> Any:
+    """The parser for one capture: its family's, where the folder names one.
+
+    An unknown command in a family folder is the same backlog entry it is for
+    Fabric Engine - a capture waiting for a parser - so it raises the same
+    error, and the test skips rather than failing.
+    """
+    for prefix, parsers in BY_FAMILY.items():
+        if capture.parent.name.startswith(prefix):
+            try:
+                return parsers[command]
+            except KeyError:
+                raise UnknownCommandError(
+                    f"{command!r} has no parser for the {prefix.rstrip('-')} family"
+                ) from None
+    return find_parser(command)
 
 
 def as_json(records: list[dict[str, Any]]) -> str:
@@ -95,7 +150,7 @@ def as_json(records: list[dict[str, Any]]) -> str:
 def test_capture_matches_golden(capture: Path, request: pytest.FixtureRequest) -> None:
     command = command_of(capture)
     try:
-        run = find_parser(command)
+        run = parser_for(capture, command)
     except UnknownCommandError:
         pytest.skip(f"captured, parser still to write: {command}")
     # strict: a capture in the repository must parse without a single skipped line

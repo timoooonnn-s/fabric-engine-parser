@@ -1,0 +1,762 @@
+[
+  {
+    "interface": "ge-0/0/0",
+    "admin_up": true,
+    "link_up": false,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "gr-0/0/0",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "ip-0/0/0",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "lt-0/0/0",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "ge-0/0/1",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "ge-0/0/1.0",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [
+      "aenet"
+    ],
+    "addresses": [],
+    "remote": "reth0.0"
+  },
+  {
+    "interface": "ge-0/0/2",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "ge-0/0/3",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "ge-0/0/3.0",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [
+      "aenet"
+    ],
+    "addresses": [],
+    "remote": "reth1.0"
+  },
+  {
+    "interface": "ge-0/0/4",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "ge-0/0/5",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "ge-0/0/5.0",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [
+      "aenet"
+    ],
+    "addresses": [],
+    "remote": "fab0.0"
+  },
+  {
+    "interface": "ge-0/0/6",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "ge-0/0/6.0",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [
+      "aenet"
+    ],
+    "addresses": [],
+    "remote": "fab0.0"
+  },
+  {
+    "interface": "ge-0/0/7",
+    "admin_up": true,
+    "link_up": false,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "ge-0/0/8",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "ge-0/0/9",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "ge-0/0/10",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "ge-0/0/11",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "ge-0/0/12",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "ge-0/0/13",
+    "admin_up": true,
+    "link_up": false,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "ge-0/0/14",
+    "admin_up": true,
+    "link_up": false,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "ge-0/0/15",
+    "admin_up": true,
+    "link_up": false,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "xe-0/2/0",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "xe-0/2/1",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "xe-0/2/2",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "ge-7/0/0",
+    "admin_up": true,
+    "link_up": false,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "ge-7/0/1",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "ge-7/0/1.0",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [
+      "aenet"
+    ],
+    "addresses": [],
+    "remote": "reth0.0"
+  },
+  {
+    "interface": "ge-7/0/2",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "ge-7/0/3",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "ge-7/0/3.0",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [
+      "aenet"
+    ],
+    "addresses": [],
+    "remote": "reth1.0"
+  },
+  {
+    "interface": "ge-7/0/4",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "ge-7/0/5",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "ge-7/0/5.0",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [
+      "aenet"
+    ],
+    "addresses": [],
+    "remote": "fab1.0"
+  },
+  {
+    "interface": "ge-7/0/6",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "ge-7/0/6.0",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [
+      "aenet"
+    ],
+    "addresses": [],
+    "remote": "fab1.0"
+  },
+  {
+    "interface": "ge-7/0/7",
+    "admin_up": true,
+    "link_up": false,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "ge-7/0/8",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "ge-7/0/9",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "ge-7/0/10",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "ge-7/0/11",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "ge-7/0/12",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "ge-7/0/13",
+    "admin_up": true,
+    "link_up": false,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "ge-7/0/14",
+    "admin_up": true,
+    "link_up": false,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "ge-7/0/15",
+    "admin_up": true,
+    "link_up": false,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "xe-7/2/0",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "xe-7/2/1",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "xe-7/2/2",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "dsc",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "em0",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "em0.0",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [
+      "inet",
+      "tnp"
+    ],
+    "addresses": [
+      "129.16.0.1/2",
+      "143.16.0.1/2",
+      "0x1100001"
+    ],
+    "remote": null
+  },
+  {
+    "interface": "em1",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "em1.0",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [
+      "inet",
+      "tnp"
+    ],
+    "addresses": [
+      "129.16.0.1/2",
+      "143.16.0.1/2",
+      "0x1100001"
+    ],
+    "remote": null
+  },
+  {
+    "interface": "em2",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "em2.32768",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [
+      "inet"
+    ],
+    "addresses": [
+      "192.168.1.2/24"
+    ],
+    "remote": null
+  },
+  {
+    "interface": "fab0",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "fab0.0",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [
+      "inet",
+      "multiservice"
+    ],
+    "addresses": [
+      "30.17.0.200/24"
+    ],
+    "remote": null
+  },
+  {
+    "interface": "fab1",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "fab1.0",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [
+      "inet",
+      "multiservice"
+    ],
+    "addresses": [
+      "30.18.0.200/24"
+    ],
+    "remote": null
+  },
+  {
+    "interface": "fti0",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "fxp0",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "fxp0.0",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [
+      "inet"
+    ],
+    "addresses": [
+      "10.157.75.73/19"
+    ],
+    "remote": null
+  },
+  {
+    "interface": "gre",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "ipip",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "irb",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "lo0",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "lo0.0",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [
+      "inet",
+      "iso",
+      "inet6"
+    ],
+    "addresses": [
+      "10.255.75.73",
+      "127.0.0.1",
+      "47.0005.80ff.f800.0000.0108.0001.0102.5507.5073",
+      "abcd::10:255:75:73",
+      "fe80::baf0:150f:fc8a:5302"
+    ],
+    "remote": "0/0"
+  },
+  {
+    "interface": "lo0.16384",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [
+      "inet"
+    ],
+    "addresses": [
+      "127.0.0.1"
+    ],
+    "remote": "0/0"
+  },
+  {
+    "interface": "lo0.16385",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [
+      "inet"
+    ],
+    "addresses": [
+      "10.0.0.1",
+      "10.0.0.16",
+      "128.0.0.1",
+      "128.0.0.4",
+      "128.0.1.16"
+    ],
+    "remote": "0/0"
+  },
+  {
+    "interface": "lsi",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "mtun",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "pimd",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "pime",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "pp0",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "ppd0",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "ppe0",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "reth0",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "reth0.0",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [
+      "inet",
+      "multiservice"
+    ],
+    "addresses": [
+      "111.1.1.1/8"
+    ],
+    "remote": null
+  },
+  {
+    "interface": "reth1",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "reth1.0",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [
+      "inet",
+      "multiservice"
+    ],
+    "addresses": [
+      "112.1.1.1/8"
+    ],
+    "remote": null
+  },
+  {
+    "interface": "st0",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "st0.16000",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "tap",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  },
+  {
+    "interface": "vtep",
+    "admin_up": true,
+    "link_up": true,
+    "protocols": [],
+    "addresses": [],
+    "remote": null
+  }
+]

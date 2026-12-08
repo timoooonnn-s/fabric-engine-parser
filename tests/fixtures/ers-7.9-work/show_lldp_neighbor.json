@@ -1,0 +1,22 @@
+[
+  {
+    "local_port": "49",
+    "index": 3,
+    "chassis_id": "b0:ad:aa:41:b4:df",
+    "port_id": "b0:ad:aa:41:b4:2e",
+    "system_name": "dvr-01",
+    "system_description": null,
+    "system_capabilities": "rB / rB",
+    "address": null
+  },
+  {
+    "local_port": "50",
+    "index": 4,
+    "chassis_id": "b0:ad:aa:41:c2:aa",
+    "port_id": "b0:ad:aa:41:c2:2e",
+    "system_name": "dvr-02",
+    "system_description": null,
+    "system_capabilities": "rB / rB",
+    "address": null
+  }
+]

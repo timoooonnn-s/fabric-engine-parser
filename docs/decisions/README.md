@@ -36,6 +36,7 @@ record that says which one it supersedes, and the old record gets a "superseded 
 | [0029](0029-read-only-guard.md) | The read-only guard: whole-word read verbs per platform, session setup as closed exact literals, guarded at the runner choke point | accepted |
 | [0030](0030-modest-defaults.md) | Defaults are modest, because a sweep runs under a person's own account: `CONSERVATIVE_WORKERS`, `command_pause` | accepted |
 | [0031](0031-an-unverified-platform-ships-labelled.md) | An unverified platform ships labelled `verified=False`, and carries its own line-anchored `error_markers` - Junos does not prefix a rejection with `%` | accepted |
+| [0032](0032-a-second-os-family-is-not-in-the-command-map.md) | A second OS family (ERS/BOSS, Junos) gets one module and parsers exported by name, not a place in the command map: `parse()` stays the Fabric Engine dispatcher (extends 0007, 0017) | accepted, user may veto |
 
 Template: **Status**, **Date**, **Proposed by**, **Objection**, then *Decision*, *Why*,
 and the objection with its answer.

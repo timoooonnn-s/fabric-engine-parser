@@ -9,11 +9,28 @@
         print(result.skipped)
 
 Every parser can also be called directly, e.g. `parse_mlts(text)`.
+
+`parse()` is the **Fabric Engine** dispatcher. The ERS/BOSS and Junos parsers
+(`parse_ers_*`, `parse_junos_*`) are exported by name and are deliberately not in
+the command map, because those families spell several commands exactly as Fabric
+Engine does over different output - see decision 0032.
 """
 
 from fabric_weft.errors import DeviceError, ParseError, UnknownCommandError, WeftError
 from fabric_weft.parsers.config import ConfigCommand, parse_running_config
 from fabric_weft.parsers.dvr import DvrInterface, parse_dvr_interfaces
+from fabric_weft.parsers.ers import (
+    ErsInterface,
+    ErsIst,
+    ErsLldpNeighbor,
+    ErsMlt,
+    ErsSysInfo,
+    parse_ers_interfaces,
+    parse_ers_ist,
+    parse_ers_lldp_neighbors,
+    parse_ers_mlts,
+    parse_ers_sys_info,
+)
 from fabric_weft.parsers.interfaces import (
     PortAutoSense,
     PortFdbEntry,
@@ -70,6 +87,14 @@ from fabric_weft.parsers.isis import (
     parse_spbm_nicknames,
     parse_spbm_unicast_fib,
 )
+from fabric_weft.parsers.junos import (
+    JunosInterface,
+    JunosLldpNeighbor,
+    JunosVersion,
+    parse_junos_interfaces_terse,
+    parse_junos_lldp_neighbors,
+    parse_junos_version,
+)
 from fabric_weft.parsers.lldp import (
     LldpNeighbor,
     LldpNeighborSummary,
@@ -116,6 +141,11 @@ __all__ = [
     "ConfigCommand",
     "DeviceError",
     "DvrInterface",
+    "ErsInterface",
+    "ErsIst",
+    "ErsLldpNeighbor",
+    "ErsMlt",
+    "ErsSysInfo",
     "IpInterface",
     "IpRoute",
     "Isid",
@@ -125,6 +155,9 @@ __all__ = [
     "IsisLsp",
     "IsisSettings",
     "IsisSystemId",
+    "JunosInterface",
+    "JunosLldpNeighbor",
+    "JunosVersion",
     "LacpAggregator",
     "LacpParticipant",
     "LacpPort",
@@ -164,6 +197,11 @@ __all__ = [
     "parse",
     "parse_arp_entries",
     "parse_dvr_interfaces",
+    "parse_ers_interfaces",
+    "parse_ers_ist",
+    "parse_ers_lldp_neighbors",
+    "parse_ers_mlts",
+    "parse_ers_sys_info",
     "parse_ip_interfaces",
     "parse_ip_routes",
     "parse_isid_mac_entries",
@@ -173,6 +211,9 @@ __all__ = [
     "parse_isis_lsdb",
     "parse_isis_settings",
     "parse_isis_system_ids",
+    "parse_junos_interfaces_terse",
+    "parse_junos_lldp_neighbors",
+    "parse_junos_version",
     "parse_lacp_aggregators",
     "parse_lacp_ports",
     "parse_lldp_neighbors",

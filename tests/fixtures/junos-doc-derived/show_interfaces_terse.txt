@@ -1,0 +1,104 @@
+user@host> show interfaces terse
+
+Interface               Admin Link Proto    Local                 Remote
+ge-0/0/0                up    down
+gr-0/0/0                up    up
+ip-0/0/0                up    up
+lt-0/0/0                up    up
+ge-0/0/1                up    up
+ge-0/0/1.0              up    up   aenet    --> reth0.0
+ge-0/0/2                up    up
+ge-0/0/3                up    up
+ge-0/0/3.0              up    up   aenet    --> reth1.0
+ge-0/0/4                up    up
+ge-0/0/5                up    up
+ge-0/0/5.0              up    up   aenet    --> fab0.0
+ge-0/0/6                up    up
+ge-0/0/6.0              up    up   aenet    --> fab0.0
+ge-0/0/7                up    down
+ge-0/0/8                up    up
+ge-0/0/9                up    up
+ge-0/0/10               up    up
+ge-0/0/11               up    up
+ge-0/0/12               up    up
+ge-0/0/13               up    down
+ge-0/0/14               up    down
+ge-0/0/15               up    down
+xe-0/2/0                up    up
+xe-0/2/1                up    up
+xe-0/2/2                up    up
+ge-7/0/0                up    down
+ge-7/0/1                up    up
+ge-7/0/1.0              up    up   aenet    --> reth0.0
+ge-7/0/2                up    up
+ge-7/0/3                up    up
+ge-7/0/3.0              up    up   aenet    --> reth1.0
+ge-7/0/4                up    up
+ge-7/0/5                up    up
+ge-7/0/5.0              up    up   aenet    --> fab1.0
+ge-7/0/6                up    up
+ge-7/0/6.0              up    up   aenet    --> fab1.0
+ge-7/0/7                up    down
+ge-7/0/8                up    up
+ge-7/0/9                up    up
+ge-7/0/10               up    up
+ge-7/0/11               up    up
+ge-7/0/12               up    up
+ge-7/0/13               up    down
+ge-7/0/14               up    down
+ge-7/0/15               up    down
+xe-7/2/0                up    up
+xe-7/2/1                up    up
+xe-7/2/2                up    up
+dsc                     up    up
+em0                     up    up
+em0.0                   up    up   inet     129.16.0.1/2    
+                                            143.16.0.1/2    
+                                   tnp      0x1100001       
+em1                     up    up        
+em1.0                   up    up   inet     129.16.0.1/2    
+                                            143.16.0.1/2    
+                                   tnp      0x1100001       
+em2                     up    up
+em2.32768               up    up   inet     192.168.1.2/24  
+fab0                    up    up
+fab0.0                  up    up   inet     30.17.0.200/24  
+                                   multiservice
+fab1                    up    up
+fab1.0                  up    up   inet     30.18.0.200/24  
+                                   multiservice
+fti0                    up    up
+fxp0                    up    up
+fxp0.0                  up    up   inet     10.157.75.73/19 
+gre                     up    up
+ipip                    up    up
+irb                     up    up
+lo0                     up    up
+lo0.0                   up    up   inet     10.255.75.73        --> 0/0
+                                            127.0.0.1           --> 0/0
+                                   iso      47.0005.80ff.f800.0000.0108.0001.0102.5507.5073
+                                   inet6    abcd::10:255:75:73
+                                            fe80::baf0:150f:fc8a:5302
+lo0.16384               up    up   inet     127.0.0.1           --> 0/0
+lo0.16385               up    up   inet     10.0.0.1            --> 0/0
+                                            10.0.0.16           --> 0/0
+                                            128.0.0.1           --> 0/0
+                                            128.0.0.4           --> 0/0
+                                            128.0.1.16          --> 0/0
+lsi                     up    up
+mtun                    up    up
+pimd                    up    up
+pime                    up    up
+pp0                     up    up
+ppd0                    up    up
+ppe0                    up    up
+reth0                   up    up
+reth0.0                 up    up   inet     111.1.1.1/8     
+                                   multiservice
+reth1                   up    up
+reth1.0                 up    up   inet     112.1.1.1/8     
+                                   multiservice
+st0                     up    up
+st0.16000               up    up  
+tap                     up    up
+vtep                    up    up
