@@ -34,7 +34,15 @@ SYSTEM_ID = r"[0-9a-f]{4}\.[0-9a-f]{4}\.[0-9a-f]{4}"
 NICKNAME = r"[0-9a-f]\.[0-9a-f]{2}\.[0-9a-f]{2}"
 _SYSTEM_ID = re.compile(SYSTEM_ID)
 _NICKNAME = re.compile(NICKNAME)
-_DURATION = re.compile(r"(?:(?P<days>\d+) days?(?:\(s\))?,\s*)?(?P<h>\d+):(?P<m>\d\d):(?P<s>\d\d)")
+# Three spellings of the same thing, all seen in the field: '3 day(s), 04:05:06'
+# (sys-info uptime), '7d 15:39:06' (an IS-IS adjacency that has been up a week)
+# and a bare '00:04:03'. The compact one was missing, so every long-lived
+# adjacency in a real estate failed to parse (netmapper 0038).
+_DURATION = re.compile(
+    r"(?:(?P<days>\d+)\s*(?:d\b|days?(?:\(s\))?)[,\s]*)?(?P<h>\d+):(?P<m>\d\d):(?P<s>\d\d)"
+)
+# The same shapes, for a parser that has to find the uptime column in a row.
+DURATION_CELL = r"(?:\d+\s*(?:d\b|days?(?:\(s\))?)[,\s]*)?\d+:\d\d:\d\d"
 
 
 def optional(cell: str) -> str | None:
@@ -237,7 +245,7 @@ def timestamp(cell: str, layout: str = "%m/%d/%y %H:%M:%S") -> datetime | None:
 
 
 def duration(cell: str) -> timedelta:
-    """'3 day(s), 04:05:06' (sys-info uptime) or '00:04:03' (IS-IS uptime) -> timedelta."""
+    """'3 day(s), 04:05:06', '7d 15:39:06' or '00:04:03' -> timedelta."""
     found = _DURATION.fullmatch(cell.strip())
     if found is None:
         raise ValueError(f"not a duration: {cell!r}")

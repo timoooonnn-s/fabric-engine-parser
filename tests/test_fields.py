@@ -63,6 +63,11 @@ def test_sys_info_missing_field_is_skipped_not_guessed() -> None:
         ("0 day(s), 00:09:01", timedelta(minutes=9, seconds=1)),
         ("12 day(s), 23:59:59", timedelta(days=12, hours=23, minutes=59, seconds=59)),
         ("00:04:03", timedelta(minutes=4, seconds=3)),  # IS-IS adjacency uptime
+        # An adjacency that has been up a week prints its days like this, and
+        # netmapper failed on every one of them in a real estate.
+        ("7d 15:39:06", timedelta(days=7, hours=15, minutes=39, seconds=6)),
+        ("1d 00:00:01", timedelta(days=1, seconds=1)),
+        ("7 days 15:39:06", timedelta(days=7, hours=15, minutes=39, seconds=6)),
     ],
 )
 def test_duration(cell: str, expected: timedelta) -> None:
