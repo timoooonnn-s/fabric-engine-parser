@@ -36,7 +36,12 @@ from fabric_weft import (
 )
 
 FIXTURES = Path(__file__).parent / "fixtures"
-CAPTURES = sorted(FIXTURES.glob("*/*.txt"))
+# A set's README is prose, not a capture. The walk derives the command from the
+# file name, so `README.txt` came through as the command 'README' and was
+# reported as "captured, parser still to write" - three of them by 2026-12-14,
+# padding the one number this suite publishes as its backlog. A backlog with
+# prose in it gets read as noise, and then the real entries go unread with it.
+CAPTURES = sorted(c for c in FIXTURES.glob("*/*.txt") if c.stem.lower() != "readme")
 # Real captures from a switch that has none of the thing (no MLT, no vIST). They pin
 # that an empty table parses to no records without a skipped line. Every other
 # fixture must produce records, so a parser that silently drops everything fails.

@@ -100,6 +100,14 @@ BUNDLED_CAPTURES = (
     "ers-7.9.4-5952-stack-prod",
     "junos-doc-derived",
     "junos-doc-derived-ae-parents",
+    # The production VSP-7520 on 9.4.2.0, minus its I-SID FDB, which is a set
+    # of its own (prod-vsp7520-fe9.4.2-isid-fdb) for its size alone - 1.6 MB of
+    # the 1.7 MB this set used to be. What is left is ~168 KB and is the only
+    # capture of `show mlt i-sid` anywhere, and the only `show lacp interface`
+    # with an insight-port row; `test_parsing.py` reads both BY NAME. Bundling
+    # the set whole would have taken the bundle from 367 KB to about 2 MB to
+    # ship two files of 12 KB, which is why the big capture moved instead.
+    "prod-vsp7520-fe9.4.2",
     # the only capture with an MLT RANGE in an I-SID binding
     # ('c2200:401-402'), which this library read as no I-SID at all until
     # 2026-12-01. `tests/test_parsing.py` reads it by name, so a bundle

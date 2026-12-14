@@ -123,7 +123,8 @@ def test_only_real_capture_sets_ship_and_they_cover_every_command(
     sets = {n.split("/")[2] for n in fixtures if n.count("/") >= 3}
     assert sets <= set(mb.BUNDLED_CAPTURES)
     tracked = set(mb._git(ROOT, "ls-files", "tests/fixtures"))
-    every_command = {Path(n).name for n in tracked if n.endswith(".txt")}
+    every_command = {Path(n).name for n in tracked
+                     if n.endswith(".txt") and Path(n).stem.lower() != "readme"}
     shipped_commands = {Path(n).name for n in fixtures if n.endswith(".txt")}
     assert sorted(every_command - shipped_commands) == []
 

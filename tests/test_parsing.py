@@ -30,18 +30,6 @@ from fabric_weft import (
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
-# The production VSP-7520 set is 1.7 MB, and 1.5 MB of that is one capture -
-# `show i-sid mac-address-entry`, 3278 rows - and its golden. Reading it BY NAME
-# would put the whole folder in `BUNDLED_CAPTURES` (decision 0033) and take the
-# bundle from 367 KB to about 2 MB, five times the size, to ship two files of
-# 12 KB. So these tests skip when the set is absent instead. A SKIP, not a
-# FileNotFoundError: the run says the coverage is not there, which is the thing
-# 0033 cares about. Splitting the big capture into a set of its own would let
-# the rest be bundled cheaply - the fixture layout is the engineer's call.
-_PROD_7520 = FIXTURES / "prod-vsp7520-fe9.4.2"
-needs_prod_7520 = pytest.mark.skipif(
-    not _PROD_7520.is_dir(), reason=f"capture set not in this copy: {_PROD_7520.name}"
-)
 
 VLAN_BASIC = """\
 VLAN                                MSTP
@@ -622,7 +610,6 @@ def test_show_mlt_i_sid_is_its_own_command_and_not_an_argument_to_show_mlt() -> 
     assert "show mlt i-sid" in supported_commands()
 
 
-@needs_prod_7520
 def test_an_mlt_isid_endpoint_reads_untag_and_na_the_same_way_a_port_does() -> None:
     """The MLT form of `show interfaces gigabitEthernet i-sid`, and the same
     two cells carry a word rather than a number: C-VID prints `untag` when the
@@ -654,7 +641,6 @@ def test_an_mlt_isid_endpoint_reads_untag_and_na_the_same_way_a_port_does() -> N
     assert tagged.isid_name == "ISID-2500695"
 
 
-@needs_prod_7520
 def test_mlt_isid_agrees_with_show_i_sid_from_the_same_switch() -> None:
     """The two commands were captured from the same VSP-7520 seconds apart, so
     every MLT endpoint one reports the other has to report as an MLT binding.

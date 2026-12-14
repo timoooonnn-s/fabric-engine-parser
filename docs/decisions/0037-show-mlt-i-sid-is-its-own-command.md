@@ -53,10 +53,31 @@ endpoints displayed`, the other 2 being front ports that only
 does not match its own row count. `tables` already treats the line as a footer;
 nothing reads it.
 
-`test_parsing.py`'s two tests that need the real captures **skip** when the
-production set is absent rather than reading it unconditionally. That set is
-1.7 MB, 1.5 MB of it `show i-sid mac-address-entry` and its golden, and a
-by-name read would put the whole folder in `BUNDLED_CAPTURES` (decision 0033)
-and take the bundle from 367 KB to about 2 MB - five times the size, to ship two
-files of 12 KB. Splitting that one capture into a set of its own would let the
-rest be bundled cheaply; the fixture layout is the engineer's call.
+`test_parsing.py` reads the production captures **by name**, which made this
+command the first to have no bundled fixture once the set was committed -
+`test_only_real_capture_sets_ship_and_they_cover_every_command` said so, exactly
+as its docstring promised ("once it is committed, its command has to be covered
+like every other"). The set was 1.7 MB and 1.6 MB of that was one capture,
+`show i-sid mac-address-entry` with its golden, so bundling it whole would have
+taken the bundle from 367 KB to about 2 MB to ship two files of 12 KB.
+
+**The big capture moved into a set of its own instead**
+(`prod-vsp7520-fe9.4.2-isid-fdb/`), on the engineer's decision 2026-12-14. What
+is left of the 7520 set is ~168 KB and is bundled, the command is covered, and
+the bundle came to **468 KB** rather than 2 MB. Same switch, same session, split
+for size alone - both READMEs say so, because a set that exists for a bundling
+reason will otherwise read as two different switches.
+
+The same decision had to be taken twice, because switch-migrator **vendors** this
+library and ships its suite: its `WEFT_CAPTURES` gained `prod-vsp7520-fe9.4.2`
+too, and its own `test_the_vendored_library_suite_passes_from_an_unpacked_copy`
+is what said so. VOSS is the platform that tool migrates to and it calls these
+parsers, which is why this set travels where the ERS and Junos ones stay home
+(its D48). The I-SID FDB set is in neither list.
+
+One more thing fell out: the fixture walk derives a command from a file name, so
+a set's `README.txt` came through as the command 'README' and was reported as
+"captured, parser still to write" - three of them by now, padding the one number
+this suite publishes as its backlog. READMEs are excluded from the walk and from
+the bundle's command coverage. A backlog with prose in it gets read as noise, and
+the real entries go unread with it.

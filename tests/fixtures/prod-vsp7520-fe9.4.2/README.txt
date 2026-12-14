@@ -44,3 +44,9 @@ Worth keeping beside show_i-sid.txt: the two were captured seconds apart, and a
 test asserts every MLT endpoint in one is an MLT binding in the other. That
 cross-check is what catches a column cut that is off by one, which parses and
 looks plausible on its own.
+
+show_i-sid_mac-address-entry.txt MOVED (2026-12-14)
+---------------------------------------------------
+To tests/fixtures/prod-vsp7520-fe9.4.2-isid-fdb/, with its golden. Same switch,
+same session; split out for its size alone - 1.6 MB of the set's 1.7 MB - so
+that what is left here (~168 KB) can be bundled. See that folder's README.
