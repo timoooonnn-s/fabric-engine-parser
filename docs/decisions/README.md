@@ -37,6 +37,11 @@ record that says which one it supersedes, and the old record gets a "superseded 
 | [0030](0030-modest-defaults.md) | Defaults are modest, because a sweep runs under a person's own account: `CONSERVATIVE_WORKERS`, `command_pause` | accepted |
 | [0031](0031-an-unverified-platform-ships-labelled.md) | An unverified platform ships labelled `verified=False`, and carries its own line-anchored `error_markers` - Junos does not prefix a rejection with `%` | accepted |
 | [0032](0032-a-second-os-family-is-not-in-the-command-map.md) | A second OS family (ERS/BOSS, Junos) gets one module and parsers exported by name, not a place in the command map: `parse()` stays the Fabric Engine dispatcher (extends 0007, 0017) | accepted, user may veto |
+| [0033](0033-the-bundle-is-proved-by-running-its-suite.md) | The bundle is proved by unpacking it and running the suite inside it; four capture sets its tests read BY NAME join `BUNDLED_CAPTURES` (command coverage could not see them) | accepted |
+| [0034](0034-a-local-fdb-row-names-a-binding.md) | A `learned` + `LOCAL` I-SID FDB row names the BINDING (`u:1/9`, `c695:MLT-401`), not an interface: `IsidMacEntry` gains `endpoint` and `customer_vid`, and `port` resolves through them (corrects the doc-derived guess behind 0018) | accepted |
+| [0035](0035-an-empty-marker-is-not-a-dangling-range.md) | A wrapped cell holding only `-` is replaced by its continuation, not concatenated with it: `-` + `u:1/4,1/9` lost a whole I-SID | accepted |
+| [0036](0036-the-insight-port-is-a-port.md) | `1/sN`, the insight port, is a port: without it all five `show lacp interface` tables rejected its row and strict mode lost the whole command | accepted |
+| [0037](0037-show-mlt-i-sid-is-its-own-command.md) | `show mlt i-sid` is registered in its own right: as an argument to `show mlt` it looked for the wrong table and failed a well-formed capture | accepted |
 
 Template: **Status**, **Date**, **Proposed by**, **Objection**, then *Decision*, *Why*,
 and the objection with its answer.

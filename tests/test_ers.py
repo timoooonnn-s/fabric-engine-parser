@@ -25,10 +25,17 @@ from fabric_weft import (
 from fabric_weft.parsers.ers import ers_port, ers_ports
 
 CAPTURES = Path(__file__).parent / "fixtures" / "ers-7.9-work"
+# a production two-unit stack on BOSS 7.9.4, where several tables are spelled
+# differently from the 7.6.9 box above
+STACK = Path(__file__).parent / "fixtures" / "ers-7.9.4-5952-stack-prod"
 
 
 def capture(name: str) -> str:
     return (CAPTURES / f"{name}.txt").read_text()
+
+
+def stack(name: str) -> str:
+    return (STACK / f"{name}.txt").read_text()
 
 
 # ---------------------------------------------------------------- port lists
@@ -218,6 +225,50 @@ def test_lldp_reports_a_field_it_does_not_know() -> None:
     )
     with pytest.raises(ParseError, match="not a neighbour field"):
         parse_ers_lldp_neighbors(text, strict=True)
+
+
+def test_lldp_skips_the_banner_above_the_first_block() -> None:
+    """7.9.4 centres a title inside the command's banner:
+
+        -------------------------------------------
+                       LLDP neighbor
+        -------------------------------------------
+        Port: 1/48  Index: 3  ...
+
+    which was reported as content outside a block, and in strict mode that lost
+    every neighbour of the switch. `block` is never set back to None once one
+    opens, so anything reaching that branch can only be banner.
+    """
+    result = parse_ers_lldp_neighbors(stack("show_lldp_neighbor"), strict=True)
+    assert result.complete
+    assert [n.local_port for n in result.records] == ["1/48", "1/47", "1/52", "2/52"]
+
+
+def test_lldp_reads_a_port_description_and_rejoins_a_wrapped_sysdescr() -> None:
+    """Two more things 7.9.4 does that the 7.6.9 capture does not.
+
+    `PortDesc` is a field this parser did not know, so it raised on it - which
+    is the parser working as designed, and the reason it is a field now.
+    switch-migrator's anonymiser masks the value whole (its D49), because on a
+    managed CPE it is a service record naming a third party; the mask keeps the
+    length, so what is pinned here is the shape, not the words.
+
+    `SysDescr:` prints EMPTY and its value follows on the lines below, hard
+    wrapped at 132 characters - mid-token: `Copyright (c) 199` / `6-2017`. The
+    rejoin takes no separator, so that reads 1996-2017 again.
+    """
+    by_port = {n.local_port: n for n in
+               parse_ers_lldp_neighbors(stack("show_lldp_neighbor"), strict=True).records}
+
+    cpe = by_port["1/48"]
+    assert cpe.port_description is not None
+    assert set(cpe.port_description) == {"x", " "}        # masked, spacing kept
+    assert cpe.system_description is not None
+    assert "Copyright (c) 1996-2017" in cpe.system_description
+    assert "199 6-2017" not in cpe.system_description
+
+    # the VOSS neighbour on the uplink writes its own model there
+    assert by_port["1/52"].system_description is not None
 
 
 # ------------------------------------------------------------------ show ist

@@ -1,0 +1,3234 @@
+[
+  {
+    "port": "1/1",
+    "actor_admin": {
+      "system_priority": 32768,
+      "system_id": "02:00:05:bc:42:c3",
+      "key": 401,
+      "port_number": 192,
+      "port_priority": 32768,
+      "state": [
+        "act",
+        "short",
+        "aggr"
+      ]
+    },
+    "actor_oper_key": 401,
+    "selected_aggregator_id": 6544,
+    "attached_aggregator_id": 6544,
+    "aggregating": true,
+    "actor_oper_state": [
+      "act",
+      "short",
+      "aggr",
+      "sync",
+      "col",
+      "dis"
+    ],
+    "partner_admin": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "partner_oper": {
+      "system_priority": 65535,
+      "system_id": "48:df:37:86:40:47",
+      "key": 0,
+      "port_number": 7,
+      "port_priority": 255,
+      "state": [
+        "act",
+        "short",
+        "aggr",
+        "sync",
+        "col",
+        "dis"
+      ]
+    },
+    "lacp_enabled_admin": true,
+    "lacp_enabled_oper": true,
+    "fast_periodic_ms_admin": 1000,
+    "slow_periodic_ms_admin": 30000,
+    "aggregation_wait_ms_admin": 2000,
+    "timeout_scale_admin": 3,
+    "fast_periodic_ms_oper": 1000,
+    "slow_periodic_ms_oper": 30000,
+    "aggregation_wait_ms_oper": 2000,
+    "timeout_scale_oper": 3
+  },
+  {
+    "port": "1/2",
+    "actor_admin": {
+      "system_priority": 32768,
+      "system_id": "02:00:05:bc:42:c3",
+      "key": 402,
+      "port_number": 193,
+      "port_priority": 32768,
+      "state": [
+        "act",
+        "short",
+        "aggr"
+      ]
+    },
+    "actor_oper_key": 402,
+    "selected_aggregator_id": 6545,
+    "attached_aggregator_id": 6545,
+    "aggregating": true,
+    "actor_oper_state": [
+      "act",
+      "short",
+      "aggr",
+      "sync",
+      "col",
+      "dis"
+    ],
+    "partner_admin": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "partner_oper": {
+      "system_priority": 65535,
+      "system_id": "48:df:37:31:9a:ff",
+      "key": 0,
+      "port_number": 5,
+      "port_priority": 255,
+      "state": [
+        "act",
+        "short",
+        "aggr",
+        "sync",
+        "col",
+        "dis"
+      ]
+    },
+    "lacp_enabled_admin": true,
+    "lacp_enabled_oper": true,
+    "fast_periodic_ms_admin": 1000,
+    "slow_periodic_ms_admin": 30000,
+    "aggregation_wait_ms_admin": 2000,
+    "timeout_scale_admin": 3,
+    "fast_periodic_ms_oper": 1000,
+    "slow_periodic_ms_oper": 30000,
+    "aggregation_wait_ms_oper": 2000,
+    "timeout_scale_oper": 3
+  },
+  {
+    "port": "1/3",
+    "actor_admin": {
+      "system_priority": 32768,
+      "system_id": "30:f8:56:a7:f1:7a",
+      "key": 1218,
+      "port_number": 194,
+      "port_priority": 32768,
+      "state": [
+        "act",
+        "long",
+        "indi"
+      ]
+    },
+    "actor_oper_key": 1218,
+    "selected_aggregator_id": 0,
+    "attached_aggregator_id": 0,
+    "aggregating": false,
+    "actor_oper_state": [
+      "act",
+      "long",
+      "indi"
+    ],
+    "partner_admin": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "partner_oper": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "lacp_enabled_admin": false,
+    "lacp_enabled_oper": false,
+    "fast_periodic_ms_admin": 1000,
+    "slow_periodic_ms_admin": 30000,
+    "aggregation_wait_ms_admin": 2000,
+    "timeout_scale_admin": 3,
+    "fast_periodic_ms_oper": 1000,
+    "slow_periodic_ms_oper": 30000,
+    "aggregation_wait_ms_oper": 2000,
+    "timeout_scale_oper": 3
+  },
+  {
+    "port": "1/4",
+    "actor_admin": {
+      "system_priority": 32768,
+      "system_id": "30:f8:56:a7:f1:7a",
+      "key": 1219,
+      "port_number": 195,
+      "port_priority": 32768,
+      "state": [
+        "act",
+        "long",
+        "indi"
+      ]
+    },
+    "actor_oper_key": 1219,
+    "selected_aggregator_id": 0,
+    "attached_aggregator_id": 0,
+    "aggregating": false,
+    "actor_oper_state": [
+      "act",
+      "long",
+      "indi"
+    ],
+    "partner_admin": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "partner_oper": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "lacp_enabled_admin": false,
+    "lacp_enabled_oper": false,
+    "fast_periodic_ms_admin": 1000,
+    "slow_periodic_ms_admin": 30000,
+    "aggregation_wait_ms_admin": 2000,
+    "timeout_scale_admin": 3,
+    "fast_periodic_ms_oper": 1000,
+    "slow_periodic_ms_oper": 30000,
+    "aggregation_wait_ms_oper": 2000,
+    "timeout_scale_oper": 3
+  },
+  {
+    "port": "1/5",
+    "actor_admin": {
+      "system_priority": 32768,
+      "system_id": "02:00:05:bc:42:c3",
+      "key": 405,
+      "port_number": 196,
+      "port_priority": 32768,
+      "state": [
+        "act",
+        "short",
+        "aggr"
+      ]
+    },
+    "actor_oper_key": 405,
+    "selected_aggregator_id": 6548,
+    "attached_aggregator_id": 6548,
+    "aggregating": true,
+    "actor_oper_state": [
+      "act",
+      "short",
+      "aggr",
+      "sync",
+      "col",
+      "dis"
+    ],
+    "partner_admin": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "partner_oper": {
+      "system_priority": 65535,
+      "system_id": "48:df:37:78:5e:f7",
+      "key": 0,
+      "port_number": 8,
+      "port_priority": 255,
+      "state": [
+        "act",
+        "short",
+        "aggr",
+        "sync",
+        "col",
+        "dis"
+      ]
+    },
+    "lacp_enabled_admin": true,
+    "lacp_enabled_oper": true,
+    "fast_periodic_ms_admin": 1000,
+    "slow_periodic_ms_admin": 30000,
+    "aggregation_wait_ms_admin": 2000,
+    "timeout_scale_admin": 3,
+    "fast_periodic_ms_oper": 1000,
+    "slow_periodic_ms_oper": 30000,
+    "aggregation_wait_ms_oper": 2000,
+    "timeout_scale_oper": 3
+  },
+  {
+    "port": "1/6",
+    "actor_admin": {
+      "system_priority": 32768,
+      "system_id": "02:00:05:bc:42:c3",
+      "key": 406,
+      "port_number": 197,
+      "port_priority": 32768,
+      "state": [
+        "act",
+        "short",
+        "aggr"
+      ]
+    },
+    "actor_oper_key": 406,
+    "selected_aggregator_id": 6549,
+    "attached_aggregator_id": 6549,
+    "aggregating": true,
+    "actor_oper_state": [
+      "act",
+      "short",
+      "aggr",
+      "sync",
+      "col",
+      "dis"
+    ],
+    "partner_admin": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "partner_oper": {
+      "system_priority": 65535,
+      "system_id": "48:df:37:0e:e8:cc",
+      "key": 0,
+      "port_number": 8,
+      "port_priority": 255,
+      "state": [
+        "act",
+        "short",
+        "aggr",
+        "sync",
+        "col",
+        "dis"
+      ]
+    },
+    "lacp_enabled_admin": true,
+    "lacp_enabled_oper": true,
+    "fast_periodic_ms_admin": 1000,
+    "slow_periodic_ms_admin": 30000,
+    "aggregation_wait_ms_admin": 2000,
+    "timeout_scale_admin": 3,
+    "fast_periodic_ms_oper": 1000,
+    "slow_periodic_ms_oper": 30000,
+    "aggregation_wait_ms_oper": 2000,
+    "timeout_scale_oper": 3
+  },
+  {
+    "port": "1/7",
+    "actor_admin": {
+      "system_priority": 32768,
+      "system_id": "02:00:05:bc:42:c3",
+      "key": 407,
+      "port_number": 198,
+      "port_priority": 32768,
+      "state": [
+        "act",
+        "short",
+        "aggr"
+      ]
+    },
+    "actor_oper_key": 407,
+    "selected_aggregator_id": 6550,
+    "attached_aggregator_id": 6550,
+    "aggregating": true,
+    "actor_oper_state": [
+      "act",
+      "short",
+      "aggr",
+      "sync",
+      "col",
+      "dis"
+    ],
+    "partner_admin": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "partner_oper": {
+      "system_priority": 65535,
+      "system_id": "48:df:37:01:5a:ef",
+      "key": 0,
+      "port_number": 3,
+      "port_priority": 255,
+      "state": [
+        "act",
+        "short",
+        "aggr",
+        "sync",
+        "col",
+        "dis"
+      ]
+    },
+    "lacp_enabled_admin": true,
+    "lacp_enabled_oper": true,
+    "fast_periodic_ms_admin": 1000,
+    "slow_periodic_ms_admin": 30000,
+    "aggregation_wait_ms_admin": 2000,
+    "timeout_scale_admin": 3,
+    "fast_periodic_ms_oper": 1000,
+    "slow_periodic_ms_oper": 30000,
+    "aggregation_wait_ms_oper": 2000,
+    "timeout_scale_oper": 3
+  },
+  {
+    "port": "1/8",
+    "actor_admin": {
+      "system_priority": 32768,
+      "system_id": "02:00:05:bc:42:c3",
+      "key": 408,
+      "port_number": 199,
+      "port_priority": 32768,
+      "state": [
+        "act",
+        "short",
+        "aggr"
+      ]
+    },
+    "actor_oper_key": 408,
+    "selected_aggregator_id": 6551,
+    "attached_aggregator_id": 6551,
+    "aggregating": true,
+    "actor_oper_state": [
+      "act",
+      "short",
+      "aggr",
+      "sync",
+      "col",
+      "dis"
+    ],
+    "partner_admin": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "partner_oper": {
+      "system_priority": 65535,
+      "system_id": "48:df:37:2a:12:9b",
+      "key": 0,
+      "port_number": 3,
+      "port_priority": 255,
+      "state": [
+        "act",
+        "short",
+        "aggr",
+        "sync",
+        "col",
+        "dis"
+      ]
+    },
+    "lacp_enabled_admin": true,
+    "lacp_enabled_oper": true,
+    "fast_periodic_ms_admin": 1000,
+    "slow_periodic_ms_admin": 30000,
+    "aggregation_wait_ms_admin": 2000,
+    "timeout_scale_admin": 3,
+    "fast_periodic_ms_oper": 1000,
+    "slow_periodic_ms_oper": 30000,
+    "aggregation_wait_ms_oper": 2000,
+    "timeout_scale_oper": 3
+  },
+  {
+    "port": "1/9",
+    "actor_admin": {
+      "system_priority": 32768,
+      "system_id": "30:f8:56:a7:f1:7a",
+      "key": 1224,
+      "port_number": 200,
+      "port_priority": 32768,
+      "state": [
+        "act",
+        "long",
+        "indi"
+      ]
+    },
+    "actor_oper_key": 1224,
+    "selected_aggregator_id": 0,
+    "attached_aggregator_id": 0,
+    "aggregating": false,
+    "actor_oper_state": [
+      "act",
+      "long",
+      "indi"
+    ],
+    "partner_admin": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "partner_oper": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "lacp_enabled_admin": false,
+    "lacp_enabled_oper": false,
+    "fast_periodic_ms_admin": 1000,
+    "slow_periodic_ms_admin": 30000,
+    "aggregation_wait_ms_admin": 2000,
+    "timeout_scale_admin": 3,
+    "fast_periodic_ms_oper": 1000,
+    "slow_periodic_ms_oper": 30000,
+    "aggregation_wait_ms_oper": 2000,
+    "timeout_scale_oper": 3
+  },
+  {
+    "port": "1/10",
+    "actor_admin": {
+      "system_priority": 32768,
+      "system_id": "02:00:05:bc:42:c3",
+      "key": 410,
+      "port_number": 201,
+      "port_priority": 32768,
+      "state": [
+        "act",
+        "short",
+        "aggr",
+        "(Churn)"
+      ]
+    },
+    "actor_oper_key": 410,
+    "selected_aggregator_id": 201,
+    "attached_aggregator_id": 201,
+    "aggregating": true,
+    "actor_oper_state": [
+      "act",
+      "short",
+      "aggr",
+      "sync",
+      "def",
+      "(Churn)"
+    ],
+    "partner_admin": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi",
+        "(Churn)"
+      ]
+    },
+    "partner_oper": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi",
+        "(Churn)"
+      ]
+    },
+    "lacp_enabled_admin": true,
+    "lacp_enabled_oper": true,
+    "fast_periodic_ms_admin": 1000,
+    "slow_periodic_ms_admin": 30000,
+    "aggregation_wait_ms_admin": 2000,
+    "timeout_scale_admin": 3,
+    "fast_periodic_ms_oper": 1000,
+    "slow_periodic_ms_oper": 30000,
+    "aggregation_wait_ms_oper": 2000,
+    "timeout_scale_oper": 3
+  },
+  {
+    "port": "1/11",
+    "actor_admin": {
+      "system_priority": 32768,
+      "system_id": "30:f8:56:a7:f1:7a",
+      "key": 1226,
+      "port_number": 202,
+      "port_priority": 32768,
+      "state": [
+        "act",
+        "long",
+        "indi"
+      ]
+    },
+    "actor_oper_key": 1226,
+    "selected_aggregator_id": 0,
+    "attached_aggregator_id": 0,
+    "aggregating": false,
+    "actor_oper_state": [
+      "act",
+      "long",
+      "indi"
+    ],
+    "partner_admin": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "partner_oper": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "lacp_enabled_admin": false,
+    "lacp_enabled_oper": false,
+    "fast_periodic_ms_admin": 1000,
+    "slow_periodic_ms_admin": 30000,
+    "aggregation_wait_ms_admin": 2000,
+    "timeout_scale_admin": 3,
+    "fast_periodic_ms_oper": 1000,
+    "slow_periodic_ms_oper": 30000,
+    "aggregation_wait_ms_oper": 2000,
+    "timeout_scale_oper": 3
+  },
+  {
+    "port": "1/12",
+    "actor_admin": {
+      "system_priority": 32768,
+      "system_id": "30:f8:56:a7:f1:7a",
+      "key": 1227,
+      "port_number": 203,
+      "port_priority": 32768,
+      "state": [
+        "act",
+        "long",
+        "indi"
+      ]
+    },
+    "actor_oper_key": 1227,
+    "selected_aggregator_id": 0,
+    "attached_aggregator_id": 0,
+    "aggregating": false,
+    "actor_oper_state": [
+      "act",
+      "long",
+      "indi"
+    ],
+    "partner_admin": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "partner_oper": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "lacp_enabled_admin": false,
+    "lacp_enabled_oper": false,
+    "fast_periodic_ms_admin": 1000,
+    "slow_periodic_ms_admin": 30000,
+    "aggregation_wait_ms_admin": 2000,
+    "timeout_scale_admin": 3,
+    "fast_periodic_ms_oper": 1000,
+    "slow_periodic_ms_oper": 30000,
+    "aggregation_wait_ms_oper": 2000,
+    "timeout_scale_oper": 3
+  },
+  {
+    "port": "1/13",
+    "actor_admin": {
+      "system_priority": 32768,
+      "system_id": "30:f8:56:a7:f1:7a",
+      "key": 1228,
+      "port_number": 204,
+      "port_priority": 32768,
+      "state": [
+        "act",
+        "long",
+        "indi"
+      ]
+    },
+    "actor_oper_key": 1228,
+    "selected_aggregator_id": 0,
+    "attached_aggregator_id": 0,
+    "aggregating": false,
+    "actor_oper_state": [
+      "act",
+      "long",
+      "indi"
+    ],
+    "partner_admin": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "partner_oper": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "lacp_enabled_admin": false,
+    "lacp_enabled_oper": false,
+    "fast_periodic_ms_admin": 1000,
+    "slow_periodic_ms_admin": 30000,
+    "aggregation_wait_ms_admin": 2000,
+    "timeout_scale_admin": 3,
+    "fast_periodic_ms_oper": 1000,
+    "slow_periodic_ms_oper": 30000,
+    "aggregation_wait_ms_oper": 2000,
+    "timeout_scale_oper": 3
+  },
+  {
+    "port": "1/14",
+    "actor_admin": {
+      "system_priority": 32768,
+      "system_id": "30:f8:56:a7:f1:7a",
+      "key": 1229,
+      "port_number": 205,
+      "port_priority": 32768,
+      "state": [
+        "act",
+        "long",
+        "indi"
+      ]
+    },
+    "actor_oper_key": 1229,
+    "selected_aggregator_id": 0,
+    "attached_aggregator_id": 0,
+    "aggregating": false,
+    "actor_oper_state": [
+      "act",
+      "long",
+      "indi"
+    ],
+    "partner_admin": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "partner_oper": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "lacp_enabled_admin": false,
+    "lacp_enabled_oper": false,
+    "fast_periodic_ms_admin": 1000,
+    "slow_periodic_ms_admin": 30000,
+    "aggregation_wait_ms_admin": 2000,
+    "timeout_scale_admin": 3,
+    "fast_periodic_ms_oper": 1000,
+    "slow_periodic_ms_oper": 30000,
+    "aggregation_wait_ms_oper": 2000,
+    "timeout_scale_oper": 3
+  },
+  {
+    "port": "1/15",
+    "actor_admin": {
+      "system_priority": 32768,
+      "system_id": "30:f8:56:a7:f1:7a",
+      "key": 1230,
+      "port_number": 206,
+      "port_priority": 32768,
+      "state": [
+        "act",
+        "long",
+        "indi"
+      ]
+    },
+    "actor_oper_key": 1230,
+    "selected_aggregator_id": 0,
+    "attached_aggregator_id": 0,
+    "aggregating": false,
+    "actor_oper_state": [
+      "act",
+      "long",
+      "indi"
+    ],
+    "partner_admin": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "partner_oper": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "lacp_enabled_admin": false,
+    "lacp_enabled_oper": false,
+    "fast_periodic_ms_admin": 1000,
+    "slow_periodic_ms_admin": 30000,
+    "aggregation_wait_ms_admin": 2000,
+    "timeout_scale_admin": 3,
+    "fast_periodic_ms_oper": 1000,
+    "slow_periodic_ms_oper": 30000,
+    "aggregation_wait_ms_oper": 2000,
+    "timeout_scale_oper": 3
+  },
+  {
+    "port": "1/16",
+    "actor_admin": {
+      "system_priority": 32768,
+      "system_id": "30:f8:56:a7:f1:7a",
+      "key": 1231,
+      "port_number": 207,
+      "port_priority": 32768,
+      "state": [
+        "act",
+        "long",
+        "indi"
+      ]
+    },
+    "actor_oper_key": 1231,
+    "selected_aggregator_id": 0,
+    "attached_aggregator_id": 0,
+    "aggregating": false,
+    "actor_oper_state": [
+      "act",
+      "long",
+      "indi"
+    ],
+    "partner_admin": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "partner_oper": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "lacp_enabled_admin": false,
+    "lacp_enabled_oper": false,
+    "fast_periodic_ms_admin": 1000,
+    "slow_periodic_ms_admin": 30000,
+    "aggregation_wait_ms_admin": 2000,
+    "timeout_scale_admin": 3,
+    "fast_periodic_ms_oper": 1000,
+    "slow_periodic_ms_oper": 30000,
+    "aggregation_wait_ms_oper": 2000,
+    "timeout_scale_oper": 3
+  },
+  {
+    "port": "1/17",
+    "actor_admin": {
+      "system_priority": 32768,
+      "system_id": "30:f8:56:a7:f1:7a",
+      "key": 1232,
+      "port_number": 208,
+      "port_priority": 32768,
+      "state": [
+        "act",
+        "long",
+        "indi"
+      ]
+    },
+    "actor_oper_key": 1232,
+    "selected_aggregator_id": 0,
+    "attached_aggregator_id": 0,
+    "aggregating": false,
+    "actor_oper_state": [
+      "act",
+      "long",
+      "indi"
+    ],
+    "partner_admin": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "partner_oper": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "lacp_enabled_admin": false,
+    "lacp_enabled_oper": false,
+    "fast_periodic_ms_admin": 1000,
+    "slow_periodic_ms_admin": 30000,
+    "aggregation_wait_ms_admin": 2000,
+    "timeout_scale_admin": 3,
+    "fast_periodic_ms_oper": 1000,
+    "slow_periodic_ms_oper": 30000,
+    "aggregation_wait_ms_oper": 2000,
+    "timeout_scale_oper": 3
+  },
+  {
+    "port": "1/18",
+    "actor_admin": {
+      "system_priority": 32768,
+      "system_id": "30:f8:56:a7:f1:7a",
+      "key": 1233,
+      "port_number": 209,
+      "port_priority": 32768,
+      "state": [
+        "act",
+        "long",
+        "indi"
+      ]
+    },
+    "actor_oper_key": 1233,
+    "selected_aggregator_id": 0,
+    "attached_aggregator_id": 0,
+    "aggregating": false,
+    "actor_oper_state": [
+      "act",
+      "long",
+      "indi"
+    ],
+    "partner_admin": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "partner_oper": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "lacp_enabled_admin": false,
+    "lacp_enabled_oper": false,
+    "fast_periodic_ms_admin": 1000,
+    "slow_periodic_ms_admin": 30000,
+    "aggregation_wait_ms_admin": 2000,
+    "timeout_scale_admin": 3,
+    "fast_periodic_ms_oper": 1000,
+    "slow_periodic_ms_oper": 30000,
+    "aggregation_wait_ms_oper": 2000,
+    "timeout_scale_oper": 3
+  },
+  {
+    "port": "1/19",
+    "actor_admin": {
+      "system_priority": 32768,
+      "system_id": "30:f8:56:a7:f1:7a",
+      "key": 1234,
+      "port_number": 210,
+      "port_priority": 32768,
+      "state": [
+        "act",
+        "long",
+        "indi"
+      ]
+    },
+    "actor_oper_key": 1234,
+    "selected_aggregator_id": 0,
+    "attached_aggregator_id": 0,
+    "aggregating": false,
+    "actor_oper_state": [
+      "act",
+      "long",
+      "indi"
+    ],
+    "partner_admin": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "partner_oper": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "lacp_enabled_admin": false,
+    "lacp_enabled_oper": false,
+    "fast_periodic_ms_admin": 1000,
+    "slow_periodic_ms_admin": 30000,
+    "aggregation_wait_ms_admin": 2000,
+    "timeout_scale_admin": 3,
+    "fast_periodic_ms_oper": 1000,
+    "slow_periodic_ms_oper": 30000,
+    "aggregation_wait_ms_oper": 2000,
+    "timeout_scale_oper": 3
+  },
+  {
+    "port": "1/20",
+    "actor_admin": {
+      "system_priority": 32768,
+      "system_id": "30:f8:56:a7:f1:7a",
+      "key": 1235,
+      "port_number": 211,
+      "port_priority": 32768,
+      "state": [
+        "act",
+        "long",
+        "indi"
+      ]
+    },
+    "actor_oper_key": 1235,
+    "selected_aggregator_id": 0,
+    "attached_aggregator_id": 0,
+    "aggregating": false,
+    "actor_oper_state": [
+      "act",
+      "long",
+      "indi"
+    ],
+    "partner_admin": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "partner_oper": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "lacp_enabled_admin": false,
+    "lacp_enabled_oper": false,
+    "fast_periodic_ms_admin": 1000,
+    "slow_periodic_ms_admin": 30000,
+    "aggregation_wait_ms_admin": 2000,
+    "timeout_scale_admin": 3,
+    "fast_periodic_ms_oper": 1000,
+    "slow_periodic_ms_oper": 30000,
+    "aggregation_wait_ms_oper": 2000,
+    "timeout_scale_oper": 3
+  },
+  {
+    "port": "1/21",
+    "actor_admin": {
+      "system_priority": 32768,
+      "system_id": "30:f8:56:a7:f1:7a",
+      "key": 1236,
+      "port_number": 212,
+      "port_priority": 32768,
+      "state": [
+        "act",
+        "long",
+        "indi"
+      ]
+    },
+    "actor_oper_key": 1236,
+    "selected_aggregator_id": 0,
+    "attached_aggregator_id": 0,
+    "aggregating": false,
+    "actor_oper_state": [
+      "act",
+      "long",
+      "indi"
+    ],
+    "partner_admin": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "partner_oper": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "lacp_enabled_admin": false,
+    "lacp_enabled_oper": false,
+    "fast_periodic_ms_admin": 1000,
+    "slow_periodic_ms_admin": 30000,
+    "aggregation_wait_ms_admin": 2000,
+    "timeout_scale_admin": 3,
+    "fast_periodic_ms_oper": 1000,
+    "slow_periodic_ms_oper": 30000,
+    "aggregation_wait_ms_oper": 2000,
+    "timeout_scale_oper": 3
+  },
+  {
+    "port": "1/22",
+    "actor_admin": {
+      "system_priority": 32768,
+      "system_id": "30:f8:56:a7:f1:7a",
+      "key": 1237,
+      "port_number": 213,
+      "port_priority": 32768,
+      "state": [
+        "act",
+        "long",
+        "indi"
+      ]
+    },
+    "actor_oper_key": 1237,
+    "selected_aggregator_id": 0,
+    "attached_aggregator_id": 0,
+    "aggregating": false,
+    "actor_oper_state": [
+      "act",
+      "long",
+      "indi"
+    ],
+    "partner_admin": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "partner_oper": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "lacp_enabled_admin": false,
+    "lacp_enabled_oper": false,
+    "fast_periodic_ms_admin": 1000,
+    "slow_periodic_ms_admin": 30000,
+    "aggregation_wait_ms_admin": 2000,
+    "timeout_scale_admin": 3,
+    "fast_periodic_ms_oper": 1000,
+    "slow_periodic_ms_oper": 30000,
+    "aggregation_wait_ms_oper": 2000,
+    "timeout_scale_oper": 3
+  },
+  {
+    "port": "1/23",
+    "actor_admin": {
+      "system_priority": 32768,
+      "system_id": "30:f8:56:a7:f1:7a",
+      "key": 1238,
+      "port_number": 214,
+      "port_priority": 32768,
+      "state": [
+        "act",
+        "long",
+        "indi"
+      ]
+    },
+    "actor_oper_key": 1238,
+    "selected_aggregator_id": 0,
+    "attached_aggregator_id": 0,
+    "aggregating": false,
+    "actor_oper_state": [
+      "act",
+      "long",
+      "indi"
+    ],
+    "partner_admin": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "partner_oper": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "lacp_enabled_admin": false,
+    "lacp_enabled_oper": false,
+    "fast_periodic_ms_admin": 1000,
+    "slow_periodic_ms_admin": 30000,
+    "aggregation_wait_ms_admin": 2000,
+    "timeout_scale_admin": 3,
+    "fast_periodic_ms_oper": 1000,
+    "slow_periodic_ms_oper": 30000,
+    "aggregation_wait_ms_oper": 2000,
+    "timeout_scale_oper": 3
+  },
+  {
+    "port": "1/24",
+    "actor_admin": {
+      "system_priority": 32768,
+      "system_id": "30:f8:56:a7:f1:7a",
+      "key": 1239,
+      "port_number": 215,
+      "port_priority": 32768,
+      "state": [
+        "act",
+        "long",
+        "indi"
+      ]
+    },
+    "actor_oper_key": 1239,
+    "selected_aggregator_id": 0,
+    "attached_aggregator_id": 0,
+    "aggregating": false,
+    "actor_oper_state": [
+      "act",
+      "long",
+      "indi"
+    ],
+    "partner_admin": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "partner_oper": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "lacp_enabled_admin": false,
+    "lacp_enabled_oper": false,
+    "fast_periodic_ms_admin": 1000,
+    "slow_periodic_ms_admin": 30000,
+    "aggregation_wait_ms_admin": 2000,
+    "timeout_scale_admin": 3,
+    "fast_periodic_ms_oper": 1000,
+    "slow_periodic_ms_oper": 30000,
+    "aggregation_wait_ms_oper": 2000,
+    "timeout_scale_oper": 3
+  },
+  {
+    "port": "1/25",
+    "actor_admin": {
+      "system_priority": 32768,
+      "system_id": "30:f8:56:a7:f1:7a",
+      "key": 1240,
+      "port_number": 216,
+      "port_priority": 32768,
+      "state": [
+        "act",
+        "long",
+        "indi"
+      ]
+    },
+    "actor_oper_key": 1240,
+    "selected_aggregator_id": 0,
+    "attached_aggregator_id": 0,
+    "aggregating": false,
+    "actor_oper_state": [
+      "act",
+      "long",
+      "indi"
+    ],
+    "partner_admin": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "partner_oper": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "lacp_enabled_admin": false,
+    "lacp_enabled_oper": false,
+    "fast_periodic_ms_admin": 1000,
+    "slow_periodic_ms_admin": 30000,
+    "aggregation_wait_ms_admin": 2000,
+    "timeout_scale_admin": 3,
+    "fast_periodic_ms_oper": 1000,
+    "slow_periodic_ms_oper": 30000,
+    "aggregation_wait_ms_oper": 2000,
+    "timeout_scale_oper": 3
+  },
+  {
+    "port": "1/26",
+    "actor_admin": {
+      "system_priority": 32768,
+      "system_id": "30:f8:56:a7:f1:7a",
+      "key": 1241,
+      "port_number": 217,
+      "port_priority": 32768,
+      "state": [
+        "act",
+        "long",
+        "indi"
+      ]
+    },
+    "actor_oper_key": 1241,
+    "selected_aggregator_id": 0,
+    "attached_aggregator_id": 0,
+    "aggregating": false,
+    "actor_oper_state": [
+      "act",
+      "long",
+      "indi"
+    ],
+    "partner_admin": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "partner_oper": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "lacp_enabled_admin": false,
+    "lacp_enabled_oper": false,
+    "fast_periodic_ms_admin": 1000,
+    "slow_periodic_ms_admin": 30000,
+    "aggregation_wait_ms_admin": 2000,
+    "timeout_scale_admin": 3,
+    "fast_periodic_ms_oper": 1000,
+    "slow_periodic_ms_oper": 30000,
+    "aggregation_wait_ms_oper": 2000,
+    "timeout_scale_oper": 3
+  },
+  {
+    "port": "1/27",
+    "actor_admin": {
+      "system_priority": 32768,
+      "system_id": "30:f8:56:a7:f1:7a",
+      "key": 1242,
+      "port_number": 218,
+      "port_priority": 32768,
+      "state": [
+        "act",
+        "long",
+        "indi"
+      ]
+    },
+    "actor_oper_key": 1242,
+    "selected_aggregator_id": 0,
+    "attached_aggregator_id": 0,
+    "aggregating": false,
+    "actor_oper_state": [
+      "act",
+      "long",
+      "indi"
+    ],
+    "partner_admin": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "partner_oper": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "lacp_enabled_admin": false,
+    "lacp_enabled_oper": false,
+    "fast_periodic_ms_admin": 1000,
+    "slow_periodic_ms_admin": 30000,
+    "aggregation_wait_ms_admin": 2000,
+    "timeout_scale_admin": 3,
+    "fast_periodic_ms_oper": 1000,
+    "slow_periodic_ms_oper": 30000,
+    "aggregation_wait_ms_oper": 2000,
+    "timeout_scale_oper": 3
+  },
+  {
+    "port": "1/28",
+    "actor_admin": {
+      "system_priority": 32768,
+      "system_id": "30:f8:56:a7:f1:7a",
+      "key": 1243,
+      "port_number": 219,
+      "port_priority": 32768,
+      "state": [
+        "act",
+        "long",
+        "indi"
+      ]
+    },
+    "actor_oper_key": 1243,
+    "selected_aggregator_id": 0,
+    "attached_aggregator_id": 0,
+    "aggregating": false,
+    "actor_oper_state": [
+      "act",
+      "long",
+      "indi"
+    ],
+    "partner_admin": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "partner_oper": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "lacp_enabled_admin": false,
+    "lacp_enabled_oper": false,
+    "fast_periodic_ms_admin": 1000,
+    "slow_periodic_ms_admin": 30000,
+    "aggregation_wait_ms_admin": 2000,
+    "timeout_scale_admin": 3,
+    "fast_periodic_ms_oper": 1000,
+    "slow_periodic_ms_oper": 30000,
+    "aggregation_wait_ms_oper": 2000,
+    "timeout_scale_oper": 3
+  },
+  {
+    "port": "1/29",
+    "actor_admin": {
+      "system_priority": 32768,
+      "system_id": "30:f8:56:a7:f1:7a",
+      "key": 1244,
+      "port_number": 220,
+      "port_priority": 32768,
+      "state": [
+        "act",
+        "long",
+        "indi"
+      ]
+    },
+    "actor_oper_key": 1244,
+    "selected_aggregator_id": 0,
+    "attached_aggregator_id": 0,
+    "aggregating": false,
+    "actor_oper_state": [
+      "act",
+      "long",
+      "indi"
+    ],
+    "partner_admin": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "partner_oper": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "lacp_enabled_admin": false,
+    "lacp_enabled_oper": false,
+    "fast_periodic_ms_admin": 1000,
+    "slow_periodic_ms_admin": 30000,
+    "aggregation_wait_ms_admin": 2000,
+    "timeout_scale_admin": 3,
+    "fast_periodic_ms_oper": 1000,
+    "slow_periodic_ms_oper": 30000,
+    "aggregation_wait_ms_oper": 2000,
+    "timeout_scale_oper": 3
+  },
+  {
+    "port": "1/30",
+    "actor_admin": {
+      "system_priority": 32768,
+      "system_id": "30:f8:56:a7:f1:7a",
+      "key": 1245,
+      "port_number": 221,
+      "port_priority": 32768,
+      "state": [
+        "act",
+        "long",
+        "indi"
+      ]
+    },
+    "actor_oper_key": 1245,
+    "selected_aggregator_id": 0,
+    "attached_aggregator_id": 0,
+    "aggregating": false,
+    "actor_oper_state": [
+      "act",
+      "long",
+      "indi"
+    ],
+    "partner_admin": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "partner_oper": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "lacp_enabled_admin": false,
+    "lacp_enabled_oper": false,
+    "fast_periodic_ms_admin": 1000,
+    "slow_periodic_ms_admin": 30000,
+    "aggregation_wait_ms_admin": 2000,
+    "timeout_scale_admin": 3,
+    "fast_periodic_ms_oper": 1000,
+    "slow_periodic_ms_oper": 30000,
+    "aggregation_wait_ms_oper": 2000,
+    "timeout_scale_oper": 3
+  },
+  {
+    "port": "1/31",
+    "actor_admin": {
+      "system_priority": 32768,
+      "system_id": "30:f8:56:a7:f1:7a",
+      "key": 1246,
+      "port_number": 222,
+      "port_priority": 32768,
+      "state": [
+        "act",
+        "long",
+        "indi"
+      ]
+    },
+    "actor_oper_key": 1246,
+    "selected_aggregator_id": 0,
+    "attached_aggregator_id": 0,
+    "aggregating": false,
+    "actor_oper_state": [
+      "act",
+      "long",
+      "indi"
+    ],
+    "partner_admin": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "partner_oper": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "lacp_enabled_admin": false,
+    "lacp_enabled_oper": false,
+    "fast_periodic_ms_admin": 1000,
+    "slow_periodic_ms_admin": 30000,
+    "aggregation_wait_ms_admin": 2000,
+    "timeout_scale_admin": 3,
+    "fast_periodic_ms_oper": 1000,
+    "slow_periodic_ms_oper": 30000,
+    "aggregation_wait_ms_oper": 2000,
+    "timeout_scale_oper": 3
+  },
+  {
+    "port": "1/32",
+    "actor_admin": {
+      "system_priority": 32768,
+      "system_id": "30:f8:56:a7:f1:7a",
+      "key": 1247,
+      "port_number": 223,
+      "port_priority": 32768,
+      "state": [
+        "act",
+        "long",
+        "indi"
+      ]
+    },
+    "actor_oper_key": 1247,
+    "selected_aggregator_id": 0,
+    "attached_aggregator_id": 0,
+    "aggregating": false,
+    "actor_oper_state": [
+      "act",
+      "long",
+      "indi"
+    ],
+    "partner_admin": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "partner_oper": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "lacp_enabled_admin": false,
+    "lacp_enabled_oper": false,
+    "fast_periodic_ms_admin": 1000,
+    "slow_periodic_ms_admin": 30000,
+    "aggregation_wait_ms_admin": 2000,
+    "timeout_scale_admin": 3,
+    "fast_periodic_ms_oper": 1000,
+    "slow_periodic_ms_oper": 30000,
+    "aggregation_wait_ms_oper": 2000,
+    "timeout_scale_oper": 3
+  },
+  {
+    "port": "1/33",
+    "actor_admin": {
+      "system_priority": 32768,
+      "system_id": "30:f8:56:a7:f1:7a",
+      "key": 1248,
+      "port_number": 224,
+      "port_priority": 32768,
+      "state": [
+        "act",
+        "long",
+        "indi"
+      ]
+    },
+    "actor_oper_key": 1248,
+    "selected_aggregator_id": 0,
+    "attached_aggregator_id": 0,
+    "aggregating": false,
+    "actor_oper_state": [
+      "act",
+      "long",
+      "indi"
+    ],
+    "partner_admin": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "partner_oper": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "lacp_enabled_admin": false,
+    "lacp_enabled_oper": false,
+    "fast_periodic_ms_admin": 1000,
+    "slow_periodic_ms_admin": 30000,
+    "aggregation_wait_ms_admin": 2000,
+    "timeout_scale_admin": 3,
+    "fast_periodic_ms_oper": 1000,
+    "slow_periodic_ms_oper": 30000,
+    "aggregation_wait_ms_oper": 2000,
+    "timeout_scale_oper": 3
+  },
+  {
+    "port": "1/34",
+    "actor_admin": {
+      "system_priority": 32768,
+      "system_id": "30:f8:56:a7:f1:7a",
+      "key": 1249,
+      "port_number": 225,
+      "port_priority": 32768,
+      "state": [
+        "act",
+        "long",
+        "indi"
+      ]
+    },
+    "actor_oper_key": 1249,
+    "selected_aggregator_id": 0,
+    "attached_aggregator_id": 0,
+    "aggregating": false,
+    "actor_oper_state": [
+      "act",
+      "long",
+      "indi"
+    ],
+    "partner_admin": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "partner_oper": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "lacp_enabled_admin": false,
+    "lacp_enabled_oper": false,
+    "fast_periodic_ms_admin": 1000,
+    "slow_periodic_ms_admin": 30000,
+    "aggregation_wait_ms_admin": 2000,
+    "timeout_scale_admin": 3,
+    "fast_periodic_ms_oper": 1000,
+    "slow_periodic_ms_oper": 30000,
+    "aggregation_wait_ms_oper": 2000,
+    "timeout_scale_oper": 3
+  },
+  {
+    "port": "1/35",
+    "actor_admin": {
+      "system_priority": 32768,
+      "system_id": "30:f8:56:a7:f1:7a",
+      "key": 1250,
+      "port_number": 226,
+      "port_priority": 32768,
+      "state": [
+        "act",
+        "long",
+        "indi"
+      ]
+    },
+    "actor_oper_key": 1250,
+    "selected_aggregator_id": 0,
+    "attached_aggregator_id": 0,
+    "aggregating": false,
+    "actor_oper_state": [
+      "act",
+      "long",
+      "indi"
+    ],
+    "partner_admin": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "partner_oper": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "lacp_enabled_admin": false,
+    "lacp_enabled_oper": false,
+    "fast_periodic_ms_admin": 1000,
+    "slow_periodic_ms_admin": 30000,
+    "aggregation_wait_ms_admin": 2000,
+    "timeout_scale_admin": 3,
+    "fast_periodic_ms_oper": 1000,
+    "slow_periodic_ms_oper": 30000,
+    "aggregation_wait_ms_oper": 2000,
+    "timeout_scale_oper": 3
+  },
+  {
+    "port": "1/36",
+    "actor_admin": {
+      "system_priority": 32768,
+      "system_id": "30:f8:56:a7:f1:7a",
+      "key": 1251,
+      "port_number": 227,
+      "port_priority": 32768,
+      "state": [
+        "act",
+        "long",
+        "indi"
+      ]
+    },
+    "actor_oper_key": 1251,
+    "selected_aggregator_id": 0,
+    "attached_aggregator_id": 0,
+    "aggregating": false,
+    "actor_oper_state": [
+      "act",
+      "long",
+      "indi"
+    ],
+    "partner_admin": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "partner_oper": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "lacp_enabled_admin": false,
+    "lacp_enabled_oper": false,
+    "fast_periodic_ms_admin": 1000,
+    "slow_periodic_ms_admin": 30000,
+    "aggregation_wait_ms_admin": 2000,
+    "timeout_scale_admin": 3,
+    "fast_periodic_ms_oper": 1000,
+    "slow_periodic_ms_oper": 30000,
+    "aggregation_wait_ms_oper": 2000,
+    "timeout_scale_oper": 3
+  },
+  {
+    "port": "1/37",
+    "actor_admin": {
+      "system_priority": 32768,
+      "system_id": "30:f8:56:a7:f1:7a",
+      "key": 1252,
+      "port_number": 228,
+      "port_priority": 32768,
+      "state": [
+        "act",
+        "long",
+        "indi"
+      ]
+    },
+    "actor_oper_key": 1252,
+    "selected_aggregator_id": 0,
+    "attached_aggregator_id": 0,
+    "aggregating": false,
+    "actor_oper_state": [
+      "act",
+      "long",
+      "indi"
+    ],
+    "partner_admin": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "partner_oper": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "lacp_enabled_admin": false,
+    "lacp_enabled_oper": false,
+    "fast_periodic_ms_admin": 1000,
+    "slow_periodic_ms_admin": 30000,
+    "aggregation_wait_ms_admin": 2000,
+    "timeout_scale_admin": 3,
+    "fast_periodic_ms_oper": 1000,
+    "slow_periodic_ms_oper": 30000,
+    "aggregation_wait_ms_oper": 2000,
+    "timeout_scale_oper": 3
+  },
+  {
+    "port": "1/38",
+    "actor_admin": {
+      "system_priority": 32768,
+      "system_id": "30:f8:56:a7:f1:7a",
+      "key": 1253,
+      "port_number": 229,
+      "port_priority": 32768,
+      "state": [
+        "act",
+        "long",
+        "indi"
+      ]
+    },
+    "actor_oper_key": 1253,
+    "selected_aggregator_id": 0,
+    "attached_aggregator_id": 0,
+    "aggregating": false,
+    "actor_oper_state": [
+      "act",
+      "long",
+      "indi"
+    ],
+    "partner_admin": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "partner_oper": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "lacp_enabled_admin": false,
+    "lacp_enabled_oper": false,
+    "fast_periodic_ms_admin": 1000,
+    "slow_periodic_ms_admin": 30000,
+    "aggregation_wait_ms_admin": 2000,
+    "timeout_scale_admin": 3,
+    "fast_periodic_ms_oper": 1000,
+    "slow_periodic_ms_oper": 30000,
+    "aggregation_wait_ms_oper": 2000,
+    "timeout_scale_oper": 3
+  },
+  {
+    "port": "1/39",
+    "actor_admin": {
+      "system_priority": 32768,
+      "system_id": "30:f8:56:a7:f1:7a",
+      "key": 1254,
+      "port_number": 230,
+      "port_priority": 32768,
+      "state": [
+        "act",
+        "long",
+        "indi"
+      ]
+    },
+    "actor_oper_key": 1254,
+    "selected_aggregator_id": 0,
+    "attached_aggregator_id": 0,
+    "aggregating": false,
+    "actor_oper_state": [
+      "act",
+      "long",
+      "indi"
+    ],
+    "partner_admin": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "partner_oper": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "lacp_enabled_admin": false,
+    "lacp_enabled_oper": false,
+    "fast_periodic_ms_admin": 1000,
+    "slow_periodic_ms_admin": 30000,
+    "aggregation_wait_ms_admin": 2000,
+    "timeout_scale_admin": 3,
+    "fast_periodic_ms_oper": 1000,
+    "slow_periodic_ms_oper": 30000,
+    "aggregation_wait_ms_oper": 2000,
+    "timeout_scale_oper": 3
+  },
+  {
+    "port": "1/40",
+    "actor_admin": {
+      "system_priority": 32768,
+      "system_id": "30:f8:56:a7:f1:7a",
+      "key": 1255,
+      "port_number": 231,
+      "port_priority": 32768,
+      "state": [
+        "act",
+        "long",
+        "indi"
+      ]
+    },
+    "actor_oper_key": 1255,
+    "selected_aggregator_id": 0,
+    "attached_aggregator_id": 0,
+    "aggregating": false,
+    "actor_oper_state": [
+      "act",
+      "long",
+      "indi"
+    ],
+    "partner_admin": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "partner_oper": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "lacp_enabled_admin": false,
+    "lacp_enabled_oper": false,
+    "fast_periodic_ms_admin": 1000,
+    "slow_periodic_ms_admin": 30000,
+    "aggregation_wait_ms_admin": 2000,
+    "timeout_scale_admin": 3,
+    "fast_periodic_ms_oper": 1000,
+    "slow_periodic_ms_oper": 30000,
+    "aggregation_wait_ms_oper": 2000,
+    "timeout_scale_oper": 3
+  },
+  {
+    "port": "1/41",
+    "actor_admin": {
+      "system_priority": 32768,
+      "system_id": "30:f8:56:a7:f1:7a",
+      "key": 1256,
+      "port_number": 232,
+      "port_priority": 32768,
+      "state": [
+        "act",
+        "long",
+        "indi"
+      ]
+    },
+    "actor_oper_key": 1256,
+    "selected_aggregator_id": 0,
+    "attached_aggregator_id": 0,
+    "aggregating": false,
+    "actor_oper_state": [
+      "act",
+      "long",
+      "indi"
+    ],
+    "partner_admin": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "partner_oper": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "lacp_enabled_admin": false,
+    "lacp_enabled_oper": false,
+    "fast_periodic_ms_admin": 1000,
+    "slow_periodic_ms_admin": 30000,
+    "aggregation_wait_ms_admin": 2000,
+    "timeout_scale_admin": 3,
+    "fast_periodic_ms_oper": 1000,
+    "slow_periodic_ms_oper": 30000,
+    "aggregation_wait_ms_oper": 2000,
+    "timeout_scale_oper": 3
+  },
+  {
+    "port": "1/42",
+    "actor_admin": {
+      "system_priority": 32768,
+      "system_id": "30:f8:56:a7:f1:7a",
+      "key": 1257,
+      "port_number": 233,
+      "port_priority": 32768,
+      "state": [
+        "act",
+        "long",
+        "indi"
+      ]
+    },
+    "actor_oper_key": 1257,
+    "selected_aggregator_id": 0,
+    "attached_aggregator_id": 0,
+    "aggregating": false,
+    "actor_oper_state": [
+      "act",
+      "long",
+      "indi"
+    ],
+    "partner_admin": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "partner_oper": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "lacp_enabled_admin": false,
+    "lacp_enabled_oper": false,
+    "fast_periodic_ms_admin": 1000,
+    "slow_periodic_ms_admin": 30000,
+    "aggregation_wait_ms_admin": 2000,
+    "timeout_scale_admin": 3,
+    "fast_periodic_ms_oper": 1000,
+    "slow_periodic_ms_oper": 30000,
+    "aggregation_wait_ms_oper": 2000,
+    "timeout_scale_oper": 3
+  },
+  {
+    "port": "1/43",
+    "actor_admin": {
+      "system_priority": 32768,
+      "system_id": "30:f8:56:a7:f1:7a",
+      "key": 1258,
+      "port_number": 234,
+      "port_priority": 32768,
+      "state": [
+        "act",
+        "long",
+        "indi"
+      ]
+    },
+    "actor_oper_key": 1258,
+    "selected_aggregator_id": 0,
+    "attached_aggregator_id": 0,
+    "aggregating": false,
+    "actor_oper_state": [
+      "act",
+      "long",
+      "indi"
+    ],
+    "partner_admin": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "partner_oper": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "lacp_enabled_admin": false,
+    "lacp_enabled_oper": false,
+    "fast_periodic_ms_admin": 1000,
+    "slow_periodic_ms_admin": 30000,
+    "aggregation_wait_ms_admin": 2000,
+    "timeout_scale_admin": 3,
+    "fast_periodic_ms_oper": 1000,
+    "slow_periodic_ms_oper": 30000,
+    "aggregation_wait_ms_oper": 2000,
+    "timeout_scale_oper": 3
+  },
+  {
+    "port": "1/44",
+    "actor_admin": {
+      "system_priority": 32768,
+      "system_id": "30:f8:56:a7:f1:7a",
+      "key": 1259,
+      "port_number": 235,
+      "port_priority": 32768,
+      "state": [
+        "act",
+        "long",
+        "indi"
+      ]
+    },
+    "actor_oper_key": 1259,
+    "selected_aggregator_id": 0,
+    "attached_aggregator_id": 0,
+    "aggregating": false,
+    "actor_oper_state": [
+      "act",
+      "long",
+      "indi"
+    ],
+    "partner_admin": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "partner_oper": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "lacp_enabled_admin": false,
+    "lacp_enabled_oper": false,
+    "fast_periodic_ms_admin": 1000,
+    "slow_periodic_ms_admin": 30000,
+    "aggregation_wait_ms_admin": 2000,
+    "timeout_scale_admin": 3,
+    "fast_periodic_ms_oper": 1000,
+    "slow_periodic_ms_oper": 30000,
+    "aggregation_wait_ms_oper": 2000,
+    "timeout_scale_oper": 3
+  },
+  {
+    "port": "1/45",
+    "actor_admin": {
+      "system_priority": 32768,
+      "system_id": "30:f8:56:a7:f1:7a",
+      "key": 1260,
+      "port_number": 236,
+      "port_priority": 32768,
+      "state": [
+        "act",
+        "long",
+        "indi"
+      ]
+    },
+    "actor_oper_key": 1260,
+    "selected_aggregator_id": 0,
+    "attached_aggregator_id": 0,
+    "aggregating": false,
+    "actor_oper_state": [
+      "act",
+      "long",
+      "indi"
+    ],
+    "partner_admin": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "partner_oper": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "lacp_enabled_admin": false,
+    "lacp_enabled_oper": false,
+    "fast_periodic_ms_admin": 1000,
+    "slow_periodic_ms_admin": 30000,
+    "aggregation_wait_ms_admin": 2000,
+    "timeout_scale_admin": 3,
+    "fast_periodic_ms_oper": 1000,
+    "slow_periodic_ms_oper": 30000,
+    "aggregation_wait_ms_oper": 2000,
+    "timeout_scale_oper": 3
+  },
+  {
+    "port": "1/46",
+    "actor_admin": {
+      "system_priority": 32768,
+      "system_id": "30:f8:56:a7:f1:7a",
+      "key": 1261,
+      "port_number": 237,
+      "port_priority": 32768,
+      "state": [
+        "act",
+        "long",
+        "indi"
+      ]
+    },
+    "actor_oper_key": 1261,
+    "selected_aggregator_id": 0,
+    "attached_aggregator_id": 0,
+    "aggregating": false,
+    "actor_oper_state": [
+      "act",
+      "long",
+      "indi"
+    ],
+    "partner_admin": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "partner_oper": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "lacp_enabled_admin": false,
+    "lacp_enabled_oper": false,
+    "fast_periodic_ms_admin": 1000,
+    "slow_periodic_ms_admin": 30000,
+    "aggregation_wait_ms_admin": 2000,
+    "timeout_scale_admin": 3,
+    "fast_periodic_ms_oper": 1000,
+    "slow_periodic_ms_oper": 30000,
+    "aggregation_wait_ms_oper": 2000,
+    "timeout_scale_oper": 3
+  },
+  {
+    "port": "1/47",
+    "actor_admin": {
+      "system_priority": 32768,
+      "system_id": "30:f8:56:a7:f1:7a",
+      "key": 1262,
+      "port_number": 238,
+      "port_priority": 32768,
+      "state": [
+        "act",
+        "long",
+        "indi"
+      ]
+    },
+    "actor_oper_key": 1262,
+    "selected_aggregator_id": 0,
+    "attached_aggregator_id": 0,
+    "aggregating": false,
+    "actor_oper_state": [
+      "act",
+      "long",
+      "indi"
+    ],
+    "partner_admin": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "partner_oper": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "lacp_enabled_admin": false,
+    "lacp_enabled_oper": false,
+    "fast_periodic_ms_admin": 1000,
+    "slow_periodic_ms_admin": 30000,
+    "aggregation_wait_ms_admin": 2000,
+    "timeout_scale_admin": 3,
+    "fast_periodic_ms_oper": 1000,
+    "slow_periodic_ms_oper": 30000,
+    "aggregation_wait_ms_oper": 2000,
+    "timeout_scale_oper": 3
+  },
+  {
+    "port": "1/48",
+    "actor_admin": {
+      "system_priority": 32768,
+      "system_id": "30:f8:56:a7:f1:7a",
+      "key": 1263,
+      "port_number": 239,
+      "port_priority": 32768,
+      "state": [
+        "act",
+        "long",
+        "indi"
+      ]
+    },
+    "actor_oper_key": 1263,
+    "selected_aggregator_id": 0,
+    "attached_aggregator_id": 0,
+    "aggregating": false,
+    "actor_oper_state": [
+      "act",
+      "long",
+      "indi"
+    ],
+    "partner_admin": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "partner_oper": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "lacp_enabled_admin": false,
+    "lacp_enabled_oper": false,
+    "fast_periodic_ms_admin": 1000,
+    "slow_periodic_ms_admin": 30000,
+    "aggregation_wait_ms_admin": 2000,
+    "timeout_scale_admin": 3,
+    "fast_periodic_ms_oper": 1000,
+    "slow_periodic_ms_oper": 30000,
+    "aggregation_wait_ms_oper": 2000,
+    "timeout_scale_oper": 3
+  },
+  {
+    "port": "1/49",
+    "actor_admin": {
+      "system_priority": 32768,
+      "system_id": "30:f8:56:a7:f1:7a",
+      "key": 1280,
+      "port_number": 256,
+      "port_priority": 32768,
+      "state": [
+        "act",
+        "long",
+        "indi"
+      ]
+    },
+    "actor_oper_key": 1280,
+    "selected_aggregator_id": 0,
+    "attached_aggregator_id": 0,
+    "aggregating": false,
+    "actor_oper_state": [
+      "act",
+      "long",
+      "indi"
+    ],
+    "partner_admin": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "partner_oper": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "lacp_enabled_admin": false,
+    "lacp_enabled_oper": false,
+    "fast_periodic_ms_admin": 1000,
+    "slow_periodic_ms_admin": 30000,
+    "aggregation_wait_ms_admin": 2000,
+    "timeout_scale_admin": 3,
+    "fast_periodic_ms_oper": 1000,
+    "slow_periodic_ms_oper": 30000,
+    "aggregation_wait_ms_oper": 2000,
+    "timeout_scale_oper": 3
+  },
+  {
+    "port": "1/50",
+    "actor_admin": {
+      "system_priority": 32768,
+      "system_id": "30:f8:56:a7:f1:7a",
+      "key": 1281,
+      "port_number": 257,
+      "port_priority": 32768,
+      "state": [
+        "act",
+        "long",
+        "indi"
+      ]
+    },
+    "actor_oper_key": 1281,
+    "selected_aggregator_id": 0,
+    "attached_aggregator_id": 0,
+    "aggregating": false,
+    "actor_oper_state": [
+      "act",
+      "long",
+      "indi"
+    ],
+    "partner_admin": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "partner_oper": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "lacp_enabled_admin": false,
+    "lacp_enabled_oper": false,
+    "fast_periodic_ms_admin": 1000,
+    "slow_periodic_ms_admin": 30000,
+    "aggregation_wait_ms_admin": 2000,
+    "timeout_scale_admin": 3,
+    "fast_periodic_ms_oper": 1000,
+    "slow_periodic_ms_oper": 30000,
+    "aggregation_wait_ms_oper": 2000,
+    "timeout_scale_oper": 3
+  },
+  {
+    "port": "1/51",
+    "actor_admin": {
+      "system_priority": 32768,
+      "system_id": "30:f8:56:a7:f1:7a",
+      "key": 1282,
+      "port_number": 258,
+      "port_priority": 32768,
+      "state": [
+        "act",
+        "long",
+        "indi"
+      ]
+    },
+    "actor_oper_key": 1282,
+    "selected_aggregator_id": 0,
+    "attached_aggregator_id": 0,
+    "aggregating": false,
+    "actor_oper_state": [
+      "act",
+      "long",
+      "indi"
+    ],
+    "partner_admin": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "partner_oper": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "lacp_enabled_admin": false,
+    "lacp_enabled_oper": false,
+    "fast_periodic_ms_admin": 1000,
+    "slow_periodic_ms_admin": 30000,
+    "aggregation_wait_ms_admin": 2000,
+    "timeout_scale_admin": 3,
+    "fast_periodic_ms_oper": 1000,
+    "slow_periodic_ms_oper": 30000,
+    "aggregation_wait_ms_oper": 2000,
+    "timeout_scale_oper": 3
+  },
+  {
+    "port": "1/52",
+    "actor_admin": {
+      "system_priority": 32768,
+      "system_id": "30:f8:56:a7:f1:7a",
+      "key": 1286,
+      "port_number": 262,
+      "port_priority": 32768,
+      "state": [
+        "act",
+        "long",
+        "indi"
+      ]
+    },
+    "actor_oper_key": 1286,
+    "selected_aggregator_id": 0,
+    "attached_aggregator_id": 0,
+    "aggregating": false,
+    "actor_oper_state": [
+      "act",
+      "long",
+      "indi"
+    ],
+    "partner_admin": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "partner_oper": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "lacp_enabled_admin": false,
+    "lacp_enabled_oper": false,
+    "fast_periodic_ms_admin": 1000,
+    "slow_periodic_ms_admin": 30000,
+    "aggregation_wait_ms_admin": 2000,
+    "timeout_scale_admin": 3,
+    "fast_periodic_ms_oper": 1000,
+    "slow_periodic_ms_oper": 30000,
+    "aggregation_wait_ms_oper": 2000,
+    "timeout_scale_oper": 3
+  },
+  {
+    "port": "1/53",
+    "actor_admin": {
+      "system_priority": 32768,
+      "system_id": "30:f8:56:a7:f1:7a",
+      "key": 1287,
+      "port_number": 263,
+      "port_priority": 32768,
+      "state": [
+        "act",
+        "long",
+        "indi"
+      ]
+    },
+    "actor_oper_key": 1287,
+    "selected_aggregator_id": 0,
+    "attached_aggregator_id": 0,
+    "aggregating": false,
+    "actor_oper_state": [
+      "act",
+      "long",
+      "indi"
+    ],
+    "partner_admin": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "partner_oper": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "lacp_enabled_admin": false,
+    "lacp_enabled_oper": false,
+    "fast_periodic_ms_admin": 1000,
+    "slow_periodic_ms_admin": 30000,
+    "aggregation_wait_ms_admin": 2000,
+    "timeout_scale_admin": 3,
+    "fast_periodic_ms_oper": 1000,
+    "slow_periodic_ms_oper": 30000,
+    "aggregation_wait_ms_oper": 2000,
+    "timeout_scale_oper": 3
+  },
+  {
+    "port": "1/54",
+    "actor_admin": {
+      "system_priority": 32768,
+      "system_id": "30:f8:56:a7:f1:7a",
+      "key": 1288,
+      "port_number": 264,
+      "port_priority": 32768,
+      "state": [
+        "act",
+        "long",
+        "indi"
+      ]
+    },
+    "actor_oper_key": 1288,
+    "selected_aggregator_id": 0,
+    "attached_aggregator_id": 0,
+    "aggregating": false,
+    "actor_oper_state": [
+      "act",
+      "long",
+      "indi"
+    ],
+    "partner_admin": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "partner_oper": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "lacp_enabled_admin": false,
+    "lacp_enabled_oper": false,
+    "fast_periodic_ms_admin": 1000,
+    "slow_periodic_ms_admin": 30000,
+    "aggregation_wait_ms_admin": 2000,
+    "timeout_scale_admin": 3,
+    "fast_periodic_ms_oper": 1000,
+    "slow_periodic_ms_oper": 30000,
+    "aggregation_wait_ms_oper": 2000,
+    "timeout_scale_oper": 3
+  },
+  {
+    "port": "1/s1",
+    "actor_admin": {
+      "system_priority": 32768,
+      "system_id": "30:f8:56:a7:f1:7a",
+      "key": 1344,
+      "port_number": 320,
+      "port_priority": 32768,
+      "state": [
+        "act",
+        "long",
+        "indi"
+      ]
+    },
+    "actor_oper_key": 1344,
+    "selected_aggregator_id": 0,
+    "attached_aggregator_id": 0,
+    "aggregating": false,
+    "actor_oper_state": [
+      "act",
+      "long",
+      "indi"
+    ],
+    "partner_admin": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "partner_oper": {
+      "system_priority": 0,
+      "system_id": "00:00:00:4f:0a:fb",
+      "key": 0,
+      "port_number": 0,
+      "port_priority": 0,
+      "state": [
+        "pas",
+        "long",
+        "indi"
+      ]
+    },
+    "lacp_enabled_admin": false,
+    "lacp_enabled_oper": false,
+    "fast_periodic_ms_admin": 1000,
+    "slow_periodic_ms_admin": 30000,
+    "aggregation_wait_ms_admin": 2000,
+    "timeout_scale_admin": 3,
+    "fast_periodic_ms_oper": 1000,
+    "slow_periodic_ms_oper": 30000,
+    "aggregation_wait_ms_oper": 2000,
+    "timeout_scale_oper": 3
+  }
+]

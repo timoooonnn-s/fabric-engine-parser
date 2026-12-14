@@ -21,8 +21,15 @@ _BLANK_TEXT = re.compile(r"[-\s]*")
 _TRUE_WORDS = frozenset({"true", "enable", "enabled", "up", "yes"})
 _FALSE_WORDS = frozenset({"false", "disable", "disabled", "down", "no"})
 
-# slot/port or slot/port/sub-port (channelized). A pattern string, for use inside row patterns.
-PORT = r"\d+/\d+(?:/\d+)?"
+# slot/port, slot/port/sub-port (channelized), or slot/sN - the INSIGHT port, an
+# internal port to the on-box Insight VM that a VSP-7520 on 9.4.2.0 prints as a
+# row of its own in all five tables of `show lacp interface`. Without it that
+# row matched nothing, which in strict mode lost the WHOLE command on every box
+# that has one (production VSP-7520, 9.4.2.0). This library reports what the
+# switch printed; whether an insight port is a port worth planning around is the
+# consumer's call - switch-migrator drops it from a port list on purpose.
+# A pattern string, for use inside row patterns.
+PORT = r"\d+/(?:s\d+|\d+(?:/\d+)?)"
 _PORT = re.compile(PORT)
 # The front port in an interface name: 'Port1/1' (IS-IS), 'Port-1/1' (FDB), '1/1' (SPBM FIB).
 _INTERFACE_PORT = re.compile(rf"(?:Port-?)?(?P<port>{PORT})")

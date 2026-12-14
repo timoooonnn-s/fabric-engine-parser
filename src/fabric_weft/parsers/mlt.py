@@ -1,4 +1,5 @@
-"""Link aggregation: `show mlt`, `show smlt mlt`, `show virtual-ist` and `show lacp interface`."""
+"""Link aggregation: `show mlt`, `show mlt i-sid`, `show smlt mlt`, `show virtual-ist`
+and `show lacp interface`."""
 
 from __future__ import annotations
 
@@ -10,8 +11,41 @@ from typing import Any, TypeVar
 
 from fabric_weft.output import Output, fullmatch
 from fabric_weft.registry import parser
-from fabric_weft.tables import Table
-from fabric_weft.values import PORT, duration, flag, int_list, mac, optional, optional_as, ports
+from fabric_weft.tables import TEXT, TOKEN, Columns, Table
+from fabric_weft.values import (
+    PORT,
+    duration,
+    flag,
+    free_text,
+    int_list,
+    mac,
+    optional,
+    optional_as,
+    optional_int,
+    ports,
+)
+
+
+@dataclass(frozen=True, slots=True)
+class MltIsid:
+    """One I-SID endpoint on an MLT (`show mlt i-sid`).
+
+    The MLT counterpart of `PortIsid`, and the same columns but for SUNI, which
+    this command does not print. On a flex-UNI leaf an MLT carries its I-SIDs
+    the same way a front port does, so the two records answer the same question
+    about the two kinds of endpoint.
+    """
+
+    mlt_id: int
+    ifindex: int
+    isid: int
+    vlan_id: int | None  # the platform VLAN of a CVLAN I-SID; None: 'N/A'
+    customer_vid: int | None  # None: 'N/A' (CVLAN I-SID) or untagged traffic
+    untagged_traffic: bool  # C-VID printed 'untag': the MLT's untagged frames join the I-SID
+    isid_type: str  # 'ELAN', 'CVLAN', ... kept as printed
+    origin: str  # flag slots as printed, see `Isid.origin`
+    isid_name: str | None
+    bpdu: str | None  # as printed ('disabled'); None when empty
 
 
 @dataclass(frozen=True, slots=True)
@@ -247,6 +281,69 @@ def _merge(
             target.update(read(cells))
         except ValueError as error:
             output.skip(row, str(error))
+
+
+@parser("show mlt i-sid")
+def parse_mlt_isids(output: Output) -> Iterator[MltIsid]:
+    """`show mlt i-sid` -> one MltIsid per MLT and I-SID.
+
+    Registered as its own command because `find_parser` matches the longest
+    command and then ignores the rest as arguments: before this existed,
+    `show mlt i-sid` resolved to `show mlt` with 'i-sid' as an argument, looked
+    for that command's MLTID/IFINDEX/NAME/MEMBERS table, found none, and
+    reported 'no table with the columns' - a parse error for a capture that is
+    perfectly well formed.
+
+    Cut by column across both header lines, like `parse_port_isids`: ORIGIN and
+    NAME contain spaces and BPDU can be empty, so a row cannot be split on
+    whitespace.
+
+    The footer counts ENDPOINTS, not MLTs, and counts them across both kinds:
+    a production VSP-7520 prints '7 out of 9 Total Num of i-sid endpoints
+    displayed' for its 7 MLT endpoints, the other 2 being front ports that only
+    `show interfaces gigabitEthernet i-sid` lists. Nothing here reads that line
+    - `tables` already treats it as a footer - but it is why the count on this
+    command does not match its own row count.
+    """
+    table = output.table("MLTID", "IFINDEX", "BPDU")
+    if table is None:
+        return
+    columns = Columns.locate(
+        table.header,
+        "MLTID",
+        "IFINDEX",
+        "ID",
+        "VLANID",
+        "C-VID",
+        "TYPE",
+        "ORIGIN",
+        "NAME",
+        "BPDU",
+        # spill-tolerant per decision 0018, for the same two cells as the port
+        # form: ORIGIN is flag slots separated by spaces, and the I-SID name is
+        # a cell a human chose the length of
+        shapes=(TOKEN, TOKEN, TOKEN, TOKEN, TOKEN, TOKEN, TEXT, TEXT, TOKEN),
+    )
+
+    def build(cells: list[str]) -> MltIsid:
+        mlt_id, ifindex, isid, vlan_id, customer_vid = cells[:5]
+        isid_type, origin, name, bpdu = cells[5:]
+        if not isid_type or not origin:
+            raise ValueError("line does not have the expected format")
+        return MltIsid(
+            mlt_id=int(mlt_id),
+            ifindex=int(ifindex),
+            isid=int(isid),
+            vlan_id=optional_int(vlan_id),
+            customer_vid=None if customer_vid == "untag" else optional_int(customer_vid),
+            untagged_traffic=customer_vid == "untag",
+            isid_type=isid_type,
+            origin=origin,
+            isid_name=free_text(name),
+            bpdu=optional(bpdu),
+        )
+
+    yield from output.build_each(map(columns.cut, table.rows), build)
 
 
 @parser("show virtual-ist")

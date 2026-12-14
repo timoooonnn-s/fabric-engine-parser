@@ -209,7 +209,7 @@ def parse_ers_interfaces(output: Output) -> Iterator[ErsInterface]:
             link_up=_optional_flag(cells[4]),
             link_trap=_optional_flag(cells[5]),
             negotiation=optional(cells[6]),
-            speed_mbps=optional_int(cells[7]),
+            speed_mbps=_speed_mbps(cells[7]),
             duplex=optional(cells[8]),
             flow_control=optional(cells[9]),
         )
@@ -220,6 +220,25 @@ def parse_ers_interfaces(output: Output) -> Iterator[ErsInterface]:
 def _optional_flag(cell: str) -> bool | None:
     """A true/false column that is simply blank on a port that is down."""
     return None if optional(cell) is None else flag(cell)
+
+
+# The unit, when one is printed, is Mbps or Gbps - no release prints kbps on a
+# switch port, so a 'k' is refused rather than rounded to nothing.
+_SPEED = re.compile(r"(?i)^(\d+)\s*(m|g)?(?:bps|b/s)?$")
+_SPEED_SCALE = {None: 1, "m": 1, "g": 1000}
+
+
+def _speed_mbps(cell: str) -> int | None:
+    """The SPEED column in Mbit/s. 6.x prints the number alone ('1000'), 7.9.4
+    prints it with its unit ('1000Mbps'), and int() on the second form raised
+    and - in strict mode - lost every port of the box."""
+    if optional(cell) is None:
+        return None
+    found = _SPEED.fullmatch(cell.strip())
+    if not found:
+        raise ValueError(f"not a port speed: {cell.strip()!r}")
+    unit = found[2].lower() if found[2] else None
+    return int(found[1]) * _SPEED_SCALE[unit]
 
 
 # ------------------------------------------------------------------------ show mlt
@@ -287,13 +306,24 @@ class ErsLldpNeighbor:
     system_description: str | None
     system_capabilities: str | None  # as printed: 'rB / rB' (supported / enabled)
     address: str | None  # the management address, when the neighbour sent one
+    # Free text the FAR END wrote. switch-migrator's anonymiser masks it whole
+    # (its D49): on a managed CPE it is a service record naming a third party.
+    port_description: str | None = None
 
 
 # '-----' rules separate the blocks; a block opens with its Port line.
 _LLDP_BLOCK = re.compile(rf"^\s*Port:\s*(?P<port>{PORT}),?\s*(?:Index:\s*(?P<index>\d+))?")
 _LLDP_FIELD = re.compile(
-    r"^\s*(?P<key>ChassisId|PortId|SysName|SysDescr|SysCap|Address)\s*:\s*(?P<value>.*?)\s*$"
+    r"^\s*(?P<key>ChassisId|PortId|SysName|SysDescr|SysCap|Address|PortDesc)"
+    r"\s*:\s*(?P<value>.*?)\s*$"
 )
+# Whether a line inside a block is a FIELD at all: its first word carries the
+# colon. 7.9.4 prints `SysDescr:` with nothing after it and the description on
+# the lines below - a Juniper sysDescr runs to 200-odd characters and wraps - so
+# those lines belong to the field above. Deciding that by "no key matched" would
+# have folded a genuinely NEW field into the description instead of reporting
+# it, which is the one thing this parser promises not to do.
+_LLDP_CONTINUATION = re.compile(r"^\s*\S*[^\s:]\s")
 # 'MAC address    b0:ad:aa:41:b4:df': a subtype, a run of spaces, then the value.
 _SUBTYPED = re.compile(r"\s{2,}")
 # the legend BOSS prints under the last block, not a field
@@ -307,10 +337,12 @@ def parse_ers_lldp_neighbors(output: Output) -> Iterator[ErsLldpNeighbor]:
     BOSS prints a block per neighbour, not a table: a `Port:` line opens one and
     the fields under it are `Key: subtype   value`. An unknown field name inside
     a block is reported, because a field this parser does not know is a field
-    somebody will want.
+    somebody will want. Anything BEFORE the first block is the command's banner
+    and is skipped: 7.9.4 centres an `LLDP neighbor` title in it.
     """
     block: dict[str, str] | None = None
     blocks: list[dict[str, str]] = []
+    last = ""                       # the field a continuation line belongs to
     for line in output.lines:
         if not line.strip() or _is_rule(line) or _LLDP_LEGEND.match(line):
             continue
@@ -318,15 +350,35 @@ def parse_ers_lldp_neighbors(output: Output) -> Iterator[ErsLldpNeighbor]:
         if opened:
             block = {"port": opened["port"], "index": opened["index"] or ""}
             blocks.append(block)
+            last = ""
             continue
         if block is None:
-            output.skip(line, "outside a neighbour block")
+            # Before the first `Port:` line there is only the command's own
+            # banner, and 7.9.4 centres a title inside it:
+            #     ------------------------------
+            #                 LLDP neighbor
+            #     ------------------------------
+            # which was reported as content outside a block and, in strict
+            # mode, lost every neighbour of the switch. `block` is never set
+            # back to None once a block opens, so this branch can ONLY be the
+            # banner - reporting from here was never about a field.
             continue
         field = _LLDP_FIELD.match(line)
         if field is None:
-            output.skip(line, "not a neighbour field")
+            if last and _LLDP_CONTINUATION.match(line):
+                # Joined with NO separator. BOSS wraps at a fixed column, not at
+                # a word boundary: this capture breaks `Copyright (c) 1996-2017`
+                # into `... (c) 199` (132 characters, the wrap width) and
+                # `6-2017 ...`, so a space would read `199 6-2017`. The cost is
+                # the reverse case, a break that lands just after a space, where
+                # two words come out glued - no capture shows one, and a
+                # reconstruction that is visibly wrong beats one that is not.
+                block[last] = block[last] + line.strip()
+            else:
+                output.skip(line, "not a neighbour field")
             continue
-        block[field["key"]] = field["value"]
+        last = field["key"]
+        block[last] = field["value"]
 
     def build(found: dict[str, str]) -> ErsLldpNeighbor:
         return ErsLldpNeighbor(
@@ -338,6 +390,7 @@ def parse_ers_lldp_neighbors(output: Output) -> Iterator[ErsLldpNeighbor]:
             system_description=free_text(found.get("SysDescr", "")),
             system_capabilities=optional(found.get("SysCap", "")),
             address=optional(found.get("Address", "")),
+            port_description=free_text(found.get("PortDesc", "")),
         )
 
     yield from output.build_each(blocks, build)
@@ -410,7 +463,11 @@ def parse_ers_ist(output: Output) -> Iterator[ErsIst]:
 
 _RULE = re.compile(r"^[\s|+]*-{2,}(?:[\s|+]+-{2,})*[\s|+]*$")
 # 'Total VLANs: 5': a sentence under the body, never a row.
-_FOOTER = re.compile(r"^\s*Total\b", re.IGNORECASE)
+# What ends a BOSS table body. 'Total ...' is the count footer; a LEGEND block
+# is what 7.9.4 prints under `show mlt` ('MODE Legend:' and then the letters),
+# and reading its first line as a row raised on int('MODE') - which in strict
+# mode loses the whole command, every MLT with it.
+_FOOTER = re.compile(r"^\s*(?:Total\b|\S+\s+Legend\s*:|Legend\s*:)", re.IGNORECASE)
 
 
 def _is_rule(line: str) -> bool:

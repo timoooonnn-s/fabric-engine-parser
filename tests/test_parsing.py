@@ -16,6 +16,7 @@ from fabric_weft import (
     parse,
     parse_lacp_aggregators,
     parse_lacp_ports,
+    parse_mlt_isids,
     parse_mlts,
     parse_port_fdb,
     parse_port_interfaces,
@@ -24,9 +25,23 @@ from fabric_weft import (
     parse_port_vlans,
     parse_vlans,
     supported_commands,
+    values,
 )
 
 FIXTURES = Path(__file__).parent / "fixtures"
+
+# The production VSP-7520 set is 1.7 MB, and 1.5 MB of that is one capture -
+# `show i-sid mac-address-entry`, 3278 rows - and its golden. Reading it BY NAME
+# would put the whole folder in `BUNDLED_CAPTURES` (decision 0033) and take the
+# bundle from 367 KB to about 2 MB, five times the size, to ship two files of
+# 12 KB. So these tests skip when the set is absent instead. A SKIP, not a
+# FileNotFoundError: the run says the coverage is not there, which is the thing
+# 0033 cares about. Splitting the big capture into a set of its own would let
+# the rest be bundled cheaply - the fixture layout is the engineer's call.
+_PROD_7520 = FIXTURES / "prod-vsp7520-fe9.4.2"
+needs_prod_7520 = pytest.mark.skipif(
+    not _PROD_7520.is_dir(), reason=f"capture set not in this copy: {_PROD_7520.name}"
+)
 
 VLAN_BASIC = """\
 VLAN                                MSTP
@@ -211,7 +226,7 @@ def test_vrf_name_wider_than_its_column_does_not_shift_values() -> None:
     assert (customer.ospf, customer.origin, customer.segmented) == (True, "CONFIG", True)
 
 
-def _lacp(partner_oper_rows: str) -> str:
+def _lacp(partner_oper_rows: str, port: str = "1/1") -> str:
     participant_header = (
         "INDEX    SYS   SYS               KEY   PORT    PORT  STATE\n         PRIO  ID                              PRIO\n"
         + "-" * 60
@@ -225,23 +240,23 @@ def _lacp(partner_oper_rows: str) -> str:
         titled(
             "Actor Admin",
             participant_header,
-            "1/1      32768 0c:04:d2:70:00:00 1216  0xc0    32768 act long indi\n",
+            f"{port:<8} 32768 0c:04:d2:70:00:00 1216  0xc0    32768 act long indi\n",
         )
         + titled(
             "Actor Oper",
             "INDEX KEY   SELECTED ATTACHED AGGR  STATE\n" + "-" * 60 + "\n",
-            "1/1      1216  0        0        false act long indi\n",
+            f"{port:<8} 1216  0        0        false act long indi\n",
         )
         + titled(
             "Partner Admin",
             participant_header,
-            "1/1      0     00:00:00:00:00:00 0     0x0     0     pas long indi\n",
+            f"{port:<8} 0     00:00:00:00:00:00 0     0x0     0     pas long indi\n",
         )
         + titled("Partner Operational", participant_header, partner_oper_rows)
         + titled(
             "LACP Extension",
             "INDEX    ADMIN   OPER    FAST   SLOW   AGGRWAIT TIMEOUT\n" + "-" * 60 + "\n",
-            "1/1      true    true    1000   30000  2000     3       1000   30000  2000     3\n",
+            f"{port:<8} true    true    1000   30000  2000     3       1000   30000  2000     3\n",
         )
     )
 
@@ -553,6 +568,121 @@ def test_a_table_title_the_switch_never_prints_is_still_missing() -> None:
     assert len(result) == 0
     assert not result.complete
     assert "'LACP Extension' or 'LACP Extention'" in result.skipped[0].reason
+
+
+def test_the_insight_port_is_a_port_in_show_lacp_interface() -> None:
+    """A VSP-7520 on 9.4.2.0 prints `1/s1` - the internal port to the on-box
+    Insight VM - as a row of its own in ALL FIVE tables of this command, with
+    real LACP state in each.
+
+    `PORT` was `slot/port[/sub-port]` and nothing else, so none of those five
+    rows matched. In strict mode that lost the WHOLE command on every box that
+    has an insight port; lenient, it came back `complete=False` with 54 of 55
+    ports and five skipped lines nobody reads. This library reports what the
+    switch printed - whether an insight port is worth planning around is the
+    consumer's call, and switch-migrator drops it from a port list on purpose.
+
+    The real capture is pinned by its golden, which runs strict and allows no
+    skipped line: `prod-vsp7520-fe9.4.2/show_lacp_interface.json`, 55 records
+    ending in `1/s1`. What this test adds is that the port MERGES through all
+    five tables rather than appearing in the first one only.
+    """
+    partner = "1/s1     32768 0c:91:dc:31:00:00 7     0xc1    32768 act long aggr sync\n"
+    (port,) = parse("show lacp interface", _lacp(partner, port="1/s1"), strict=True)
+
+    assert port.port == "1/s1"
+    assert port.actor_admin.key == 1216                              # Actor Admin
+    assert port.actor_oper_key == 1216                               # Actor Oper
+    assert port.partner_admin.system_id == "00:00:00:00:00:00"       # Partner Admin
+    assert port.partner_oper.system_id == "0c:91:dc:31:00:00"        # Partner Operational
+    assert port.aggregation_wait_ms_admin == 2000                    # LACP Extension
+
+
+def test_widening_port_did_not_widen_it_to_anything_with_a_letter() -> None:
+    """`sN` is the only non-numeric port element any capture shows. A slot or a
+    port that is not a number is still not a port, or the row patterns would
+    start eating words out of the column beside them."""
+    assert values.port_of("1/s1") == "1/s1"
+    assert values.port_of("1/1") == "1/1"
+    assert values.port_of("1/1/4") == "1/1/4"
+    assert values.port_of("1/x1") is None
+    assert values.port_of("s1/1") is None
+    assert values.port_of("1/s") is None
+
+
+def test_show_mlt_i_sid_is_its_own_command_and_not_an_argument_to_show_mlt() -> None:
+    """`find_parser` matches the LONGEST command and ignores the rest as
+    arguments, so before `show mlt i-sid` was registered it resolved to
+    `show mlt`, went looking for that command's MLTID/IFINDEX/NAME/MEMBERS
+    table, found none, and reported 'no table with the columns' - a parse error
+    for a capture that is perfectly well formed."""
+    assert find_parser("show mlt i-sid") is parse_mlt_isids
+    assert find_parser("sh mlt i-sid") is parse_mlt_isids
+    assert find_parser("show mlt") is parse_mlts
+    assert "show mlt i-sid" in supported_commands()
+
+
+@needs_prod_7520
+def test_an_mlt_isid_endpoint_reads_untag_and_na_the_same_way_a_port_does() -> None:
+    """The MLT form of `show interfaces gigabitEthernet i-sid`, and the same
+    two cells carry a word rather than a number: C-VID prints `untag` when the
+    MLT's untagged frames join the I-SID, and VLANID prints `N/A` when the
+    I-SID has no platform VLAN."""
+    capture = (FIXTURES / "prod-vsp7520-fe9.4.2" / "show_mlt_i-sid.txt").read_text()
+    result = parse("show mlt i-sid", capture, strict=True)
+
+    assert len(result) == 7
+    assert result.complete
+    by_mlt = {r.mlt_id: r for r in result}
+
+    tagged = by_mlt[401]
+    assert (tagged.isid, tagged.vlan_id, tagged.customer_vid) == (2500695, 6, 695)
+    assert not tagged.untagged_traffic
+    assert tagged.bpdu is None                      # the column is empty here
+
+    untagged = by_mlt[407]
+    assert untagged.customer_vid is None            # 'untag' is not a VID
+    assert untagged.untagged_traffic
+    assert untagged.bpdu == "disabled"
+
+    no_platform_vlan = by_mlt[405]
+    assert no_platform_vlan.vlan_id is None         # 'N/A'
+    assert no_platform_vlan.customer_vid == 2920
+
+    # ORIGIN is flag slots with spaces in them, kept exactly as printed
+    assert tagged.origin == "C  ---  -  ---  -  -  --"
+    assert tagged.isid_name == "ISID-2500695"
+
+
+@needs_prod_7520
+def test_mlt_isid_agrees_with_show_i_sid_from_the_same_switch() -> None:
+    """The two commands were captured from the same VSP-7520 seconds apart, so
+    every MLT endpoint one reports the other has to report as an MLT binding.
+
+    This is the check that is worth having: a column cut that is off by one
+    still parses and still looks plausible on its own, and only a second view of
+    the same switch says so. It is how a page break in `fdb-entry` turned up
+    (decision 0026).
+    """
+    folder = FIXTURES / "prod-vsp7520-fe9.4.2"
+    endpoints = parse("show mlt i-sid", (folder / "show_mlt_i-sid.txt").read_text(), strict=True)
+    isids = parse("show i-sid", (folder / "show_i-sid.txt").read_text(), strict=True)
+
+    from_mlt_command = {(r.mlt_id, r.isid, r.customer_vid) for r in endpoints}
+    from_isid_command = {
+        (binding.mlt_id, isid.isid, binding.customer_vid)
+        for isid in isids
+        for binding in isid.mlt_bindings
+    }
+    assert from_mlt_command == from_isid_command
+    assert len(from_mlt_command) == 7
+
+    # ...and the fields both commands print agree row for row
+    named = {isid.isid: isid for isid in isids}
+    for endpoint in endpoints:
+        same = named[endpoint.isid]
+        assert (same.vlan_id, same.name, same.origin) == (
+            endpoint.vlan_id, endpoint.isid_name, endpoint.origin)
 
 
 def test_the_port_fdb_leaves_out_the_switchs_own_cpu_port() -> None:

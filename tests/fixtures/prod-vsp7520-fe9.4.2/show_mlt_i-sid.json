@@ -1,0 +1,86 @@
+[
+  {
+    "mlt_id": 401,
+    "ifindex": 6544,
+    "isid": 2500695,
+    "vlan_id": 6,
+    "customer_vid": 695,
+    "untagged_traffic": false,
+    "isid_type": "ELAN",
+    "origin": "C  ---  -  ---  -  -  --",
+    "isid_name": "ISID-2500695",
+    "bpdu": null
+  },
+  {
+    "mlt_id": 402,
+    "ifindex": 6545,
+    "isid": 2510735,
+    "vlan_id": 9,
+    "customer_vid": 735,
+    "untagged_traffic": false,
+    "isid_type": "ELAN",
+    "origin": "C  ---  -  ---  -  -  --",
+    "isid_name": "ISID-2510735",
+    "bpdu": null
+  },
+  {
+    "mlt_id": 405,
+    "ifindex": 6548,
+    "isid": 2512920,
+    "vlan_id": null,
+    "customer_vid": 2920,
+    "untagged_traffic": false,
+    "isid_type": "ELAN",
+    "origin": "C  ---  -  ---  -  -  --",
+    "isid_name": "ISID-2512920",
+    "bpdu": null
+  },
+  {
+    "mlt_id": 406,
+    "ifindex": 6549,
+    "isid": 2512920,
+    "vlan_id": null,
+    "customer_vid": 2920,
+    "untagged_traffic": false,
+    "isid_type": "ELAN",
+    "origin": "C  ---  -  ---  -  -  --",
+    "isid_name": "ISID-2512920",
+    "bpdu": null
+  },
+  {
+    "mlt_id": 407,
+    "ifindex": 6550,
+    "isid": 2500695,
+    "vlan_id": 6,
+    "customer_vid": null,
+    "untagged_traffic": true,
+    "isid_type": "ELAN",
+    "origin": "C  ---  -  ---  -  -  --",
+    "isid_name": "ISID-2500695",
+    "bpdu": "disabled"
+  },
+  {
+    "mlt_id": 408,
+    "ifindex": 6551,
+    "isid": 2500695,
+    "vlan_id": 6,
+    "customer_vid": null,
+    "untagged_traffic": true,
+    "isid_type": "ELAN",
+    "origin": "C  ---  -  ---  -  -  --",
+    "isid_name": "ISID-2500695",
+    "bpdu": "disabled"
+  },
+  {
+    "mlt_id": 410,
+    "ifindex": 6553,
+    "isid": 2500695,
+    "vlan_id": 6,
+    "customer_vid": null,
+    "untagged_traffic": true,
+    "isid_type": "ELAN",
+    "origin": "C  ---  -  ---  -  -  --",
+    "isid_name": "ISID-2500695",
+    "bpdu": "disabled"
+  }
+]

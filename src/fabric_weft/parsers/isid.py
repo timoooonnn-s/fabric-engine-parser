@@ -269,10 +269,22 @@ class IsidMacEntry:
     isid: int
     status: str  # 'learned', 'self', ... kept as printed
     mac: str
-    interface: str  # as printed: 'Port-1/1', 'Port-cpp', ...
-    port: str | None  # '1/1' when the interface is a front port, else None
+    # as printed. A row behind the fabric or on the CPU names the interface plainly
+    # ('Port-1/49', 'Port-cpp', 'Port-mgmt'); a row learned on this switch's own
+    # flex-UNI names the BINDING it came in on, the way `show i-sid` does:
+    # 'u:1/9' (untagged-traffic), 'u:MLT-408', 'c695:MLT-401' (customer VID 695).
+    interface: str
+    # `interface` with that prefix taken off - '1/9', 'MLT-408' - and equal to
+    # `interface` when there is none. Read this, not `interface`, to find the
+    # endpoint: the prefix is what the MAC arrived tagged as, not where it is.
+    endpoint: str
+    port: str | None  # '1/1' when the endpoint is a front port, else None
+    # the customer VID of a 'c<vid>:' binding; None for 'u:' (untagged traffic)
+    # and for a row that names its interface plainly
+    customer_vid: int | None
     # 'LOCAL': learned on this switch's own UNI; 'NON-LOCAL': behind the fabric
-    # (the row names the BEB it sits behind). Kept as printed.
+    # (the row names the BEB it sits behind); 'IST_PEER': on the vIST peer's leg,
+    # which this switch forwards for but does not own. Kept as printed.
     entry_type: str
     dest_mac: str | None  # the remote BEB's B-MAC; None when printed all zero (a LOCAL entry)
     bvlan: int | None  # None when printed 0 (a LOCAL entry)
@@ -282,6 +294,24 @@ class IsidMacEntry:
 
 
 _ZERO_MAC = "00:00:00:00:00:00"
+
+
+def _fdb_endpoint(interface: str) -> tuple[str, int | None]:
+    """An I-SID FDB INTERFACE cell -> (the endpoint, the customer VID).
+
+    'u:1/9'       -> ('1/9', None)        untagged traffic on a front port
+    'u:MLT-408'   -> ('MLT-408', None)    untagged traffic on an MLT
+    'c695:MLT-401'-> ('MLT-401', 695)     customer VID 695 on an MLT
+    'Port-1/49'   -> ('Port-1/49', None)  no binding: kept whole
+
+    The same 'c<vid>:'/'u:' spelling `show i-sid` uses for a binding. Reading the
+    cell whole left every LOCAL row - the only rows that are this switch's own -
+    with no port, so a flex-UNI leaf's own MACs could not be put on a port at all.
+    """
+    found = _BINDING.fullmatch(interface)
+    if not found:
+        return interface, None
+    return found["member"], int(found["vid"]) if found["vid"] else None
 
 
 @parser("show i-sid mac-address-entry")
@@ -319,12 +349,15 @@ def parse_isid_mac_entries(output: Output) -> Iterator[IsidMacEntry]:
         if not isid.isdigit() or not interface or not kind:
             raise ValueError("line does not have the expected format")
         dest_mac = mac(dest)
+        endpoint, customer_vid = _fdb_endpoint(interface)
         return IsidMacEntry(
             isid=int(isid),
             status=status,
             mac=mac(address),
             interface=interface,
-            port=port_of(interface),
+            endpoint=endpoint,
+            port=port_of(endpoint),
+            customer_vid=customer_vid,
             entry_type=kind,
             dest_mac=None if dest_mac == _ZERO_MAC else dest_mac,
             bvlan=int(bvlan) or None,
