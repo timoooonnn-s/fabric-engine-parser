@@ -1,0 +1,581 @@
+[
+  {
+    "mlt_id": 1,
+    "name": "Trunk #1",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 2,
+    "name": "Trunk #2",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 3,
+    "name": "e359.154",
+    "members": [
+      "1/52",
+      "2/52"
+    ],
+    "bpdu": "All",
+    "mode": "A",
+    "enabled": true,
+    "trunk_type": "Trunk  NONE"
+  },
+  {
+    "mlt_id": 4,
+    "name": "Trunk #4",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 5,
+    "name": "Trunk #5",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 6,
+    "name": "Trunk #6",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 7,
+    "name": "Trunk #7",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 8,
+    "name": "Trunk #8",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 9,
+    "name": "Trunk #9",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 10,
+    "name": "Trunk #10",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 11,
+    "name": "Trunk #11",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 12,
+    "name": "Trunk #12",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 13,
+    "name": "Trunk #13",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 14,
+    "name": "Trunk #14",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 15,
+    "name": "Trunk #15",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 16,
+    "name": "Trunk #16",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 17,
+    "name": "Trunk #17",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 18,
+    "name": "Trunk #18",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 19,
+    "name": "Trunk #19",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 20,
+    "name": "Trunk #20",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 21,
+    "name": "Trunk #21",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 22,
+    "name": "Trunk #22",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 23,
+    "name": "Trunk #23",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 24,
+    "name": "Trunk #24",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 25,
+    "name": "Trunk #25",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 26,
+    "name": "Trunk #26",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 27,
+    "name": "Trunk #27",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 28,
+    "name": "Trunk #28",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 29,
+    "name": "Trunk #29",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 30,
+    "name": "Trunk #30",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 31,
+    "name": "Trunk #31",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 32,
+    "name": "Trunk #32",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 33,
+    "name": "Trunk #33",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 34,
+    "name": "Trunk #34",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 35,
+    "name": "Trunk #35",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 36,
+    "name": "Trunk #36",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 37,
+    "name": "Trunk #37",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 38,
+    "name": "Trunk #38",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 39,
+    "name": "Trunk #39",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 40,
+    "name": "Trunk #40",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 41,
+    "name": "Trunk #41",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 42,
+    "name": "Trunk #42",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 43,
+    "name": "Trunk #43",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 44,
+    "name": "Trunk #44",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 45,
+    "name": "Trunk #45",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 46,
+    "name": "Trunk #46",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 47,
+    "name": "Trunk #47",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 48,
+    "name": "Trunk #48",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 49,
+    "name": "Trunk #49",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 50,
+    "name": "Trunk #50",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 51,
+    "name": "Trunk #51",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 52,
+    "name": "Trunk #52",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 53,
+    "name": "Trunk #53",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 54,
+    "name": "Trunk #54",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 55,
+    "name": "Trunk #55",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 56,
+    "name": "Trunk #56",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 57,
+    "name": "Trunk #57",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 58,
+    "name": "Trunk #58",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 59,
+    "name": "Trunk #59",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 60,
+    "name": "Trunk #60",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 61,
+    "name": "Trunk #61",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 62,
+    "name": "Trunk #62",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 63,
+    "name": "Trunk #63",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  },
+  {
+    "mlt_id": 64,
+    "name": "Trunk #64",
+    "members": [],
+    "bpdu": "All",
+    "mode": "B",
+    "enabled": false,
+    "trunk_type": null
+  }
+]

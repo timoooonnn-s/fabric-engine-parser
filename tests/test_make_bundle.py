@@ -4,6 +4,7 @@ in place without touching the site's own files, and refuses a damaged copy."""
 from __future__ import annotations
 
 import importlib.util
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -122,6 +123,44 @@ def test_only_real_capture_sets_ship_and_they_cover_every_command(
     sets = {n.split("/")[2] for n in fixtures if n.count("/") >= 3}
     assert sets <= set(mb.BUNDLED_CAPTURES)
     tracked = set(mb._git(ROOT, "ls-files", "tests/fixtures"))
-    every_command = {Path(n).name for n in tracked if n.endswith(".txt")}
+    every_command = {Path(n).name for n in tracked
+                     if n.endswith(".txt") and Path(n).stem.lower() != "readme"}
     shipped_commands = {Path(n).name for n in fixtures if n.endswith(".txt")}
     assert sorted(every_command - shipped_commands) == []
+
+
+def test_the_suite_passes_from_an_unpacked_copy(
+    bundle: tuple[ModuleType, Path], tmp_path: Path
+) -> None:
+    """`pytest` inside an unpacked bundle, which is what the suite ships FOR.
+
+    Until 2026-12-13 nothing ran it, and it had stopped passing: eight
+    FileNotFoundErrors for four capture sets that `test_column_overflow.py`,
+    `test_counts.py` and `test_parsing.py` read BY NAME and `BUNDLED_CAPTURES`
+    did not list. The test above did not catch it and could not - it checks
+    that every command NAME has a fixture somewhere in the bundle, and those
+    four sets' commands are covered by other sets. Coverage by command is a
+    proxy; opening a named folder is the thing.
+
+    `test_make_bundle.py` travels too and skips in there (no .git to build
+    from), which is why the run reports skips.
+    """
+    mb, script = bundle
+    done = _run(script, cwd=tmp_path)
+    assert done.returncode == 0, done.stderr
+    target = tmp_path / mb.FOLDER
+
+    ran = subprocess.run(
+        [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider"],
+        cwd=target,
+        env={**os.environ, "PYTHONPATH": str(target / "src")},
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    assert ran.returncode == 0, ran.stdout[-3000:]
+    summary = ran.stdout.strip().splitlines()[-1]
+    assert "failed" not in summary, summary
+    assert "error" not in summary, summary
+    assert "skipped" in summary, summary      # test_make_bundle.py itself

@@ -1,0 +1,504 @@
+[
+  {
+    "isid": 2500695,
+    "isid_type": "ELAN",
+    "port_bindings": [],
+    "mlt_bindings": [
+      {
+        "mlt_id": 401,
+        "customer_vid": 695
+      },
+      {
+        "mlt_id": 407,
+        "customer_vid": null
+      },
+      {
+        "mlt_id": 408,
+        "customer_vid": null
+      },
+      {
+        "mlt_id": 410,
+        "customer_vid": null
+      }
+    ],
+    "origin": "C  ---  -  ---  -  -  --",
+    "name": "ISID-2500695",
+    "vlan_id": 6,
+    "vlan_member_ports": [],
+    "vlan_member_mlts": []
+  },
+  {
+    "isid": 2500699,
+    "isid_type": "CVLAN",
+    "port_bindings": [],
+    "mlt_bindings": [],
+    "origin": "C  ---  -  ---  -  -  --",
+    "name": "ISID-2500699",
+    "vlan_id": 8,
+    "vlan_member_ports": [],
+    "vlan_member_mlts": []
+  },
+  {
+    "isid": 2500839,
+    "isid_type": "CVLAN",
+    "port_bindings": [],
+    "mlt_bindings": [],
+    "origin": "C  ---  -  ---  -  -  --",
+    "name": "ISID-2500839",
+    "vlan_id": 10,
+    "vlan_member_ports": [],
+    "vlan_member_mlts": []
+  },
+  {
+    "isid": 2510057,
+    "isid_type": "CVLAN",
+    "port_bindings": [],
+    "mlt_bindings": [],
+    "origin": "C  ---  -  ---  -  -  --",
+    "name": "ISID-2510057",
+    "vlan_id": 2,
+    "vlan_member_ports": [],
+    "vlan_member_mlts": []
+  },
+  {
+    "isid": 2510058,
+    "isid_type": "CVLAN",
+    "port_bindings": [],
+    "mlt_bindings": [],
+    "origin": "C  ---  -  ---  -  -  --",
+    "name": "ISID-2510058",
+    "vlan_id": 3,
+    "vlan_member_ports": [],
+    "vlan_member_mlts": []
+  },
+  {
+    "isid": 2510059,
+    "isid_type": "CVLAN",
+    "port_bindings": [],
+    "mlt_bindings": [],
+    "origin": "C  ---  -  ---  -  -  --",
+    "name": "ISID-2510059",
+    "vlan_id": 4,
+    "vlan_member_ports": [],
+    "vlan_member_mlts": []
+  },
+  {
+    "isid": 2510692,
+    "isid_type": "CVLAN",
+    "port_bindings": [],
+    "mlt_bindings": [],
+    "origin": "C  ---  -  ---  -  -  --",
+    "name": "ISID-2510692",
+    "vlan_id": 5,
+    "vlan_member_ports": [],
+    "vlan_member_mlts": []
+  },
+  {
+    "isid": 2510696,
+    "isid_type": "CVLAN",
+    "port_bindings": [],
+    "mlt_bindings": [],
+    "origin": "C  ---  -  ---  -  -  --",
+    "name": "ISID-2510696",
+    "vlan_id": 7,
+    "vlan_member_ports": [],
+    "vlan_member_mlts": []
+  },
+  {
+    "isid": 2510735,
+    "isid_type": "ELAN",
+    "port_bindings": [
+      {
+        "port": "1/4",
+        "customer_vid": null
+      },
+      {
+        "port": "1/9",
+        "customer_vid": null
+      }
+    ],
+    "mlt_bindings": [
+      {
+        "mlt_id": 402,
+        "customer_vid": 735
+      }
+    ],
+    "origin": "C  ---  -  ---  -  -  --",
+    "name": "ISID-2510735",
+    "vlan_id": 9,
+    "vlan_member_ports": [],
+    "vlan_member_mlts": []
+  },
+  {
+    "isid": 2510847,
+    "isid_type": "CVLAN",
+    "port_bindings": [],
+    "mlt_bindings": [],
+    "origin": "C  ---  -  ---  -  -  --",
+    "name": "ISID-2510847",
+    "vlan_id": 11,
+    "vlan_member_ports": [],
+    "vlan_member_mlts": []
+  },
+  {
+    "isid": 2510849,
+    "isid_type": "CVLAN",
+    "port_bindings": [],
+    "mlt_bindings": [],
+    "origin": "C  ---  -  ---  -  -  --",
+    "name": "ISID-2510849",
+    "vlan_id": 12,
+    "vlan_member_ports": [],
+    "vlan_member_mlts": []
+  },
+  {
+    "isid": 2510850,
+    "isid_type": "CVLAN",
+    "port_bindings": [],
+    "mlt_bindings": [],
+    "origin": "C  ---  -  ---  -  -  --",
+    "name": "ISID-2510850",
+    "vlan_id": 13,
+    "vlan_member_ports": [],
+    "vlan_member_mlts": []
+  },
+  {
+    "isid": 2510851,
+    "isid_type": "CVLAN",
+    "port_bindings": [],
+    "mlt_bindings": [],
+    "origin": "C  ---  -  ---  -  -  --",
+    "name": "ISID-2510851",
+    "vlan_id": 14,
+    "vlan_member_ports": [],
+    "vlan_member_mlts": []
+  },
+  {
+    "isid": 2510852,
+    "isid_type": "CVLAN",
+    "port_bindings": [],
+    "mlt_bindings": [],
+    "origin": "C  ---  -  ---  -  -  --",
+    "name": "ISID-2510852",
+    "vlan_id": 15,
+    "vlan_member_ports": [],
+    "vlan_member_mlts": []
+  },
+  {
+    "isid": 2510853,
+    "isid_type": "CVLAN",
+    "port_bindings": [],
+    "mlt_bindings": [],
+    "origin": "C  ---  -  ---  -  -  --",
+    "name": "ISID-2510853",
+    "vlan_id": 16,
+    "vlan_member_ports": [],
+    "vlan_member_mlts": []
+  },
+  {
+    "isid": 2510855,
+    "isid_type": "CVLAN",
+    "port_bindings": [],
+    "mlt_bindings": [],
+    "origin": "C  ---  -  ---  -  -  --",
+    "name": "ISID-2510855",
+    "vlan_id": 17,
+    "vlan_member_ports": [],
+    "vlan_member_mlts": []
+  },
+  {
+    "isid": 2512335,
+    "isid_type": "CVLAN",
+    "port_bindings": [],
+    "mlt_bindings": [],
+    "origin": "C  ---  -  ---  -  -  --",
+    "name": "ISID-2512335",
+    "vlan_id": 18,
+    "vlan_member_ports": [],
+    "vlan_member_mlts": []
+  },
+  {
+    "isid": 2512336,
+    "isid_type": "CVLAN",
+    "port_bindings": [],
+    "mlt_bindings": [],
+    "origin": "C  ---  -  ---  -  -  --",
+    "name": "ISID-2512336",
+    "vlan_id": 19,
+    "vlan_member_ports": [],
+    "vlan_member_mlts": []
+  },
+  {
+    "isid": 2512337,
+    "isid_type": "CVLAN",
+    "port_bindings": [],
+    "mlt_bindings": [],
+    "origin": "C  ---  -  ---  -  -  --",
+    "name": "ISID-2512337",
+    "vlan_id": 20,
+    "vlan_member_ports": [],
+    "vlan_member_mlts": []
+  },
+  {
+    "isid": 2512338,
+    "isid_type": "CVLAN",
+    "port_bindings": [],
+    "mlt_bindings": [],
+    "origin": "C  ---  -  ---  -  -  --",
+    "name": "ISID-2512338",
+    "vlan_id": 21,
+    "vlan_member_ports": [],
+    "vlan_member_mlts": []
+  },
+  {
+    "isid": 2512341,
+    "isid_type": "CVLAN",
+    "port_bindings": [],
+    "mlt_bindings": [],
+    "origin": "C  ---  -  ---  -  -  --",
+    "name": "ISID-2512341",
+    "vlan_id": 22,
+    "vlan_member_ports": [],
+    "vlan_member_mlts": []
+  },
+  {
+    "isid": 2512346,
+    "isid_type": "CVLAN",
+    "port_bindings": [],
+    "mlt_bindings": [],
+    "origin": "C  ---  -  ---  -  -  --",
+    "name": "ISID-2512346",
+    "vlan_id": 23,
+    "vlan_member_ports": [],
+    "vlan_member_mlts": []
+  },
+  {
+    "isid": 2512347,
+    "isid_type": "CVLAN",
+    "port_bindings": [],
+    "mlt_bindings": [],
+    "origin": "C  ---  -  ---  -  -  --",
+    "name": "ISID-2512347",
+    "vlan_id": 24,
+    "vlan_member_ports": [],
+    "vlan_member_mlts": []
+  },
+  {
+    "isid": 2512350,
+    "isid_type": "CVLAN",
+    "port_bindings": [],
+    "mlt_bindings": [],
+    "origin": "C  ---  -  ---  -  -  --",
+    "name": "ISID-2512350",
+    "vlan_id": 25,
+    "vlan_member_ports": [],
+    "vlan_member_mlts": []
+  },
+  {
+    "isid": 2512920,
+    "isid_type": "ELAN",
+    "port_bindings": [],
+    "mlt_bindings": [
+      {
+        "mlt_id": 405,
+        "customer_vid": 2920
+      },
+      {
+        "mlt_id": 406,
+        "customer_vid": 2920
+      }
+    ],
+    "origin": "C  ---  -  ---  -  -  --",
+    "name": "ISID-2512920",
+    "vlan_id": null,
+    "vlan_member_ports": [],
+    "vlan_member_mlts": []
+  },
+  {
+    "isid": 2513001,
+    "isid_type": "CVLAN",
+    "port_bindings": [],
+    "mlt_bindings": [],
+    "origin": "C  ---  -  ---  -  -  --",
+    "name": "ISID-2513001",
+    "vlan_id": 26,
+    "vlan_member_ports": [],
+    "vlan_member_mlts": []
+  },
+  {
+    "isid": 2513002,
+    "isid_type": "CVLAN",
+    "port_bindings": [],
+    "mlt_bindings": [],
+    "origin": "C  ---  -  ---  -  -  --",
+    "name": "ISID-2513002",
+    "vlan_id": 27,
+    "vlan_member_ports": [],
+    "vlan_member_mlts": []
+  },
+  {
+    "isid": 2513003,
+    "isid_type": "CVLAN",
+    "port_bindings": [],
+    "mlt_bindings": [],
+    "origin": "C  ---  -  ---  -  -  --",
+    "name": "ISID-2513003",
+    "vlan_id": 28,
+    "vlan_member_ports": [],
+    "vlan_member_mlts": []
+  },
+  {
+    "isid": 2513004,
+    "isid_type": "CVLAN",
+    "port_bindings": [],
+    "mlt_bindings": [],
+    "origin": "C  ---  -  ---  -  -  --",
+    "name": "ISID-2513004",
+    "vlan_id": 29,
+    "vlan_member_ports": [],
+    "vlan_member_mlts": []
+  },
+  {
+    "isid": 2513005,
+    "isid_type": "CVLAN",
+    "port_bindings": [],
+    "mlt_bindings": [],
+    "origin": "C  ---  -  ---  -  -  --",
+    "name": "ISID-2513005",
+    "vlan_id": 30,
+    "vlan_member_ports": [],
+    "vlan_member_mlts": []
+  },
+  {
+    "isid": 2513006,
+    "isid_type": "CVLAN",
+    "port_bindings": [],
+    "mlt_bindings": [],
+    "origin": "C  ---  -  ---  -  -  --",
+    "name": "ISID-2513006",
+    "vlan_id": 31,
+    "vlan_member_ports": [],
+    "vlan_member_mlts": []
+  },
+  {
+    "isid": 2513007,
+    "isid_type": "CVLAN",
+    "port_bindings": [],
+    "mlt_bindings": [],
+    "origin": "C  ---  -  ---  -  -  --",
+    "name": "ISID-2513007",
+    "vlan_id": 32,
+    "vlan_member_ports": [],
+    "vlan_member_mlts": []
+  },
+  {
+    "isid": 2513008,
+    "isid_type": "CVLAN",
+    "port_bindings": [],
+    "mlt_bindings": [],
+    "origin": "C  ---  -  ---  -  -  --",
+    "name": "ISID-2513008",
+    "vlan_id": 33,
+    "vlan_member_ports": [],
+    "vlan_member_mlts": []
+  },
+  {
+    "isid": 2513011,
+    "isid_type": "CVLAN",
+    "port_bindings": [],
+    "mlt_bindings": [],
+    "origin": "C  ---  -  ---  -  -  --",
+    "name": "ISID-2513011",
+    "vlan_id": 34,
+    "vlan_member_ports": [],
+    "vlan_member_mlts": []
+  },
+  {
+    "isid": 2513012,
+    "isid_type": "CVLAN",
+    "port_bindings": [],
+    "mlt_bindings": [],
+    "origin": "C  ---  -  ---  -  -  --",
+    "name": "ISID-2513012",
+    "vlan_id": 35,
+    "vlan_member_ports": [],
+    "vlan_member_mlts": []
+  },
+  {
+    "isid": 2513013,
+    "isid_type": "CVLAN",
+    "port_bindings": [],
+    "mlt_bindings": [],
+    "origin": "C  ---  -  ---  -  -  --",
+    "name": "ISID-2513013",
+    "vlan_id": 36,
+    "vlan_member_ports": [],
+    "vlan_member_mlts": []
+  },
+  {
+    "isid": 2513014,
+    "isid_type": "CVLAN",
+    "port_bindings": [],
+    "mlt_bindings": [],
+    "origin": "C  ---  -  ---  -  -  --",
+    "name": "ISID-2513014",
+    "vlan_id": 37,
+    "vlan_member_ports": [],
+    "vlan_member_mlts": []
+  },
+  {
+    "isid": 2513015,
+    "isid_type": "CVLAN",
+    "port_bindings": [],
+    "mlt_bindings": [],
+    "origin": "C  ---  -  ---  -  -  --",
+    "name": "ISID-2513015",
+    "vlan_id": 38,
+    "vlan_member_ports": [],
+    "vlan_member_mlts": []
+  },
+  {
+    "isid": 2513020,
+    "isid_type": "CVLAN",
+    "port_bindings": [],
+    "mlt_bindings": [],
+    "origin": "C  ---  -  ---  -  -  --",
+    "name": "ISID-2513020",
+    "vlan_id": 39,
+    "vlan_member_ports": [],
+    "vlan_member_mlts": []
+  },
+  {
+    "isid": 2513021,
+    "isid_type": "CVLAN",
+    "port_bindings": [],
+    "mlt_bindings": [],
+    "origin": "C  ---  -  ---  -  -  --",
+    "name": "ISID-2513021",
+    "vlan_id": 40,
+    "vlan_member_ports": [],
+    "vlan_member_mlts": []
+  },
+  {
+    "isid": 16677814,
+    "isid_type": "CVLAN",
+    "port_bindings": [],
+    "mlt_bindings": [],
+    "origin": "C  ---  -  ---  -  -  --",
+    "name": "DVR_VIST-MSVL",
+    "vlan_id": 4002,
+    "vlan_member_ports": [],
+    "vlan_member_mlts": []
+  },
+  {
+    "isid": 16777001,
+    "isid_type": "ELAN",
+    "port_bindings": [],
+    "mlt_bindings": [],
+    "origin": "C  ---  -  ---  -  -  --",
+    "name": "ZIH-MUFP",
+    "vlan_id": null,
+    "vlan_member_ports": [],
+    "vlan_member_mlts": []
+  }
+]

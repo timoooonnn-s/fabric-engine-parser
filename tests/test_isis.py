@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import timedelta
 
 from fabric_weft import parse_isis_adjacencies, parse_isis_settings, parse_spbm_instances
+from fabric_weft.parsers.isis import _ADJACENCY_ROW
 
 HEADER = """\
 INTERFACE         L STATE        UPTIME PRI HOLDTIME   SYSID             HOST-NAME                 STATUS   AREA       AREA-NAME
@@ -51,3 +52,21 @@ def test_spbm_instance_expands_bvlan_lists_and_empty_nickname() -> None:
     assert instance.bvlans == (10, 20, 21, 22)
     assert (instance.nickname, instance.ip_shortcuts) == (None, True)
     assert instance.smlt_split_beb is None  # SMLT table not printed
+
+
+def test_an_adjacency_row_survives_an_interface_with_a_space_in_it() -> None:
+    """The uptime column is found by its shape, not by counting words.
+
+    A release that prints the interface as `port 1/49` used to shift every
+    column along by one, and what came back was a complaint about an uptime
+    cell with the interface name stuck on the end of it.
+    """
+    row = (
+        "port 1/49         1 UP      7d 15:39:06 127         23 "
+        "0c91.dc31.0084    fe-02                     ACTIVE   HOME"
+    )
+    cells = _ADJACENCY_ROW.fullmatch(row.strip())
+    assert cells is not None
+    assert cells["interface"] == "port 1/49"
+    assert cells["uptime"] == "7d 15:39:06"
+    assert cells["host"] == "fe-02"

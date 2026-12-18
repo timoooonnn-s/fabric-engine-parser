@@ -311,7 +311,16 @@ class Columns:
 
 
 def _join_wrapped(head: str, tail: str) -> str:
-    if not head or head.endswith((",", "-")):
+    # A cell whose only content is the empty marker ('-', '- -') has nothing to
+    # join to: the continuation IS the value. Treating that '-' as a port list
+    # broken mid-range gave '-u:1/4,1/9', which is not a binding and is not a
+    # port either, so the row raised and the WHOLE I-SID was lost - service,
+    # name, and the two flex-UNI ports it was the only record of. Seen on a
+    # production VSP-7520 (9.4.2.0), where `show i-sid` prints an ELAN's MLT
+    # bindings on the first line and its port bindings on the continuation.
+    if not head or not head.strip("- "):
+        return tail
+    if head.endswith((",", "-")):
         return head + tail
     return f"{head} {tail}"
 

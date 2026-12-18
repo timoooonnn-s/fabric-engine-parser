@@ -1,0 +1,177 @@
+[
+  {
+    "mlt_id": 401,
+    "ifindex": 6544,
+    "name": "z804",
+    "port_type": "trunk",
+    "admin_type": "smlt",
+    "current_type": "smlt",
+    "members": [
+      "1/1"
+    ],
+    "vlan_ids": [
+      6
+    ],
+    "origin": "CONFIG",
+    "designated_port": "1/1",
+    "lacp_enabled": true,
+    "lacp_oper_up": true,
+    "created_on": "LOC & REM",
+    "remote_members": [
+      "1/1"
+    ],
+    "programmed_on": "LOCAL & REMOTE",
+    "dot1q_encapsulation": true,
+    "lossless": false,
+    "private_vlan": false,
+    "flex_uni": true
+  },
+  {
+    "mlt_id": 402,
+    "ifindex": 6545,
+    "name": "z809",
+    "port_type": "trunk",
+    "admin_type": "smlt",
+    "current_type": "smlt",
+    "members": [
+      "1/2"
+    ],
+    "vlan_ids": [
+      9
+    ],
+    "origin": "CONFIG",
+    "designated_port": "1/2",
+    "lacp_enabled": true,
+    "lacp_oper_up": true,
+    "created_on": "LOC & REM",
+    "remote_members": [
+      "1/2"
+    ],
+    "programmed_on": "LOCAL & REMOTE",
+    "dot1q_encapsulation": true,
+    "lossless": false,
+    "private_vlan": false,
+    "flex_uni": true
+  },
+  {
+    "mlt_id": 405,
+    "ifindex": 6548,
+    "name": "z808",
+    "port_type": "trunk",
+    "admin_type": "smlt",
+    "current_type": "smlt",
+    "members": [
+      "1/5"
+    ],
+    "vlan_ids": [],
+    "origin": "CONFIG",
+    "designated_port": "1/5",
+    "lacp_enabled": true,
+    "lacp_oper_up": true,
+    "created_on": "LOC & REM",
+    "remote_members": [
+      "1/5"
+    ],
+    "programmed_on": "LOCAL & REMOTE",
+    "dot1q_encapsulation": true,
+    "lossless": false,
+    "private_vlan": false,
+    "flex_uni": true
+  },
+  {
+    "mlt_id": 406,
+    "ifindex": 6549,
+    "name": "z806",
+    "port_type": "trunk",
+    "admin_type": "smlt",
+    "current_type": "smlt",
+    "members": [
+      "1/6"
+    ],
+    "vlan_ids": [],
+    "origin": "CONFIG",
+    "designated_port": "1/6",
+    "lacp_enabled": true,
+    "lacp_oper_up": true,
+    "created_on": "LOC & REM",
+    "remote_members": [
+      "1/6"
+    ],
+    "programmed_on": "LOCAL & REMOTE",
+    "dot1q_encapsulation": true,
+    "lossless": false,
+    "private_vlan": false,
+    "flex_uni": true
+  },
+  {
+    "mlt_id": 407,
+    "ifindex": 6550,
+    "name": "z809",
+    "port_type": "trunk",
+    "admin_type": "smlt",
+    "current_type": "norm",
+    "members": [
+      "1/7"
+    ],
+    "vlan_ids": [
+      6
+    ],
+    "origin": "CONFIG",
+    "designated_port": "1/7",
+    "lacp_enabled": true,
+    "lacp_oper_up": true,
+    "created_on": "LOC & REM",
+    "remote_members": [],
+    "programmed_on": "LOCAL",
+    "dot1q_encapsulation": true,
+    "lossless": false,
+    "private_vlan": false,
+    "flex_uni": true
+  },
+  {
+    "mlt_id": 408,
+    "ifindex": 6551,
+    "name": "z806",
+    "port_type": "trunk",
+    "admin_type": "smlt",
+    "current_type": "norm",
+    "members": [
+      "1/8"
+    ],
+    "vlan_ids": [
+      6
+    ],
+    "origin": "CONFIG",
+    "designated_port": "1/8",
+    "lacp_enabled": true,
+    "lacp_oper_up": true,
+    "created_on": "LOC & REM",
+    "remote_members": [],
+    "programmed_on": "LOCAL",
+    "dot1q_encapsulation": true,
+    "lossless": false,
+    "private_vlan": false,
+    "flex_uni": true
+  },
+  {
+    "mlt_id": 410,
+    "ifindex": 6553,
+    "name": "z823",
+    "port_type": "trunk",
+    "admin_type": "smlt",
+    "current_type": "norm",
+    "members": [],
+    "vlan_ids": [],
+    "origin": "CONFIG",
+    "designated_port": null,
+    "lacp_enabled": true,
+    "lacp_oper_up": false,
+    "created_on": "LOC & REM",
+    "remote_members": [],
+    "programmed_on": "NONE",
+    "dot1q_encapsulation": true,
+    "lossless": false,
+    "private_vlan": null,
+    "flex_uni": true
+  }
+]

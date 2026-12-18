@@ -21,8 +21,15 @@ _BLANK_TEXT = re.compile(r"[-\s]*")
 _TRUE_WORDS = frozenset({"true", "enable", "enabled", "up", "yes"})
 _FALSE_WORDS = frozenset({"false", "disable", "disabled", "down", "no"})
 
-# slot/port or slot/port/sub-port (channelized). A pattern string, for use inside row patterns.
-PORT = r"\d+/\d+(?:/\d+)?"
+# slot/port, slot/port/sub-port (channelized), or slot/sN - the INSIGHT port, an
+# internal port to the on-box Insight VM that a VSP-7520 on 9.4.2.0 prints as a
+# row of its own in all five tables of `show lacp interface`. Without it that
+# row matched nothing, which in strict mode lost the WHOLE command on every box
+# that has one (production VSP-7520, 9.4.2.0). This library reports what the
+# switch printed; whether an insight port is a port worth planning around is the
+# consumer's call - switch-migrator drops it from a port list on purpose.
+# A pattern string, for use inside row patterns.
+PORT = r"\d+/(?:s\d+|\d+(?:/\d+)?)"
 _PORT = re.compile(PORT)
 # The front port in an interface name: 'Port1/1' (IS-IS), 'Port-1/1' (FDB), '1/1' (SPBM FIB).
 _INTERFACE_PORT = re.compile(rf"(?:Port-?)?(?P<port>{PORT})")
@@ -34,7 +41,15 @@ SYSTEM_ID = r"[0-9a-f]{4}\.[0-9a-f]{4}\.[0-9a-f]{4}"
 NICKNAME = r"[0-9a-f]\.[0-9a-f]{2}\.[0-9a-f]{2}"
 _SYSTEM_ID = re.compile(SYSTEM_ID)
 _NICKNAME = re.compile(NICKNAME)
-_DURATION = re.compile(r"(?:(?P<days>\d+) days?(?:\(s\))?,\s*)?(?P<h>\d+):(?P<m>\d\d):(?P<s>\d\d)")
+# Three spellings of the same thing, all seen in the field: '3 day(s), 04:05:06'
+# (sys-info uptime), '7d 15:39:06' (an IS-IS adjacency that has been up a week)
+# and a bare '00:04:03'. The compact one was missing, so every long-lived
+# adjacency in a real estate failed to parse (netmapper 0038).
+_DURATION = re.compile(
+    r"(?:(?P<days>\d+)\s*(?:d\b|days?(?:\(s\))?)[,\s]*)?(?P<h>\d+):(?P<m>\d\d):(?P<s>\d\d)"
+)
+# The same shapes, for a parser that has to find the uptime column in a row.
+DURATION_CELL = r"(?:\d+\s*(?:d\b|days?(?:\(s\))?)[,\s]*)?\d+:\d\d:\d\d"
 
 
 def optional(cell: str) -> str | None:
@@ -237,7 +252,7 @@ def timestamp(cell: str, layout: str = "%m/%d/%y %H:%M:%S") -> datetime | None:
 
 
 def duration(cell: str) -> timedelta:
-    """'3 day(s), 04:05:06' (sys-info uptime) or '00:04:03' (IS-IS uptime) -> timedelta."""
+    """'3 day(s), 04:05:06', '7d 15:39:06' or '00:04:03' -> timedelta."""
     found = _DURATION.fullmatch(cell.strip())
     if found is None:
         raise ValueError(f"not a duration: {cell!r}")

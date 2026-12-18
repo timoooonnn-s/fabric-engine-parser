@@ -91,13 +91,40 @@ BUNDLED_CAPTURES = (
     # test half the library. tests/test_ers.py and tests/test_junos.py read all
     # three folders BY NAME, so a bundle without one is a suite that fails.
     "ers-7.9-work",
+    # ...and the production two-unit STACK on 7.9.4 (2026-12-14), which
+    # `tests/test_ers.py` reads by name too. It is here because the 7.6.9
+    # capture above cannot stand in for it: on 7.9.4 the MLT table carries a
+    # legend, SPEED carries its unit, and `show lldp neighbor` centres a title
+    # in its banner - three shapes that each lost a whole command, and the only
+    # fixture that proves any of them.
+    "ers-7.9.4-5952-stack-prod",
     "junos-doc-derived",
     "junos-doc-derived-ae-parents",
+    # The production VSP-7520 on 9.4.2.0, minus its I-SID FDB, which is a set
+    # of its own (prod-vsp7520-fe9.4.2-isid-fdb) for its size alone - 1.6 MB of
+    # the 1.7 MB this set used to be. What is left is ~168 KB and is the only
+    # capture of `show mlt i-sid` anywhere, and the only `show lacp interface`
+    # with an insight-port row; `test_parsing.py` reads both BY NAME. Bundling
+    # the set whole would have taken the bundle from 367 KB to about 2 MB to
+    # ship two files of 12 KB, which is why the big capture moved instead.
+    "prod-vsp7520-fe9.4.2",
     # the only capture with an MLT RANGE in an I-SID binding
     # ('c2200:401-402'), which this library read as no I-SID at all until
     # 2026-12-01. `tests/test_parsing.py` reads it by name, so a bundle
     # without it is a suite that cannot find its capture.
     "fe-9.4-gns3-r1-after-paste",
+    # Read BY NAME as well, and missing until 2026-12-13 - so `pytest` in an
+    # unpacked bundle was eight FileNotFoundErrors, in the command that is
+    # supposed to prove the install. The reason it went unseen for so long is
+    # that no test unpacked a bundle and RAN the suite in it; one does now
+    # (`test_the_suite_passes_from_an_unpacked_copy`), which is the only check
+    # that cannot drift away from the lists above.
+    "fe-9.4-gns3-lab2-fe-04",            # test_parsing, test_session_*
+    "fe-9.4-gns3-lab4-fe-01",            # test_parsing
+    "fe-9.4-gns3-r1-fe-03",              # test_counts, test_parsing
+    "prod-vsp7400-dvr-controller-9.1",   # test_column_overflow: GW-IPV4 as
+                                         # two words, the overflow this
+                                         # library had to learn to read
 )
 _KEPT = "|".join(re.escape(name) for name in BUNDLED_CAPTURES)
 PARTS = (

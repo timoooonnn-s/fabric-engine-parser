@@ -22,6 +22,7 @@ from fabric_weft.output import Output, fullmatch
 from fabric_weft.registry import parser
 from fabric_weft.tables import Columns
 from fabric_weft.values import (
+    DURATION_CELL,
     SYSTEM_ID,
     duration,
     flag,
@@ -188,8 +189,12 @@ class SpbmUnicastRoute:
 _LSP_ID = re.compile(rf"(?P<system_id>{SYSTEM_ID})\.[0-9a-f]{{2}}-[0-9a-f]{{2}}")
 # The host name is required: an adjacency printed without one would make the
 # columns after it ambiguous, so such a row is reported instead of guessed.
+# Anchored on the shape of the uptime rather than on the interface being one
+# word. An interface printed with a space in it ('port 1/49') used to push the
+# whole row one column along, and what came out of it was an uptime cell with
+# the interface stuck on the end of it (netmapper 0038).
 _ADJACENCY_ROW = re.compile(
-    r"(?P<interface>\S+)\s+(?P<level>\S+)\s+(?P<state>\S+)\s+(?P<uptime>.+?)\s+"
+    rf"(?P<interface>.+?)\s+(?P<level>\S+)\s+(?P<state>\S+)\s+(?P<uptime>{DURATION_CELL})\s+"
     rf"(?P<priority>\d+)\s+(?P<hold>\d+)\s+(?P<system_id>{SYSTEM_ID})\s+(?P<host>\S+)\s+"
     r"(?P<status>\S+)\s+(?P<area>\S+)(?:\s+(?P<area_name>.+))?"
 )

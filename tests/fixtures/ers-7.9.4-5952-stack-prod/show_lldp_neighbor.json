@@ -1,0 +1,46 @@
+[
+  {
+    "local_port": "1/48",
+    "index": 3,
+    "chassis_id": "c0:42:d0:45:6b:32",
+    "port_id": "536",
+    "system_name": "RFS335735",
+    "system_description": "Juniper Networks, Inc. ex3400-24t Ethernet Switch, kernel JUNOS 15.1X53-D57.3, Build date: 2017-09-18 18:59:47 UTC Copyright (c) 1996-2017 Juniper Networks, Inc.",
+    "system_capabilities": "rB / rB            (Supported/Enabled)",
+    "address": null,
+    "port_description": "xxxxxxxxxxxxxxxxxxxxxxx xxxxxxxxxxxxxxxx xxxxxxxx xxxxxxxxxxxxxxxxx xxxxxxxxxx xxxxxxxxxxxxx xxxxxxxxxxxxxxxxxxx"
+  },
+  {
+    "local_port": "1/47",
+    "index": 6,
+    "chassis_id": "c0:42:d0:45:6b:32",
+    "port_id": "516",
+    "system_name": "RFS335735",
+    "system_description": "Juniper Networks, Inc. ex3400-24t Ethernet Switch, kernel JUNOS 15.1X53-D57.3, Build date: 2017-09-18 18:59:47 UTC Copyright (c) 1996-2017 Juniper Networks, Inc.",
+    "system_capabilities": "rB / rB            (Supported/Enabled)",
+    "address": null,
+    "port_description": "xxxxxxxxxxxxxxxxxxxxxxx xxxxxxxxxxxxxxxx xxxxxxxx xxxxxxxxxxxxxxxxx xxxxxxxxxx xxxxxxxxxxxxxxxx xxxx"
+  },
+  {
+    "local_port": "1/52",
+    "index": 7,
+    "chassis_id": "20:9e:f7:49:da:c9",
+    "port_id": "1/23",
+    "system_name": "rr-39-a53-92",
+    "system_description": "VSP-7400-48Y-8C (9.4.2.0)",
+    "system_capabilities": "rB / rB            (Supported/Enabled)",
+    "address": null,
+    "port_description": "xxxxxxx xxxxxxxx xxxxxxx xxxxxxxx xxxxxxxx xxxxxxxxxxx x xxxxxx xxxx xxxx"
+  },
+  {
+    "local_port": "2/52",
+    "index": 8,
+    "chassis_id": "20:9e:f7:49:da:c9",
+    "port_id": "1/47",
+    "system_name": "rr-39-a53-92",
+    "system_description": "VSP-7400-48Y-8C (9.4.2.0)Total neighbors: 4",
+    "system_capabilities": "rB / rB            (Supported/Enabled)",
+    "address": null,
+    "port_description": "xxxxxxx xxxxxxxx xxxxxxx xxxxxxxx xxxxxxxx xxxxxxxxxxx x xxxxxx xxxx xxxx"
+  }
+]
