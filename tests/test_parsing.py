@@ -334,8 +334,7 @@ def test_error_prefixed_text_inside_output_is_not_an_error() -> None:
     """'Error:' is ordinary English and could open a line of someone's interface
     description, so unlike '%' it stays a leading-line rule."""
     text = (
-        'config terminal\ninterface GigabitEthernet 1/1\nname "Error: see ticket 4711"\n'
-        "exit\nend\n"
+        'config terminal\ninterface GigabitEthernet 1/1\nname "Error: see ticket 4711"\nexit\nend\n'
     )
     result = parse("show running-config", text, strict=True)
     assert [command.command for command in result] == [
@@ -402,7 +401,7 @@ def test_an_mlt_on_breakout_ports_loses_the_row_rather_than_gaining_members() ->
     (skipped,) = result.skipped
     assert "1/17/1-1/18/4" in skipped.reason
     assert "does not guess" in skipped.reason
-    assert "6163" in skipped.line                 # the row it could not read
+    assert "6163" in skipped.line  # the row it could not read
     # and nothing anywhere claims a channel that was never printed
     assert not [port for mlt in result for port in mlt.members if port.count("/") > 1]
 
@@ -454,7 +453,7 @@ def test_a_date_this_parser_cannot_read_loses_the_row_and_says_so() -> None:
         "1/1        up           up          --            2026-03-08 08:13:38",
         "1/2        up           up          SSH           03/08/26 08:13:38",
     )
-    assert [port.port for port in result] == ["1/2"]       # the good row survives
+    assert [port.port for port in result] == ["1/2"]  # the good row survives
     assert not result.complete
     (skipped,) = result.skipped
     assert "not a date this parser reads" in skipped.reason
@@ -496,12 +495,12 @@ def test_an_isid_binding_may_name_a_range_of_mlts() -> None:
     The capture is the only output anywhere with that shape, which is why it
     was copied in; `tests/test_fixtures.py` pins the rest of its rows.
     """
-    capture = (Path(__file__).parent / "fixtures" / "fe-9.4-gns3-r1-after-paste"
-               / "show_i-sid.txt").read_text()
+    capture = (
+        Path(__file__).parent / "fixtures" / "fe-9.4-gns3-r1-after-paste" / "show_i-sid.txt"
+    ).read_text()
     isids = {row.isid: row for row in parse("show i-sid", capture)}
     binding = isids[2502200]
-    assert [(b.mlt_id, b.customer_vid) for b in binding.mlt_bindings] == [
-        (401, 2200), (402, 2200)]
+    assert [(b.mlt_id, b.customer_vid) for b in binding.mlt_bindings] == [(401, 2200), (402, 2200)]
     assert binding.name == "ISID-2502200"
 
 
@@ -515,10 +514,10 @@ def test_a_name_column_keeps_the_word_none() -> None:
     all, with nothing skipped and `complete` still True.
     """
     capture = (FIXTURES / "fe-9.4-gns3-lab2-fe-04" / "show_i-sid.txt").read_text()
-    assert "FAN-ISID" in capture      # the cell this edits, in the real output
+    assert "FAN-ISID" in capture  # the cell this edits, in the real output
     named = {row.isid: row.name for row in parse("show i-sid", capture.replace("FAN-ISID", "NONE"))}
     assert named[16777001] == "NONE"
-    assert named[15999999] == "Onboarding I-SID"       # the other rows are untouched
+    assert named[15999999] == "Onboarding I-SID"  # the other rows are untouched
 
 
 def test_a_blank_name_column_is_still_no_name() -> None:
@@ -545,7 +544,7 @@ def test_the_lacp_extension_table_is_found_under_either_spelling() -> None:
     assert "LACP Extension" in capture
     spelled_wrong = capture.replace("LACP Extension", "LACP Extention")
     as_printed = parse("show lacp interface", capture, strict=True)
-    assert len(as_printed) == 26                      # every port of the node
+    assert len(as_printed) == 26  # every port of the node
     assert parse("show lacp interface", spelled_wrong, strict=True) == as_printed
 
 
@@ -579,11 +578,11 @@ def test_the_insight_port_is_a_port_in_show_lacp_interface() -> None:
     (port,) = parse("show lacp interface", _lacp(partner, port="1/s1"), strict=True)
 
     assert port.port == "1/s1"
-    assert port.actor_admin.key == 1216                              # Actor Admin
-    assert port.actor_oper_key == 1216                               # Actor Oper
-    assert port.partner_admin.system_id == "00:00:00:00:00:00"       # Partner Admin
-    assert port.partner_oper.system_id == "0c:91:dc:31:00:00"        # Partner Operational
-    assert port.aggregation_wait_ms_admin == 2000                    # LACP Extension
+    assert port.actor_admin.key == 1216  # Actor Admin
+    assert port.actor_oper_key == 1216  # Actor Oper
+    assert port.partner_admin.system_id == "00:00:00:00:00:00"  # Partner Admin
+    assert port.partner_oper.system_id == "0c:91:dc:31:00:00"  # Partner Operational
+    assert port.aggregation_wait_ms_admin == 2000  # LACP Extension
 
 
 def test_widening_port_did_not_widen_it_to_anything_with_a_letter() -> None:
@@ -625,15 +624,15 @@ def test_an_mlt_isid_endpoint_reads_untag_and_na_the_same_way_a_port_does() -> N
     tagged = by_mlt[401]
     assert (tagged.isid, tagged.vlan_id, tagged.customer_vid) == (2500695, 6, 695)
     assert not tagged.untagged_traffic
-    assert tagged.bpdu is None                      # the column is empty here
+    assert tagged.bpdu is None  # the column is empty here
 
     untagged = by_mlt[407]
-    assert untagged.customer_vid is None            # 'untag' is not a VID
+    assert untagged.customer_vid is None  # 'untag' is not a VID
     assert untagged.untagged_traffic
     assert untagged.bpdu == "disabled"
 
     no_platform_vlan = by_mlt[405]
-    assert no_platform_vlan.vlan_id is None         # 'N/A'
+    assert no_platform_vlan.vlan_id is None  # 'N/A'
     assert no_platform_vlan.customer_vid == 2920
 
     # ORIGIN is flag slots with spaces in them, kept exactly as printed
@@ -668,7 +667,10 @@ def test_mlt_isid_agrees_with_show_i_sid_from_the_same_switch() -> None:
     for endpoint in endpoints:
         same = named[endpoint.isid]
         assert (same.vlan_id, same.name, same.origin) == (
-            endpoint.vlan_id, endpoint.isid_name, endpoint.origin)
+            endpoint.vlan_id,
+            endpoint.isid_name,
+            endpoint.origin,
+        )
 
 
 def test_the_port_fdb_leaves_out_the_switchs_own_cpu_port() -> None:
@@ -686,16 +688,20 @@ def test_the_port_fdb_leaves_out_the_switchs_own_cpu_port() -> None:
     (`fe-9.4-gns3-r2-node-a/`, '0 out of 2 entries').
     """
     source = FIXTURES / "fe-9.4-gns3-r1-fe-03"
-    ports = parse_port_fdb((source / "show_interfaces_gigabitethernet_fdb-entry.txt").read_text(),
-                           strict=True)
-    vlans = parse("show vlan mac-address-entry",
-                  (source / "show_vlan_mac-address-entry.txt").read_text(), strict=True)
+    ports = parse_port_fdb(
+        (source / "show_interfaces_gigabitethernet_fdb-entry.txt").read_text(), strict=True
+    )
+    vlans = parse(
+        "show vlan mac-address-entry",
+        (source / "show_vlan_mac-address-entry.txt").read_text(),
+        strict=True,
+    )
     assert len(ports) == 12
     assert len(vlans) == 18
     assert {(r.vlan_id, r.mac) for r in ports} == {
         (r.vlan_id, r.mac) for r in vlans if r.interface != "Port-cpp"
     }
-    assert all(record.port for record in ports)       # every row is a front port
+    assert all(record.port for record in ports)  # every row is a front port
     assert {r.interface for r in vlans if not r.port} == {"Port-cpp"}
 
 

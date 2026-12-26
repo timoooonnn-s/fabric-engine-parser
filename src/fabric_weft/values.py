@@ -190,9 +190,7 @@ def ports(cell: str, *, guess_channels: bool = False) -> tuple[str, ...]:
     for chunk in filter(None, cell.strip().split(",")):
         first, _, last = chunk.partition("-")
         expanded.extend(
-            _port_range(first, last, guess_channels=guess_channels)
-            if last
-            else (port(first),)
+            _port_range(first, last, guess_channels=guess_channels) if last else (port(first),)
         )
     return tuple(expanded)
 
@@ -229,7 +227,8 @@ def _port_range(first: str, last: str, *, guess_channels: bool = False) -> list[
     if not guess_channels:
         raise ValueError(
             f"port range {first}-{last} crosses parent ports and the number of "
-            f"channels per port is not printed; this caller does not guess it")
+            f"channels per port is not printed; this caller does not guess it"
+        )
     # Several parent ports, and the channel count is nowhere in the output: the
     # range's own last sub-port is taken as the count (decision 0020).
     channels = end[2]

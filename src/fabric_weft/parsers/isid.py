@@ -153,7 +153,13 @@ def _parse_isids_9x(
     """
     columns = Columns.locate(
         header,
-        "ISID", "TYPE", "VLANID", "INTERFACES", "INTERFACES", "ORIGIN", "NAME",
+        "ISID",
+        "TYPE",
+        "VLANID",
+        "INTERFACES",
+        "INTERFACES",
+        "ORIGIN",
+        "NAME",
         shapes=(TOKEN, TOKEN, TOKEN, TOKEN, TOKEN, TEXT, TEXT),
     )
 

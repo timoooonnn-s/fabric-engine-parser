@@ -17,6 +17,7 @@ from fabric_weft.parsers import (
     lldp,
     mlt,
     system,
+    vlacp,
     vlan,
 )
 
@@ -32,5 +33,6 @@ __all__ = [
     "lldp",
     "mlt",
     "system",
+    "vlacp",
     "vlan",
 ]

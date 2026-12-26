@@ -1,0 +1,113 @@
+"""`show vlacp interface`: two tables keyed by the same ports, merged into one record.
+
+The golden file pins the whole result; these pin the reasoning. The merge is
+the only thing in this parser that could go quietly wrong - a flap row landing
+on the wrong port produces a record that parses, validates and lies.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+from fabric_weft import parse
+from fabric_weft.parsers.vlacp import VlacpInterface
+
+FIXTURES = Path(__file__).parent / "fixtures"
+DOJO = FIXTURES / "fe-9.4-gns3-dojo-fabric4-fe-01"
+
+# The real 9.4 output, trimmed to three ports, with DIFFERENT flap counters per
+# port so a merge that pairs them up wrongly cannot still look right.
+TWO_TABLES = """\
+====================================================================================================
+                               VLACP Information
+====================================================================================================
+INDEX ADMIN   OPER    PORT   FAST    SLOW    TIMEOUT TIMEOUT ETHER      MAC
+      ENABLED ENABLED STATE  TIME    TIME    TIME    SCALE   TYPE       ADDR
+-----------------------------------------------------------------------------------------------------------
+1/1   true    true    UP    200     30000    long     3      0x8103    01:80:c2:00:11:00
+1/2   true    false   DOWN  200     30000    short    5      0x8103    01:80:c2:00:11:00
+1/3   false   false   DOWN  200     30000    long     3      0x8103    01:80:c2:00:11:00
+
+====================================================================================================
+                         VLACP Flap Detect Information
+====================================================================================================
+INDEX FLAP    FLAP    FLAP     TOTAL      FIRST-FLAP      LAST-FLAP
+      DETECT  FREQ    INTERVAL FLAP       TIME            TIME
+-----------------------------------------------------------------------------------------------------------
+1/1   false   3       60       0          -- --           -- --
+1/2   true    7       90       4          12/26/26 09:15:01 12/26/26 16:02:44
+1/3   false   3       60       0          -- --           -- --
+"""
+
+STATE_ONLY = TWO_TABLES[: TWO_TABLES.index("\n====", 200)]
+
+
+def by_port(text: str) -> dict[str, VlacpInterface]:
+    result = parse("show vlacp interface", text)
+    assert not result.skipped, result.skipped
+    return {r.port: r for r in result.records}
+
+
+def test_the_flap_row_lands_on_its_own_port() -> None:
+    ports = by_port(TWO_TABLES)
+    assert ports["1/2"].total_flaps == 4
+    assert ports["1/2"].flap_frequency == 7
+    assert ports["1/2"].flap_interval_seconds == 90
+    # ... and the quiet ports did not inherit it
+    assert ports["1/1"].total_flaps == 0
+    assert ports["1/3"].total_flaps == 0
+
+
+def test_one_record_per_port_not_one_per_table_row() -> None:
+    # Six rows of output, three ports: the second table must not add records.
+    assert len(by_port(TWO_TABLES)) == 3
+
+
+def test_a_populated_flap_time_is_kept_as_the_switch_wrote_it() -> None:
+    ports = by_port(TWO_TABLES)
+    assert ports["1/2"].first_flap == "12/26/26 09:15:01"
+    assert ports["1/2"].last_flap == "12/26/26 16:02:44"
+
+
+def test_never_flapped_is_none_not_a_pair_of_dashes() -> None:
+    ports = by_port(TWO_TABLES)
+    assert ports["1/1"].first_flap is None
+    assert ports["1/1"].last_flap is None
+
+
+def test_without_the_second_table_the_flap_fields_stay_none() -> None:
+    """No flaps recorded and nothing to record them are different statements."""
+    ports = by_port(STATE_ONLY)
+    assert len(ports) == 3
+    assert ports["1/1"].total_flaps is None
+    assert ports["1/1"].flap_detect is None
+    # the state half is unaffected
+    assert ports["1/1"].oper_enabled is True
+
+
+@pytest.mark.parametrize(
+    ("port", "up", "enabled_but_down"),
+    [("1/1", True, False), ("1/2", False, True), ("1/3", False, False)],
+)
+def test_the_verdicts_separate_unconfigured_from_broken(
+    port: str, up: bool, enabled_but_down: bool
+) -> None:
+    """A port nobody configured is not a finding; a configured one with a silent
+    partner is the link that looks up and carries nothing."""
+    record = by_port(TWO_TABLES)[port]
+    assert record.up is up
+    assert record.enabled_but_down is enabled_but_down
+
+
+def test_the_real_capture_reads_every_port_with_one_up() -> None:
+    records = parse(
+        "show vlacp interface",
+        (DOJO / "show_vlacp_interface.txt").read_text(encoding="utf-8"),
+    )
+    assert not records.skipped
+    assert len(records.records) == 26
+    assert [r.port for r in records.records if r.up] == ["1/1"]
+    # Every port carries the flap table's defaults, so the merge covered them all.
+    assert all(r.total_flaps == 0 for r in records.records)

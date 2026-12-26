@@ -148,7 +148,8 @@ _STATE_LAYOUTS = ("%m/%d/%y %H:%M:%S", "%m/%d/%Y %H:%M:%S")
 # the surest sign: every value this column prints carries a time, and no REASON
 # ever does - they are words like 'SSH', 'CLI' and '--'.
 _DATE_SHAPED = re.compile(
-    r"\d{1,2}:\d{2}:\d{2}|\d{1,2}\s*/\s*\d{1,2}\s*/\s*\d{2,4}|\d{4}-\d{1,2}-\d{1,2}")
+    r"\d{1,2}:\d{2}:\d{2}|\d{1,2}\s*/\s*\d{1,2}\s*/\s*\d{2,4}|\d{4}-\d{1,2}-\d{1,2}"
+)
 _STATE_ROW = re.compile(rf"{_STATE_BASE}{_STATE_REASON}\s+(?P<changed>{_STATE_DATE})")
 _STATE_NO_DATE = re.compile(_STATE_BASE + _STATE_REASON)
 _PORT_VLANS_COLUMNS = (
@@ -158,9 +159,8 @@ _PORT_VLANS_COLUMNS = (
 )
 _PORT_VLANS_ROW = re.compile(_PORT_VLANS_COLUMNS)
 _PORT_VLANS_ROW_9X = re.compile(_PORT_VLANS_COLUMNS + r"\s+(?P<flex_uni>\S+)")
-_FLEX_UNI = r"\s+(?P<flex_uni>\S+)"            # 9.x adds FA/Flex UNI
-_STATE_ROW_9X = re.compile(
-    rf"{_STATE_BASE}{_STATE_REASON}\s+(?P<changed>{_STATE_DATE}){_FLEX_UNI}")
+_FLEX_UNI = r"\s+(?P<flex_uni>\S+)"  # 9.x adds FA/Flex UNI
+_STATE_ROW_9X = re.compile(rf"{_STATE_BASE}{_STATE_REASON}\s+(?P<changed>{_STATE_DATE}){_FLEX_UNI}")
 _STATE_NO_DATE_9X = re.compile(_STATE_BASE + _STATE_REASON + _FLEX_UNI)
 
 
@@ -215,8 +215,7 @@ def parse_port_names(output: Output) -> Iterator[PortName]:
     shapes += [TOKEN] if has_link_trap else []
     shapes += [TOKEN, TOKEN, TOKEN]
     shapes += [TOKEN] if has_vlan_mode else []
-    columns = Columns.locate(header_line_with(table, "DUPLEX"), *labels,
-                             shapes=shapes)
+    columns = Columns.locate(header_line_with(table, "DUPLEX"), *labels, shapes=shapes)
 
     def build(cells: list[str]) -> PortName:
         number, name, description = cells[:3]
@@ -252,12 +251,13 @@ def parse_port_states(output: Output) -> Iterator[PortState]:
         cells = dated.fullmatch(line) or fullmatch(undated, line)
         reason = " ".join((cells["reason"] or "").split())
         if reason and set(reason) <= {"-", " "}:
-            reason = ""              # REASON and an empty DATE, both printed '--'
+            reason = ""  # REASON and an empty DATE, both printed '--'
         changed = cells.groupdict().get("changed")
         if changed is None and _DATE_SHAPED.search(reason):
             raise ValueError(
                 f"the DATE column of this row is not a date this parser reads: "
-                f"{reason!r} - the port's last state change would be lost")
+                f"{reason!r} - the port's last state change would be lost"
+            )
         return PortState(
             port=cells["port"],
             admin_up=flag(cells["admin"]),
@@ -463,8 +463,7 @@ def parse_port_auto_sense(output: Output) -> Iterator[PortAutoSense]:
     if table is None:
         return
     labels = ["NUM", "STATUS", "STATE", "PORT-DATA-ISID", "PORT-WAIT-INTERVAL", "NO-NNI"]
-    columns = Columns.locate(table.header, *labels,
-                             shapes=tuple(TOKEN for _ in labels))
+    columns = Columns.locate(table.header, *labels, shapes=tuple(TOKEN for _ in labels))
 
     def build(cells: list[str]) -> PortAutoSense:
         number, status, state, data_isid, wait, no_nni = cells

@@ -85,6 +85,14 @@ BUNDLED_CAPTURES = (
     # auto-sense ON, which is the state a switch arrives in from ZTP and the
     # one a check before pasting has to recognise
     "fe-9.4-gns3-factory",
+    # fabric-dojo `fabric4`, 9.4.0.0 on a 5520-24T (2026-12-26). The only
+    # capture of `show vlacp interface` anywhere, and the only one with VLACP
+    # actually UP (core link 1/1, enabled by hand for the fixture) - a command
+    # this library captured but could not read until that row existed. It is
+    # also the first set carrying `dir`, `show interfaces gigabitEthernet
+    # error` and the five `show pluggable-optical-modules` forms, so the new
+    # commands have a fixture on site like every other.
+    "fe-9.4-gns3-dojo-fabric4-fe-01",
     # ERS/BOSS and Junos, the two other OS families (0032). Five real work
     # captures and four documented samples, ~12 KB in all - and the only
     # fixtures those eight parsers have, so a site that cannot run them cannot
@@ -119,12 +127,12 @@ BUNDLED_CAPTURES = (
     # that no test unpacked a bundle and RAN the suite in it; one does now
     # (`test_the_suite_passes_from_an_unpacked_copy`), which is the only check
     # that cannot drift away from the lists above.
-    "fe-9.4-gns3-lab2-fe-04",            # test_parsing, test_session_*
-    "fe-9.4-gns3-lab4-fe-01",            # test_parsing
-    "fe-9.4-gns3-r1-fe-03",              # test_counts, test_parsing
-    "prod-vsp7400-dvr-controller-9.1",   # test_column_overflow: GW-IPV4 as
-                                         # two words, the overflow this
-                                         # library had to learn to read
+    "fe-9.4-gns3-lab2-fe-04",  # test_parsing, test_session_*
+    "fe-9.4-gns3-lab4-fe-01",  # test_parsing
+    "fe-9.4-gns3-r1-fe-03",  # test_counts, test_parsing
+    "prod-vsp7400-dvr-controller-9.1",  # test_column_overflow: GW-IPV4 as
+    # two words, the overflow this
+    # library had to learn to read
 )
 _KEPT = "|".join(re.escape(name) for name in BUNDLED_CAPTURES)
 PARTS = (

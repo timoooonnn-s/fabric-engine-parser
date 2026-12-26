@@ -111,7 +111,7 @@ def parse_running_config(output: Output) -> Iterator[ConfigCommand]:
             section = _section_name(body, index) or section
             continue
         if _RE_ENTER_CONFIG.fullmatch(text):
-            context = None          # back in config mode; not a command of its own
+            context = None  # back in config mode; not a command of its own
             continue
         if text == "exit":
             if context is None and not _steps_out_of_config_mode(body, index):

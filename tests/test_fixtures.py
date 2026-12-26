@@ -71,6 +71,13 @@ EMPTY_ON_PURPOSE = {
         ("fe-9.4-gns3-lab4-fe-02", (*_NO_SMLT_NO_VIST, *_NO_L3)),
         ("fe-9.4-gns3-lab5-fe-01", (*_NO_SMLT_NO_VIST, *_NO_L3)),
         ("fe-9.4-gns3-lab5-fe-02", (*_NO_SMLT_NO_VIST, *_NO_L3)),
+        # fabric-dojo fabric4: four nodes, pure L2 VSNs. No MLT, no vIST and no
+        # L3 at all - the hosts have no gateway, which is the topology's point
+        # (it is what makes `nh where` fall back from ARP, decision pending).
+        ("fe-9.4-gns3-dojo-fabric4-fe-01", (*_NO_MLT_NO_VIST, *_NO_L3)),
+        ("fe-9.4-gns3-dojo-fabric4-fe-02", (*_NO_MLT_NO_VIST, *_NO_L3)),
+        ("fe-9.4-gns3-dojo-fabric4-fe-03", (*_NO_MLT_NO_VIST, *_NO_L3)),
+        ("fe-9.4-gns3-dojo-fabric4-fe-04", (*_NO_MLT_NO_VIST, *_NO_L3)),
         # lab6 (tools/lab/): the vIST lines did not take, fe-03's SMLT links were not cabled,
         # so its VLAN 103 (VRF blue) is down; fe-04 has no MLT
         ("fe-9.4-gns3-lab6-fe-01", ("show_virtual-ist",)),
@@ -102,8 +109,7 @@ _LAB_PREFIX = "fe-9.4-gns3"
 def empty_on_purpose(capture: Path) -> bool:
     if f"{capture.parent.name}/{capture.stem}" in EMPTY_ON_PURPOSE:
         return True
-    return (capture.stem in EMPTY_IN_EVERY_LAB
-            and capture.parent.name.startswith(_LAB_PREFIX))
+    return capture.stem in EMPTY_IN_EVERY_LAB and capture.parent.name.startswith(_LAB_PREFIX)
 
 
 # Which parser reads a command in a folder of another OS family's output. Keyed

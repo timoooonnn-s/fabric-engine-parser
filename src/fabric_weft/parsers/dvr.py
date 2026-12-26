@@ -77,14 +77,21 @@ def parse_dvr_interfaces(output: Output) -> Iterator[DvrInterface]:
     if table is None:
         return
     labels: list[str | tuple[str, ...]] = [
-        "INTERFACE", "MASK", "L3ISID", "VRFID", "L2ISID", "VLAN",
-        ("GW-IPV4", "GW"), "STATE", "STATE", "VERSION"]
-    columns = Columns.locate(table.header, *labels,
-                             shapes=tuple(TOKEN for _ in labels))
+        "INTERFACE",
+        "MASK",
+        "L3ISID",
+        "VRFID",
+        "L2ISID",
+        "VLAN",
+        ("GW-IPV4", "GW"),
+        "STATE",
+        "STATE",
+        "VERSION",
+    ]
+    columns = Columns.locate(table.header, *labels, shapes=tuple(TOKEN for _ in labels))
 
     def build(cells: list[str]) -> DvrInterface:
-        (address, mask, l3_isid, vrf_id, l2_isid, vlan_id, gateway,
-         admin, spbmc, igmp) = cells
+        (address, mask, l3_isid, vrf_id, l2_isid, vlan_id, gateway, admin, spbmc, igmp) = cells
         return DvrInterface(
             address=_ipv4(address),
             mask=_ipv4(mask),
