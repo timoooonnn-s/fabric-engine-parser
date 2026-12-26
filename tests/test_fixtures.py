@@ -104,11 +104,19 @@ EMPTY_ON_PURPOSE = {
 # a fixture must produce records is what proves the parser reads them.
 EMPTY_IN_EVERY_LAB = {"show_dvr_interfaces"}
 _LAB_PREFIX = "fe-9.4-gns3"
+# ...except the lab that finally HAS a DvR domain. `show dvr interfaces` was
+# empty in every lab folder because no lab had ever run DvR, which made "empty"
+# look like a property of labs rather than of that one fact. These folders are
+# two real Controllers, so the same rule that proves the parser elsewhere -
+# a fixture must produce records - has to apply to them.
+_LABS_WITH_DVR = ("fe-9.4-gns3-dojo-dvr4-",)
 
 
 def empty_on_purpose(capture: Path) -> bool:
     if f"{capture.parent.name}/{capture.stem}" in EMPTY_ON_PURPOSE:
         return True
+    if capture.parent.name.startswith(_LABS_WITH_DVR):
+        return False
     return capture.stem in EMPTY_IN_EVERY_LAB and capture.parent.name.startswith(_LAB_PREFIX)
 
 

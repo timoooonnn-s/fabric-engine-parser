@@ -1,4 +1,4 @@
-"""DvR (Distributed Virtual Routing): `show dvr interfaces`.
+"""DvR (Distributed Virtual Routing): `show dvr interfaces`, `show dvr host-entries`.
 
 A DvR Controller holds the routing interface for a subnet and advertises it to
 the Leaves, which keep no routing config of their own. The interface table is
@@ -22,7 +22,7 @@ from dataclasses import dataclass
 from fabric_weft.output import Output
 from fabric_weft.registry import parser
 from fabric_weft.tables import TOKEN, Columns
-from fabric_weft.values import flag, optional, optional_int
+from fabric_weft.values import flag, mac, optional, optional_int
 
 # The whole answer on a switch that has no DvR instance. Matched on its own, not
 # as an error: '%' and 'Error:' are what the device uses for those.
@@ -103,6 +103,120 @@ def parse_dvr_interfaces(output: Output) -> Iterator[DvrInterface]:
             admin_enabled=flag(admin) if optional(admin) else None,
             spbmc_enabled=flag(spbmc) if optional(spbmc) else None,
             igmp_version=optional_int(igmp),
+        )
+
+    yield from output.build_each(columns.cut_rows(table.rows), build)
+
+
+@dataclass(frozen=True, slots=True)
+class DvrHostEntry:
+    """One host a DvR node knows: its address, its MAC and which node owns it.
+
+    In a DvR estate this table, not ARP, is where "where is this IP?" is
+    answered - the Controllers hold the routing interfaces, so an edge switch
+    has no ARP table to ask.
+    """
+
+    address: str
+    mac_address: str
+    l3_isid: int | None  # 0 on the GRT, an L3 VSN I-SID in a VRF
+    l2_isid: int | None
+    vrf_id: int | None
+    #: The port the host is reached by, or `cpp` for the switch's own address.
+    #: On an entry this node did not learn itself, this is the local path
+    #: towards `next_hop`, NOT the far access port - see `owned_here`.
+    port: str | None
+    domain_id: int | None
+    #: `LOCAL` for one of the switch's own addresses, `DYNAMIC` for a host it
+    #: learned from ARP on its own UNI port.
+    entry_type: str | None
+    #: The node that owns the host: where to go and ask next.
+    next_hop: str | None
+    area: str | None
+    area_name: str | None
+
+    @property
+    def is_switch_itself(self) -> bool:
+        """A `LOCAL` entry: the switch's own interface address, not a host."""
+        return (self.entry_type or "").upper() == "LOCAL"
+
+    @property
+    def owned_here(self) -> bool:
+        """This node learned the host on its own UNI port, so `port` is real.
+
+        A node only advertises hosts it learned itself (the 9.4 guide: a
+        Controller "only distributes ARP entries that are locally learned on
+        its own UNI ports"), so a DYNAMIC entry whose `next_hop` is this node
+        is the one place `port` names the access port rather than a direction.
+        """
+        return (self.entry_type or "").upper() == "DYNAMIC"
+
+
+@parser("show dvr host-entries")
+def parse_dvr_host_entries(output: Output) -> Iterator[DvrHostEntry]:
+    """`show dvr host-entries` -> one DvrHostEntry per row.
+
+    **An empty table is not evidence that a host does not exist.** Read on a
+    two-Controller domain on 9.4.0.0, each Controller returned only the hosts
+    on its own UNI ports: `show dvr host-entries ipv4 <the other one's host>`
+    answered `0 out of 2` rather than naming the node that had it. A caller
+    that asks one node and reports "not found" is reporting that it asked the
+    wrong node. Ask every DvR node and merge.
+
+    Like `show dvr interfaces`, a switch with no instance prints `There is no
+    DVR instance.` and that is no error - it is the answer on every node that
+    is not in the domain.
+    """
+    if any(_NO_INSTANCE.match(line) for line in output.lines):
+        return
+    table = output.table("IP-ADDRESS", "MAC-ADDRESS", "TYPE")
+    if table is None:
+        return
+    # The header is two lines: HOST / L3VSN / L2VSN / DOMAIN sit above
+    # MAC-ADDRESS / ISID / ISID / ID. Each label is taken from whichever line
+    # carries it next, which is what `locate` does with a multi-line header.
+    # NEXT HOP is two words, so the column is anchored on NEXT.
+    labels: list[str | tuple[str, ...]] = [
+        "IP-ADDRESS",
+        "MAC-ADDRESS",
+        "ISID",
+        "ISID",
+        "VRFID",
+        "PORT",
+        "ID",
+        "TYPE",
+        "NEXT",
+        "AREA",
+        "AREA-NAME",
+    ]
+    columns = Columns.locate(table.header, *labels, shapes=tuple(TOKEN for _ in labels))
+
+    def build(cells: list[str]) -> DvrHostEntry:
+        (
+            address,
+            mac_address,
+            l3_isid,
+            l2_isid,
+            vrf_id,
+            where,
+            domain_id,
+            entry_type,
+            next_hop,
+            area,
+            area_name,
+        ) = cells
+        return DvrHostEntry(
+            address=_ipv4(address),
+            mac_address=mac(mac_address),
+            l3_isid=optional_int(l3_isid),
+            l2_isid=optional_int(l2_isid),
+            vrf_id=optional_int(vrf_id),
+            port=optional(where),
+            domain_id=optional_int(domain_id),
+            entry_type=optional(entry_type),
+            next_hop=optional(next_hop),
+            area=optional(area),
+            area_name=optional(area_name),
         )
 
     yield from output.build_each(columns.cut_rows(table.rows), build)
