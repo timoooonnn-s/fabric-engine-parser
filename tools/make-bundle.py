@@ -92,6 +92,13 @@ BUNDLED_CAPTURES = (
     # also the first set carrying `dir`, `show interfaces gigabitEthernet
     # error` and the five `show pluggable-optical-modules` forms, so the new
     # commands have a fixture on site like every other.
+    # Both Controllers, not one: each names only itself in `show dvr members`
+    # and both print `1 out of 2`, and each holds only its own host in
+    # `show dvr host-entries`. One of them alone would ship a capture set that
+    # looks like a complete DvR domain, which is the exact mistake the parsers
+    # and their tests exist to prevent.
+    "fe-9.4-gns3-dojo-dvr4-fe-01-controller",
+    "fe-9.4-gns3-dojo-dvr4-fe-02-controller",
     "fe-9.4-gns3-dojo-fabric4-fe-01",
     # ERS/BOSS and Junos, the two other OS families (0032). Five real work
     # captures and four documented samples, ~12 KB in all - and the only

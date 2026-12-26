@@ -22,7 +22,7 @@ from dataclasses import dataclass
 from fabric_weft.output import Output
 from fabric_weft.registry import parser
 from fabric_weft.tables import TOKEN, Columns
-from fabric_weft.values import flag, mac, optional, optional_int
+from fabric_weft.values import flag, free_text, mac, optional, optional_int
 
 # The whole answer on a switch that has no DvR instance. Matched on its own, not
 # as an error: '%' and 'Error:' are what the device uses for those.
@@ -217,6 +217,86 @@ def parse_dvr_host_entries(output: Output) -> Iterator[DvrHostEntry]:
             next_hop=optional(next_hop),
             area=optional(area),
             area_name=optional(area_name),
+        )
+
+    yield from output.build_each(columns.cut_rows(table.rows), build)
+
+
+_MEMBER_TOTAL = re.compile(r"^(?P<shown>\d+) out of (?P<total>\d+) Total Num of DVR Members")
+
+
+@dataclass(frozen=True, slots=True)
+class DvrMember:
+    """One node of a DvR domain, as one node of that domain sees it."""
+
+    system_name: str
+    nick_name: str | None
+    nodal_mac: str | None
+    #: `Controller` or `Leaf`.
+    role: str | None
+    spb_cost: int | None
+
+    #: The domain's OWN count of its members, taken from the footer, repeated on
+    #: every row of the same answer.
+    #:
+    #: It is here because a node lists only the members it has resolved - a
+    #: Controller with a peer it has not paired with prints `1 out of 2` and
+    #: names only itself. Anything deciding "have I asked the whole domain?"
+    #: has to compare against this and not against the number of rows, or it
+    #: will mistake a partial view for the membership.
+    declared_total: int | None
+
+    @property
+    def is_controller(self) -> bool:
+        return (self.role or "").strip().lower() == "controller"
+
+    @property
+    def is_leaf(self) -> bool:
+        return (self.role or "").strip().lower() == "leaf"
+
+
+@parser("show dvr members")
+def parse_dvr_members(output: Output) -> Iterator[DvrMember]:
+    """Read `show dvr members`.
+
+    Needed by anything that searches a DvR estate: `show dvr host-entries`
+    answers only for the hosts on the asked node's own ports, so a search has to
+    ask every member, and this is the only command that says how many there are.
+    """
+    if any(_NO_INSTANCE.match(line) for line in output.lines):
+        return
+
+    total: int | None = None
+    for line in output.lines:
+        if found := _MEMBER_TOTAL.match(line.strip()):
+            total = int(found["total"])
+            break
+
+    # Single-word labels: `has_columns` matches tokens, so "System Name" never
+    # matches, and the values start under "System" anyway.
+    table = output.table("System", "Nick-Name", "Role")
+    if table is None:
+        return
+
+    labels: list[str | tuple[str, ...]] = [
+        "System",
+        "Nick-Name",
+        "Nodal",
+        "Role",
+        ("SPB", "SPB-Cost"),
+    ]
+    columns = Columns.locate(table.header, *labels, shapes=tuple(TOKEN for _ in labels))
+    if columns is None:
+        return
+
+    def build(cells: list[str]) -> DvrMember:
+        return DvrMember(
+            system_name=free_text(cells[0]) or "",
+            nick_name=optional(cells[1]),
+            nodal_mac=mac(cells[2]),
+            role=optional(cells[3]),
+            spb_cost=optional_int(cells[4]),
+            declared_total=total,
         )
 
     yield from output.build_each(columns.cut_rows(table.rows), build)
