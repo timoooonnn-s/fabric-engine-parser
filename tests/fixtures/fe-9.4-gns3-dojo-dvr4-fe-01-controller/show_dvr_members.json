@@ -5,6 +5,7 @@
     "nodal_mac": "0c:29:e9:2f:00:84",
     "role": "Controller",
     "spb_cost": null,
+    "resolved_here": 1,
     "declared_total": 2
   }
 ]

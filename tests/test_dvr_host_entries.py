@@ -111,3 +111,51 @@ def test_each_controller_knows_only_its_own_hosts() -> None:
     # ... and each names itself as the next hop for everything it reports
     assert {e.next_hop for e in one} == {"fe-01"}
     assert {e.next_hop for e in two} == {"fe-02"}
+
+
+# A node of a PAIRED domain holds the entries its peers distributed, and they
+# are DYNAMIC too. Reconstructed from the real fe-01 header, because the lab's
+# domain never paired and so no capture anywhere contains a distributed row.
+DISTRIBUTED = """
+                                                                        DVR Host-Entries
+                 HOST                L3VSN      L2VSN                                       DOMAIN
+IP-ADDRESS       MAC-ADDRESS         ISID       ISID       VRFID      PORT       ID         TYPE        NEXT HOP                       AREA       AREA-NAME
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+10.10.40.1       00:50:79:66:68:06   0          20040      0          1/4        1          DYNAMIC     fe-01                          HOME
+10.10.40.2       00:50:79:66:68:07   0          20040      0          1/1        1          DYNAMIC     fe-02                          HOME
+10.10.40.252     0c:29:e9:2f:01:01   0          20040      0          cpp        1          LOCAL       fe-01                          HOME
+
+Home:   2 out of 2 Total Num of DVR Host Entries displayed
+Remote: 1 out of 1 Total Num of DVR Host Entries displayed
+"""
+
+
+def test_a_distributed_entry_is_not_owned_here() -> None:
+    """The failure this property exists to prevent: the wrong switch, confidently.
+
+    Read on fe-01, fe-02's host is `DYNAMIC … PORT 1/1 … NEXT HOP fe-02`, and
+    `1/1` is fe-01's fabric uplink. Reading DYNAMIC alone as "learned here"
+    reports a real switch and a real port with the host on neither.
+    """
+    rows = {e.address: e for e in entries(DISTRIBUTED)}
+    assert {e.self_name for e in rows.values()} == {"fe-01"}, (
+        "the answering node is inferred from its own LOCAL row"
+    )
+
+    mine = rows["10.10.40.1"]
+    assert mine.owned_here
+    assert mine.port == "1/4"
+
+    theirs = rows["10.10.40.2"]
+    assert theirs.entry_type == "DYNAMIC"
+    assert not theirs.owned_here, "a peer's host is not on this node's uplink"
+    assert theirs.next_hop == "fe-02"
+
+
+def test_the_footer_counts_say_whether_the_domain_is_distributing() -> None:
+    paired = entries(DISTRIBUTED)[0]
+    assert (paired.home_total, paired.remote_total) == (2, 1)
+    # The lab, by contrast, has paired with nobody.
+    real = FIXTURES / "fe-9.4-gns3-dojo-dvr4-fe-01-controller" / "show_dvr_host-entries.txt"
+    island = entries(real.read_text())[0]
+    assert island.remote_total == 0

@@ -10,7 +10,10 @@
     "entry_type": "DYNAMIC",
     "next_hop": "fe-02",
     "area": "HOME",
-    "area_name": null
+    "area_name": null,
+    "home_total": 2,
+    "remote_total": 0,
+    "self_name": "fe-02"
   },
   {
     "address": "10.10.40.253",
@@ -23,6 +26,9 @@
     "entry_type": "LOCAL",
     "next_hop": "fe-02",
     "area": "HOME",
-    "area_name": null
+    "area_name": null,
+    "home_total": 2,
+    "remote_total": 0,
+    "self_name": "fe-02"
   }
 ]

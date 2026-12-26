@@ -27,6 +27,10 @@ from fabric_weft.values import flag, free_text, mac, optional, optional_int
 # The whole answer on a switch that has no DvR instance. Matched on its own, not
 # as an error: '%' and 'Error:' are what the device uses for those.
 _NO_INSTANCE = re.compile(r"^\s*There is no DVR instance\.?\s*$", re.IGNORECASE)
+_HOST_TOTAL = re.compile(
+    r"^(?P<scope>Home|Remote):\s+(?P<shown>\d+) out of (?P<total>\d+) "
+    r"Total Num of DVR Host Entries"
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -135,21 +139,54 @@ class DvrHostEntry:
     area: str | None
     area_name: str | None
 
+    #: The two footer counts, repeated on every row of the same answer.
+    #:
+    #: `remote_total` is the one that matters and the reason they are here. A
+    #: node that has paired with its domain holds entries DISTRIBUTED from the
+    #: other nodes, and reports them under `Remote:`. One reporting
+    #: `Remote: 0 out of 0` has paired with nobody, so its silence about a host
+    #: means only that the host is not on ITS ports - which reads exactly like
+    #: the host not existing. Without this, the two cases cannot be told apart.
+    home_total: int | None = None
+    remote_total: int | None = None
+
     @property
     def is_switch_itself(self) -> bool:
         """A `LOCAL` entry: the switch's own interface address, not a host."""
         return (self.entry_type or "").upper() == "LOCAL"
+
+    #: This node's own DvR name, taken from the `LOCAL` rows of the same answer.
+    #:
+    #: The table never labels which node is answering, so it has to be inferred:
+    #: a `LOCAL` row is one of the switch's own interface addresses, and its
+    #: `NEXT HOP` is therefore the switch itself. Without it `owned_here` cannot
+    #: be decided at all - see that property.
+    self_name: str | None = None
 
     @property
     def owned_here(self) -> bool:
         """This node learned the host on its own UNI port, so `port` is real.
 
         A node only advertises hosts it learned itself (the 9.4 guide: a
-        Controller "only distributes ARP entries that are locally learned on
-        its own UNI ports"), so a DYNAMIC entry whose `next_hop` is this node
-        is the one place `port` names the access port rather than a direction.
+        Controller "only distributes ARP entries that are locally learned on its
+        own UNI ports"), so a DYNAMIC entry whose `next_hop` is THIS node is the
+        one place `port` names the access port rather than a direction.
+
+        `DYNAMIC` alone is not that test, and reading it as one is how a tool
+        reports the wrong switch with confidence. In a paired domain a node
+        holds the entries its peers distributed, and they are DYNAMIC too: on
+        fe-01, fe-02's host appears as `DYNAMIC … PORT 1/1 … NEXT HOP fe-02`,
+        where `1/1` is fe-01's fabric uplink. Treating that as the access port
+        names a real switch and a real port, neither of which has the host on
+        it. A domain whose nodes have not paired never shows this, because every
+        entry a node holds is its own - which is why it has to be tested for and
+        not noticed.
         """
-        return (self.entry_type or "").upper() == "DYNAMIC"
+        if (self.entry_type or "").upper() != "DYNAMIC":
+            return False
+        if self.self_name is None or self.next_hop is None:
+            return False
+        return self.self_name.strip().lower() == self.next_hop.strip().lower()
 
 
 @parser("show dvr host-entries")
@@ -176,6 +213,12 @@ def parse_dvr_host_entries(output: Output) -> Iterator[DvrHostEntry]:
     # MAC-ADDRESS / ISID / ISID / ID. Each label is taken from whichever line
     # carries it next, which is what `locate` does with a multi-line header.
     # NEXT HOP is two words, so the column is anchored on NEXT.
+    # The two footer counts, read before the rows so every record carries them.
+    scopes: dict[str, int] = {}
+    for line in output.lines:
+        if found := _HOST_TOTAL.match(line.strip()):
+            scopes[found["scope"].lower()] = int(found["total"])
+
     labels: list[str | tuple[str, ...]] = [
         "IP-ADDRESS",
         "MAC-ADDRESS",
@@ -190,6 +233,14 @@ def parse_dvr_host_entries(output: Output) -> Iterator[DvrHostEntry]:
         "AREA-NAME",
     ]
     columns = Columns.locate(table.header, *labels, shapes=tuple(TOKEN for _ in labels))
+
+    # Which node is answering, from its own LOCAL rows. Done before the records
+    # are built, because every one of them needs it.
+    answering: str | None = None
+    for row in columns.cut_rows(table.rows):
+        if (row[7] or "").strip().upper() == "LOCAL" and (row[8] or "").strip():
+            answering = row[8].strip()
+            break
 
     def build(cells: list[str]) -> DvrHostEntry:
         (
@@ -206,6 +257,7 @@ def parse_dvr_host_entries(output: Output) -> Iterator[DvrHostEntry]:
             area_name,
         ) = cells
         return DvrHostEntry(
+            self_name=answering,
             address=_ipv4(address),
             mac_address=mac(mac_address),
             l3_isid=optional_int(l3_isid),
@@ -217,6 +269,8 @@ def parse_dvr_host_entries(output: Output) -> Iterator[DvrHostEntry]:
             next_hop=optional(next_hop),
             area=optional(area),
             area_name=optional(area_name),
+            home_total=scopes.get("home"),
+            remote_total=scopes.get("remote"),
         )
 
     yield from output.build_each(columns.cut_rows(table.rows), build)
@@ -235,6 +289,15 @@ class DvrMember:
     #: `Controller` or `Leaf`.
     role: str | None
     spb_cost: int | None
+
+    #: How many members THIS node has resolved, from the same footer.
+    #:
+    #: `resolved_here == declared_total` is the test for "this node can see the
+    #: whole domain", and therefore for whether its host table can be trusted as
+    #: the domain's answer rather than just its own. A node reporting
+    #: `1 out of 4` has paired with nobody, and anything it says about hosts
+    #: covers only its own ports.
+    resolved_here: int | None
 
     #: The domain's OWN count of its members, taken from the footer, repeated on
     #: every row of the same answer.
@@ -267,9 +330,11 @@ def parse_dvr_members(output: Output) -> Iterator[DvrMember]:
         return
 
     total: int | None = None
+    shown: int | None = None
     for line in output.lines:
         if found := _MEMBER_TOTAL.match(line.strip()):
             total = int(found["total"])
+            shown = int(found["shown"])
             break
 
     # Single-word labels: `has_columns` matches tokens, so "System Name" never
@@ -296,6 +361,7 @@ def parse_dvr_members(output: Output) -> Iterator[DvrMember]:
             nodal_mac=mac(cells[2]),
             role=optional(cells[3]),
             spb_cost=optional_int(cells[4]),
+            resolved_here=shown,
             declared_total=total,
         )
 
