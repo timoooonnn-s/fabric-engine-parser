@@ -111,3 +111,46 @@ def test_the_real_capture_reads_every_port_with_one_up() -> None:
     assert [r.port for r in records.records if r.up] == ["1/1"]
     # Every port carries the flap table's defaults, so the merge covered them all.
     assert all(r.total_flaps == 0 for r in records.records)
+
+
+# --- the state columns, which no capture can tell apart ---------------------
+
+
+def test_admin_and_oper_land_in_their_own_fields() -> None:
+    """The two columns no real capture distinguishes.
+
+    `admin_enabled` and `oper_enabled` hold the same value in all 104 rows of
+    every fixture of this command: VLACP is either off on a port, or on and
+    answering. So swapping the two columns would not change a single golden.
+
+    `test_the_verdicts_separate_unconfigured_from_broken` does catch the swap,
+    through `up` and `enabled_but_down`, and that is the distinction that
+    matters. This pins the two fields those properties are made of, so the
+    reasoning survives a change to either property.
+
+    Their header labels share a second line - `ENABLED` under both `ADMIN` and
+    `OPER` - so the first line is the only thing that tells the columns apart.
+    """
+    ports = by_port(TWO_TABLES)
+    assert (ports["1/1"].admin_enabled, ports["1/1"].oper_enabled) == (True, True)
+    assert (ports["1/2"].admin_enabled, ports["1/2"].oper_enabled) == (True, False)
+    assert (ports["1/3"].admin_enabled, ports["1/3"].oper_enabled) == (False, False)
+
+
+def test_the_other_state_columns_land_in_their_own_fields() -> None:
+    """Seven fields that only the golden files were holding.
+
+    Every port of every capture prints the same timers, the same ether type and
+    the same multicast MAC, so a golden cannot tell these columns apart either,
+    and no test asserted one of them. `1/2` of the constructed table carries a
+    different value in each, including the two whose headers begin with the
+    same word - `TIMEOUT TIME` and `TIMEOUT SCALE`.
+    """
+    port = by_port(TWO_TABLES)["1/2"]
+    assert port.port_state == "DOWN"
+    assert port.fast_time_ms == 200
+    assert port.slow_time_ms == 30000
+    assert port.timeout_type == "short"
+    assert port.timeout_scale == 5
+    assert port.ether_type == "0x8103"
+    assert port.mac_address == "01:80:c2:00:11:00"
