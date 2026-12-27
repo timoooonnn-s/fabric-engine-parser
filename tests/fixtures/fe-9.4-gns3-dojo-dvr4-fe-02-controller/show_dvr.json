@@ -1,0 +1,14 @@
+[
+  {
+    "domain_id": 1,
+    "domain_isid": 16678217,
+    "backbone_isid": 16678216,
+    "role": "Controller",
+    "system_id": "0c:52:cd:10:00:84",
+    "operational_state": "Up",
+    "gateway_mac": "00:00:5e:00:01:25",
+    "inject_default_route_disabled": false,
+    "vrrp_on_dvr_isids": false,
+    "vrrp_priority": 100
+  }
+]

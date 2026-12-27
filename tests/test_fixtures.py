@@ -102,7 +102,16 @@ EMPTY_ON_PURPOSE = {
 # normal answer on a Leaf, not an error. Scoped to the lab folders on purpose:
 # `shapes-unverified/show_dvr_interfaces.txt` DOES have rows, and the rule that
 # a fixture must produce records is what proves the parser reads them.
-EMPTY_IN_EVERY_LAB = {"show_dvr_interfaces", "show_dvr_members", "show_dvr_host-entries"}
+EMPTY_IN_EVERY_LAB = {
+    "show_dvr_interfaces",
+    "show_dvr_members",
+    "show_dvr_host-entries",
+    # `show dvr` and `show dvr backbone-members` answer `There is no DVR
+    # instance.` on a switch that has none, which is an answer and not a gap -
+    # no records, nothing skipped. 19 of the 21 captures of `show dvr` say it.
+    "show_dvr",
+    "show_dvr_backbone-members",
+}
 _LAB_PREFIX = "fe-9.4-gns3"
 # ...except the lab that finally HAS a DvR domain. `show dvr interfaces` was
 # empty in every lab folder because no lab had ever run DvR, which made "empty"

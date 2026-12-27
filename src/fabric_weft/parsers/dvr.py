@@ -22,11 +22,23 @@ from dataclasses import dataclass
 from fabric_weft.output import Output
 from fabric_weft.registry import parser
 from fabric_weft.tables import TOKEN, Columns
-from fabric_weft.values import flag, free_text, mac, optional, optional_int
+from fabric_weft.values import (
+    NO_ARGUMENTS,
+    flag,
+    free_text,
+    mac,
+    optional,
+    optional_as,
+    optional_int,
+)
 
 # The whole answer on a switch that has no DvR instance. Matched on its own, not
 # as an error: '%' and 'Error:' are what the device uses for those.
 _NO_INSTANCE = re.compile(r"^\s*There is no DVR instance\.?\s*$", re.IGNORECASE)
+_BACKBONE_TOTAL = re.compile(
+    r"^(?P<scope>Home|Remote):\s+(?P<shown>\d+) out of (?P<total>\d+) "
+    r"Total Num of DVR Backbone Members"
+)
 _HOST_TOTAL = re.compile(
     r"^(?P<scope>Home|Remote):\s+(?P<shown>\d+) out of (?P<total>\d+) "
     r"Total Num of DVR Host Entries"
@@ -363,6 +375,211 @@ def parse_dvr_members(output: Output) -> Iterator[DvrMember]:
             spb_cost=optional_int(cells[4]),
             resolved_here=shown,
             declared_total=total,
+        )
+
+    yield from output.build_each(columns.cut_rows(table.rows), build)
+
+
+@dataclass(frozen=True, slots=True)
+class DvrSummary:
+    """This node's own DvR instance (`show dvr`).
+
+    Every other DvR command answers about the domain; this one answers about the
+    switch in front of you, and it is the only one that says what that switch
+    *is*. A Leaf and a Controller print the same tables with different meanings:
+    a Controller owns the routing interfaces and advertises them, a Leaf holds
+    none of its own and follows. Reading a Leaf's `show dvr interfaces` as the
+    domain's statement of which I-SID carries which VLAN is wrong, and this is
+    the command that tells you not to.
+    """
+
+    domain_id: int | None
+    #: The DvR domain's own I-SID, and the backbone one that carries the
+    #: domain's control traffic. Both are advertised, so a mismatch between two
+    #: nodes that believe they are in one domain is visible here.
+    domain_isid: int | None
+    backbone_isid: int | None
+    #: `Controller` or `Leaf`, as printed.
+    role: str | None
+    #: `My SYS ID`: this node's nodal MAC, which is what `show dvr members` and
+    #: `show dvr backbone-members` list it under. It is printed in MAC form
+    #: (`0c:29:e9:2f:00:84`), not in the dotted SPB system-id form, so it is
+    #: read as a MAC and compares directly against `DvrMember.nodal_mac`.
+    system_id: str | None
+    #: `Up` or `Down`, as printed. See `up`.
+    operational_state: str | None
+    #: The virtual MAC the hosts in this domain use as their default gateway.
+    #: Every Controller of a domain answers on it, which is what lets a host
+    #: keep its ARP entry while the node it was talking to reboots.
+    gateway_mac: str | None
+    inject_default_route_disabled: bool | None
+    vrrp_on_dvr_isids: bool | None
+    vrrp_priority: int | None
+
+    @property
+    def is_controller(self) -> bool:
+        return (self.role or "").strip().lower() == "controller"
+
+    @property
+    def is_leaf(self) -> bool:
+        return (self.role or "").strip().lower() == "leaf"
+
+    @property
+    def up(self) -> bool | None:
+        """True, False, or None when the switch did not print a state.
+
+        None is not False. A DvR instance that exists and did not report its
+        state is not a DvR instance that is down, and a caller that treats the
+        two alike reports an outage that nobody can find.
+        """
+        if self.operational_state is None:
+            return None
+        return flag(self.operational_state)
+
+
+@parser("show dvr", arguments=NO_ARGUMENTS)
+def parse_dvr_summary(output: Output) -> Iterator[DvrSummary]:
+    """`show dvr` -> one DvrSummary, or nothing at all.
+
+    A switch with no DvR instance prints `There is no DVR instance.` and that is
+    no error - it is the answer on every node of a fabric that does not use DvR,
+    which is most of them. It is kept as no records with nothing skipped, so a
+    caller reading `complete` sees a switch that answered, and one asking for
+    the record sees that there is none. Those are different questions and a skip
+    would have conflated them.
+
+    The body is a `key : value` block with no section header, so it lands in the
+    unnamed section. A key whose value is blank - `VRRP Election` on a node
+    that has held no election - is absent from that mapping rather than present
+    and empty, so every field here tolerates a missing key.
+    """
+    if any(_NO_INSTANCE.match(line) for line in output.lines):
+        return
+
+    settings = output.section("", required=False)
+    if not settings or "Role" not in settings:
+        output.skip("", "no 'Role' setting: not a DVR summary block")
+        return
+
+    def value(key: str) -> str:
+        return settings.get(key, "")
+
+    try:
+        yield DvrSummary(
+            domain_id=optional_int(value("Domain ID")),
+            domain_isid=optional_int(value("Domain ISID")),
+            backbone_isid=optional_int(value("Backbone ISID")),
+            role=optional(value("Role")),
+            system_id=optional_as(mac, value("My SYS ID")),
+            operational_state=optional(value("Operational State")),
+            gateway_mac=optional_as(mac, value("GW MAC")),
+            inject_default_route_disabled=optional_as(
+                flag, value("InjectDefaultRouteDisable(GRT)")
+            ),
+            vrrp_on_dvr_isids=optional_as(flag, value("VRRP on DVR I-SIDs")),
+            vrrp_priority=optional_int(value("VRRP Priority")),
+        )
+    except ValueError as error:
+        output.skip("", f"the DVR summary could not be read: {error}")
+
+
+@dataclass(frozen=True, slots=True)
+class DvrBackboneMember:
+    """One DvR node as the backbone sees it (`show dvr backbone-members`).
+
+    `show dvr members` lists this node's own domain. This lists what the SPB
+    backbone carries, which is every DvR domain reachable across the fabric,
+    split by area: `Home` for this node's own area and `Remote` for the rest.
+    It is the DvR equivalent of looking at IS-IS adjacencies rather than at one
+    switch's config - the fabric's statement of who is there, read from a node
+    that is in it.
+    """
+
+    system_name: str
+    nick_name: str | None
+    nodal_mac: str | None
+    #: `Controller` or `Leaf`, as printed.
+    role: str | None
+    #: The domain this member belongs to. Two nodes printing the same
+    #: `domain_id` from different areas are two domains, not one.
+    domain_id: int | None
+    #: `HOME` for this node's own area, otherwise the remote area, as printed.
+    area: str | None
+    area_name: str | None
+    #: The two footers, repeated on every row of the same answer. `show dvr
+    #: backbone-members` counts Home and Remote separately, so a node that has
+    #: resolved its own area fully and no remote one at all says so in two
+    #: numbers and not one.
+    home_resolved: int | None
+    home_total: int | None
+    remote_resolved: int | None
+    remote_total: int | None
+
+    @property
+    def is_home(self) -> bool:
+        return (self.area or "").strip().upper() == "HOME"
+
+    @property
+    def is_controller(self) -> bool:
+        return (self.role or "").strip().lower() == "controller"
+
+    @property
+    def is_leaf(self) -> bool:
+        return (self.role or "").strip().lower() == "leaf"
+
+
+@parser("show dvr backbone-members")
+def parse_dvr_backbone_members(output: Output) -> Iterator[DvrBackboneMember]:
+    """`show dvr backbone-members` -> one DvrBackboneMember per node.
+
+    The footers are read before the table because they belong to the whole
+    answer rather than to a row, and because a node that has resolved nobody
+    prints them over an empty table - which is a different thing from a node
+    that printed no table at all.
+    """
+    if any(_NO_INSTANCE.match(line) for line in output.lines):
+        return
+
+    counts: dict[str, tuple[int, int]] = {}
+    for line in output.lines:
+        if found := _BACKBONE_TOTAL.match(line.strip()):
+            counts[found["scope"].lower()] = (int(found["shown"]), int(found["total"]))
+
+    home = counts.get("home", (None, None))
+    remote = counts.get("remote", (None, None))
+
+    # Single-word labels: 'System Name' and 'Nodal MAC' spread over one header
+    # line, and the values begin under the first word of each.
+    table = output.table("System", "Nick-Name", "Role")
+    if table is None:
+        return
+
+    labels: list[str | tuple[str, ...]] = [
+        "System",
+        "Nick-Name",
+        "Nodal",
+        "Role",
+        "Domain",
+        "Area",
+        "Area-Name",
+    ]
+    columns = Columns.locate(table.header, *labels, shapes=tuple(TOKEN for _ in labels))
+    if columns is None:
+        return
+
+    def build(cells: list[str]) -> DvrBackboneMember:
+        return DvrBackboneMember(
+            system_name=free_text(cells[0]) or "",
+            nick_name=optional(cells[1]),
+            nodal_mac=mac(cells[2]) if optional(cells[2]) else None,
+            role=optional(cells[3]),
+            domain_id=optional_int(cells[4]),
+            area=optional(cells[5]),
+            area_name=optional(cells[6]),
+            home_resolved=home[0],
+            home_total=home[1],
+            remote_resolved=remote[0],
+            remote_total=remote[1],
         )
 
     yield from output.build_each(columns.cut_rows(table.rows), build)

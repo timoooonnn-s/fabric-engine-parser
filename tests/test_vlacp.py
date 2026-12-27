@@ -154,3 +154,72 @@ def test_the_other_state_columns_land_in_their_own_fields() -> None:
     assert port.timeout_scale == 5
     assert port.ether_type == "0x8103"
     assert port.mac_address == "01:80:c2:00:11:00"
+
+
+# --- show vlacp: the global switch ------------------------------------------
+
+GLOBAL = """\
+====================================================================================================
+                            Vlacp Global Information
+====================================================================================================
+               SystemId: 0c:29:e9:2f:00:00
+                   Vlacp: enable
+                   Vlacp Sequence Number: disable
+"""
+
+
+def test_the_global_block_reads_its_three_settings() -> None:
+    """`Vlacp` and `Vlacp Sequence Number` disagree here and never do in a
+    capture: all four print `enable` for the sequence numbers."""
+    result = parse("show vlacp", GLOBAL)
+    assert not result.skipped, result.skipped
+    record = result.records[0]
+    assert record.system_id == "0c:29:e9:2f:00:00"
+    assert record.enabled is True
+    assert record.sequence_numbers is False
+
+
+def test_the_real_capture_reads_the_global_switch_as_on() -> None:
+    """fe-01 is the only set of this lab that ships in a bundle.
+
+    VLACP is on globally there and on the core link 1/1, which is what makes it
+    the capture worth carrying. Its three siblings hold the other global state -
+    fe-03 and fe-04 print `Vlacp: disable` - and they stay in the evidence
+    archive with the rest of the repeated lab runs, so the off state is proved
+    by the constructed block above rather than by a capture a site cannot read.
+    """
+    result = parse("show vlacp", (DOJO / "show_vlacp.txt").read_text(encoding="utf-8"))
+    assert not result.skipped, result.skipped
+    assert result.records[0].enabled is True
+    assert result.records[0].system_id == "0c:29:e9:2f:00:00"
+
+
+def test_the_off_state_is_read_as_off_and_not_as_missing() -> None:
+    """`Vlacp: disable` is the factory default and the state that makes every
+    per-port `vlacp enable` inert. False, not None: the switch said so."""
+    result = parse("show vlacp", GLOBAL.replace("Vlacp: enable", "Vlacp: disable"))
+    assert not result.skipped, result.skipped
+    assert result.records[0].enabled is False
+
+
+def test_the_per_port_output_is_not_read_as_a_global_block() -> None:
+    """`show vlacp interface` begins with a table and no `Vlacp:` setting.
+
+    Without `NO_ARGUMENTS` on the bare command, this parser would answer for it
+    and replace 26 port records with one global record that says nothing about
+    a port.
+    """
+    per_port = (FIXTURES / "fe-9.4-gns3-dojo-fabric4-fe-01" / "show_vlacp_interface.txt").read_text(
+        encoding="utf-8"
+    )
+    assert len(parse("show vlacp interface", per_port).records) == 26
+    refused = parse("show vlacp", per_port)
+    assert refused.records == ()
+    assert "not a vlacp global block" in refused.skipped[0].reason
+
+
+def test_a_global_setting_the_parser_cannot_read_is_skipped() -> None:
+    result = parse("show vlacp", "Vlacp: sometimes\nSystemId: 0c:29:e9:2f:00:00\n")
+    assert result.records == ()
+    assert result.skipped
+    assert "could not be read" in result.skipped[0].reason

@@ -1,4 +1,4 @@
-"""VLACP (Virtual LACP): `show vlacp interface`.
+"""VLACP (Virtual LACP): `show vlacp` and `show vlacp interface`.
 
 VLACP is Extreme's keepalive for links that look up at the PHY but do not
 carry frames end to end - the classic case being a link through a transport
@@ -34,7 +34,7 @@ from dataclasses import dataclass, replace
 from fabric_weft.output import Output
 from fabric_weft.registry import parser
 from fabric_weft.tables import TOKEN, Columns
-from fabric_weft.values import flag, mac, optional, optional_int, port
+from fabric_weft.values import NO_ARGUMENTS, flag, mac, optional, optional_as, optional_int, port
 
 #: Both tables carry an INDEX column, so they are told apart by their titles.
 _STATE_TITLE = ("VLACP Information",)
@@ -204,3 +204,54 @@ def _moment(cell: str) -> str | None:
     """
     text = " ".join(cell.split())
     return None if not text or text == _NEVER or set(text) <= {"-", " "} else text
+
+
+@dataclass(frozen=True, slots=True)
+class VlacpGlobal:
+    """The switch-wide VLACP settings (`show vlacp`).
+
+    VLACP has two switches: this one, and one per port. A port configured with
+    `vlacp enable` while this is off is configured and inert - it runs no
+    keepalive, detects nothing, and `show vlacp interface` reports it as
+    `true/false`, which looks exactly like a port whose partner has gone
+    silent. The two cannot be told apart from the per-port table alone, and
+    they call for opposite actions: one is a cable or a far end to go and look
+    at, the other is one missing global command.
+    """
+
+    #: The base MAC VLACP sends its PDUs from. Not a port MAC: the switch's own,
+    #: which is why it ends in `:00:00`.
+    system_id: str | None
+    #: The global `vlacp enable`. False is the factory default.
+    enabled: bool
+    #: `vlacp sequence-number`, on by default. None on a release that does not
+    #: print it.
+    sequence_numbers: bool | None
+
+
+@parser("show vlacp", arguments=NO_ARGUMENTS)
+def parse_vlacp_global(output: Output) -> Iterator[VlacpGlobal]:
+    """`show vlacp` -> one VlacpGlobal.
+
+    `NO_ARGUMENTS` matters here: without it this parser would also answer for
+    `show vlacp interface`, whose output begins with a table and no `Vlacp:`
+    setting, and the per-port records would be replaced by one global record
+    that says nothing about a port (decision 0011).
+
+    The block is `key : value` under a banner with no section header, like
+    `show pluggable-optical-modules config`, so it lands in the unnamed
+    section. The keys are printed without a space before the colon and
+    right-aligned under the banner, which `section` handles.
+    """
+    settings = output.section("", required=False)
+    if not settings or "Vlacp" not in settings:
+        output.skip("", "no 'Vlacp' setting: not a vlacp global block")
+        return
+    try:
+        yield VlacpGlobal(
+            system_id=optional_as(mac, settings.get("SystemId", "")),
+            enabled=flag(settings["Vlacp"]),
+            sequence_numbers=optional_as(flag, settings.get("Vlacp Sequence Number", "")),
+        )
+    except ValueError as error:
+        output.skip("", f"the VLACP settings could not be read: {error}")
