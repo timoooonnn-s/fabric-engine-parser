@@ -10,7 +10,7 @@ from typing import Any
 from fabric_weft.output import Output
 from fabric_weft.registry import parser
 from fabric_weft.tables import TEXT, TOKEN, Columns, header_line_with
-from fabric_weft.values import PORT, optional, port
+from fabric_weft.values import NO_ARGUMENTS, PORT, optional, port
 
 
 @dataclass(frozen=True, slots=True)
@@ -107,7 +107,10 @@ def parse_lldp_summary(output: Output) -> Iterator[LldpNeighborSummary]:
     yield from output.build_each(columns.cut_rows(table.rows), build)
 
 
-@parser("show lldp neighbor")
+# `show lldp neighbor ?` offers sub-commands only - detail, dot3, med, port,
+# summary, vendor-specific. A port list is reached through `port`, so there is
+# no bare argument for this command to take.
+@parser("show lldp neighbor", arguments=NO_ARGUMENTS)
 def parse_lldp_neighbors(output: Output) -> Iterator[LldpNeighbor]:
     """`show lldp neighbor` -> one LldpNeighbor per block. A port can have several.
 

@@ -23,6 +23,7 @@ from fabric_weft.registry import parser
 from fabric_weft.tables import Columns
 from fabric_weft.values import (
     DURATION_CELL,
+    NO_ARGUMENTS,
     SYSTEM_ID,
     duration,
     flag,
@@ -343,7 +344,11 @@ def parse_isis_system_ids(output: Output) -> Iterator[IsisSystemId]:
     yield from output.build_each(map(columns.cut, table.rows), build)
 
 
-@parser("show isis")
+# `show isis ?` offers sub-commands only - adjacencies, area, int-*, spbm and
+# the rest - with no value token (checked on the switch, 2026-12-26). Without
+# this, every one of them that has no parser yet resolved to this parser and was
+# read as the IS-IS globals block. See decision 0039.
+@parser("show isis", arguments=NO_ARGUMENTS)
 def parse_isis_settings(output: Output) -> Iterator[IsisSettings]:
     """`show isis` -> one IsisSettings. The output is `Key : value` lines (decision 0009)."""
     fields = output.section("")
@@ -408,7 +413,10 @@ def _vlan_ranges(cell: str) -> tuple[int, ...]:
     return tuple(vlans)
 
 
-@parser("show isis spbm")
+# `show isis spbm ?` offers ten sub-commands, `|` and `<cr>` - no value token.
+# `ip-unicast-fib` and `multicast-fib` were both resolving to this parser and
+# being read as the SPBM instance table. See decision 0039.
+@parser("show isis spbm", arguments=NO_ARGUMENTS)
 def parse_spbm_instances(output: Output) -> Iterator[SpbmInstance]:
     """`show isis spbm` -> one SpbmInstance per instance, merged from its three tables.
 

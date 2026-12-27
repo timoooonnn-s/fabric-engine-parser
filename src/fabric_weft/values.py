@@ -35,6 +35,21 @@ _PORT = re.compile(PORT)
 _INTERFACE_PORT = re.compile(rf"(?:Port-?)?(?P<port>{PORT})")
 # '1/1', '1/1-1/4,2/1': a port list as typed after a command.
 PORT_LIST = rf"{PORT}(?:-{PORT})?(?:,{PORT}(?:-{PORT})?)*"
+
+# Arguments a command accepts, for `@parser(arguments=...)` - see decision 0011.
+#
+# NO_ARGUMENTS is for a command whose CLI offers sub-commands and nothing else,
+# e.g. `show isis spbm ?` lists ten sub-commands, `|` and `<cr>`, with no value
+# token. Without it the bare parser swallows every sub-command that has no
+# parser yet and reads a table it was never meant to read, which is the defect
+# 0011 was written for. A pattern that cannot match, so only the bare command
+# resolves: `find_parser` accepts an empty remainder before consulting this.
+NO_ARGUMENTS = r"(?!)"
+# A single decimal id, for the commands that take one: `show mlt <1-512>`,
+# `show i-sid <1-16777215>`. The range is not enforced here - this says what
+# SHAPE of argument the command takes, so that a sub-command name is not
+# mistaken for one. The switch rejects an out-of-range id itself.
+ID_ARGUMENT = r"\d+"
 _MAC_DIGITS = re.compile(r"[0-9a-f]{12}")
 # IS-IS system ID 'xxxx.xxxx.xxxx' and SPBM nickname 'x.xx.xx'. Pattern strings, for row patterns.
 SYSTEM_ID = r"[0-9a-f]{4}\.[0-9a-f]{4}\.[0-9a-f]{4}"

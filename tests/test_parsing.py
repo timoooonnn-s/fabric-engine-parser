@@ -69,6 +69,86 @@ def test_subcommand_is_not_taken_for_a_port_argument(typed: str) -> None:
         find_parser(typed)
 
 
+#: Sub-commands that exist on the switch and have no parser here. Every one of
+#: them used to resolve to its parent and be read as the parent's table - a
+#: result that parses, validates and lies. Taken from `show <family> ?` on
+#: FEGNS3.9.4.0.0, 2026-12-26. See decision 0039.
+UNPARSED_SUBCOMMANDS = [
+    # `show isis spbm ?` - ten sub-commands, no value token
+    "show isis spbm ip-unicast-fib",
+    "show isis spbm multicast-fib",
+    "show isis spbm ipv6-unicast-fib",
+    "show isis spbm ip-multicast-route",
+    "show isis spbm multicast",
+    "show isis spbm unicast-tree",
+    "show isis spbm static-isid-ipmc-route",
+    # `show isis ?`
+    "show isis statistics",
+    "show isis int-timers",
+    "show isis area",
+    # `show i-sid ?` - these are sub-commands, not I-SID numbers
+    "show i-sid elan",
+    "show i-sid elan-transparent",
+    "show i-sid name",
+    # `show mlt ?` - these are sub-commands, not MLT ids
+    "show mlt error",
+    "show mlt stats",
+    "show mlt name",
+    # `show lldp neighbor ?`
+    "show lldp neighbor detail",
+    "show lldp neighbor med",
+    "show lldp neighbor dot3",
+    "show lldp neighbor vendor-specific",
+]
+
+
+@pytest.mark.parametrize("typed", UNPARSED_SUBCOMMANDS)
+def test_an_unparsed_subcommand_raises_rather_than_reading_its_parents_table(typed: str) -> None:
+    """The defect 0011 was written for, found again in five more families.
+
+    `show isis spbm ip-unicast-fib` resolved to `parse_spbm_instances` and read
+    the FIB as the SPBM instance table. A caller got records, not an error, so
+    nothing anywhere would have revealed it. These must raise until somebody
+    writes the parser.
+    """
+    with pytest.raises(UnknownCommandError):
+        find_parser(typed)
+
+
+@pytest.mark.parametrize(
+    ("typed", "expected_command"),
+    [
+        # The bare commands still resolve ...
+        ("show isis", "show isis"),
+        ("show isis spbm", "show isis spbm"),
+        ("show i-sid", "show i-sid"),
+        ("show mlt", "show mlt"),
+        ("show lldp neighbor", "show lldp neighbor"),
+        # ... their real arguments still resolve ...
+        ("show i-sid 20010", "show i-sid"),
+        ("show mlt 1", "show mlt"),
+        # ... abbreviation still works ...
+        ("sh isis spbm", "show isis spbm"),
+        # ... and the sub-commands that DO have parsers are unaffected.
+        ("show isis spbm unicast-fib", "show isis spbm unicast-fib"),
+        ("show isis spbm nick-name", "show isis spbm nick-name"),
+        ("show i-sid mac-address-entry", "show i-sid mac-address-entry"),
+        ("show mlt i-sid", "show mlt i-sid"),
+        ("show lldp neighbor summary", "show lldp neighbor summary"),
+    ],
+)
+def test_narrowing_the_arguments_did_not_break_what_already_resolved(
+    typed: str, expected_command: str
+) -> None:
+    """The fix must not cost a legitimate spelling.
+
+    `show i-sid <id>` and `show mlt <id>` take a real numeric argument, so those
+    two keep accepting one - only a sub-command NAME is refused. The other three
+    families offer sub-commands and nothing else, so they accept no argument.
+    """
+    assert find_parser(typed) is find_parser(expected_command)
+
+
 def test_find_parser_prefers_the_longest_command() -> None:
     assert find_parser("show interfaces gigabitethernet name") is parse_port_names
 
