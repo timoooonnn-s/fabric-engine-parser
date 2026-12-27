@@ -52,6 +52,9 @@ def test_every_port_of_the_real_capture_is_read() -> None:
 
 def test_a_quiet_lab_has_no_errors() -> None:
     found = records((FIXTURES / REAL / "show_interfaces_gigabitethernet_error.txt").read_text())
+    # Both assertions below are true of an empty list, and a parser that found
+    # no table at all returns one. Say how many rows there are first.
+    assert len(found) == 26
     assert all(r.clean for r in found)
     assert all(r.errors == 0 for r in found)
 
