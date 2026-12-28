@@ -1,0 +1,19 @@
+************************************************************************************
+		Command Execution Time: Mon Dec 28 09:48:24 2026 UTC
+************************************************************************************
+
+==========================================================================================
+                                     DVR Summary Info
+==========================================================================================
+Domain ID                      : 1  
+Domain ISID                    : 16678217
+Role                           : Leaf       
+My SYS ID                      : 0c:58:4a:14:00:84 
+Operational State              : Up         
+GW MAC                         : 00:00:5e:00:01:25 
+Inband Mgmt Clip IP            :
+Virtual Ist local address      :
+Virtual Ist local subnet mask  :
+Virtual Ist peer address       :
+Virtual Ist cluster-id         :
+Virtual Ist ISID               :

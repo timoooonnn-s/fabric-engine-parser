@@ -1,0 +1,14 @@
+[
+  {
+    "domain_id": 1,
+    "domain_isid": 16678217,
+    "backbone_isid": null,
+    "role": "Leaf",
+    "system_id": "0c:58:4a:14:00:84",
+    "operational_state": "Up",
+    "gateway_mac": "00:00:5e:00:01:25",
+    "inject_default_route_disabled": null,
+    "vrrp_on_dvr_isids": null,
+    "vrrp_priority": null
+  }
+]

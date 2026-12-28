@@ -1,0 +1,11 @@
+[
+  {
+    "system_name": "fe-01",
+    "nick_name": "0.00.11",
+    "nodal_mac": "0c:f6:3c:5d:00:84",
+    "role": "Controller",
+    "spb_cost": null,
+    "resolved_here": 1,
+    "declared_total": 4
+  }
+]

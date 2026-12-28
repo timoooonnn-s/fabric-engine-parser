@@ -1,0 +1,18 @@
+************************************************************************************
+		Command Execution Time: Mon Dec 28 09:48:12 2026 UTC
+************************************************************************************
+
+==========================================================================================
+                                     DVR Summary Info
+==========================================================================================
+Domain ID                      : 1  
+Domain ISID                    : 16678217
+Backbone ISID                  : 16678216
+Role                           : Controller 
+My SYS ID                      : 0c:f6:3c:5d:00:84 
+Operational State              : Up         
+GW MAC                         : 00:00:5e:00:01:25 
+InjectDefaultRouteDisable(GRT) : Disabled   
+VRRP on DVR I-SIDs             : Disabled   
+VRRP Priority                  : 100
+VRRP Election                  : 

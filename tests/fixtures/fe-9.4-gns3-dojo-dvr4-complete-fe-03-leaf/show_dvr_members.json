@@ -1,0 +1,11 @@
+[
+  {
+    "system_name": "fe-03",
+    "nick_name": "0.00.13",
+    "nodal_mac": "0c:58:4a:14:00:84",
+    "role": "Leaf",
+    "spb_cost": null,
+    "resolved_here": 1,
+    "declared_total": 4
+  }
+]

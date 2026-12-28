@@ -1,0 +1,62 @@
+[
+  {
+    "address": "10.10.10.252",
+    "mask": "255.255.255.0",
+    "l3_isid": 0,
+    "vrf_id": 0,
+    "l2_isid": 20010,
+    "vlan_id": 10,
+    "gateway": "10.10.10.254",
+    "admin_enabled": true,
+    "spbmc_enabled": false,
+    "igmp_version": 2
+  },
+  {
+    "address": "10.10.20.252",
+    "mask": "255.255.255.0",
+    "l3_isid": 0,
+    "vrf_id": 0,
+    "l2_isid": 20020,
+    "vlan_id": 20,
+    "gateway": "10.10.20.254",
+    "admin_enabled": true,
+    "spbmc_enabled": false,
+    "igmp_version": 2
+  },
+  {
+    "address": "10.10.30.252",
+    "mask": "255.255.255.0",
+    "l3_isid": 0,
+    "vrf_id": 0,
+    "l2_isid": 20030,
+    "vlan_id": 30,
+    "gateway": "10.10.30.254",
+    "admin_enabled": true,
+    "spbmc_enabled": false,
+    "igmp_version": 2
+  },
+  {
+    "address": "10.10.40.252",
+    "mask": "255.255.255.0",
+    "l3_isid": 0,
+    "vrf_id": 0,
+    "l2_isid": 20040,
+    "vlan_id": 40,
+    "gateway": "10.10.40.254",
+    "admin_enabled": true,
+    "spbmc_enabled": false,
+    "igmp_version": 2
+  },
+  {
+    "address": "10.10.50.252",
+    "mask": "255.255.255.0",
+    "l3_isid": 30050,
+    "vrf_id": 5,
+    "l2_isid": 20050,
+    "vlan_id": 50,
+    "gateway": "10.10.50.254",
+    "admin_enabled": true,
+    "spbmc_enabled": false,
+    "igmp_version": 2
+  }
+]

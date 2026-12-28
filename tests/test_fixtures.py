@@ -90,6 +90,33 @@ EMPTY_ON_PURPOSE = {
         # and `fdb-entry` prints front ports only - a header and no rows, while
         # `show vlan mac-address-entry` printed all four at the same second (0026)
         ("fe-9.4-gns3-r2-node-a", ("show_interfaces_gigabitethernet_fdb-entry",)),
+        # A DvR LEAF in a working domain. Every DvR table but `show dvr` and
+        # `show dvr members` is legitimately empty on one, and for three
+        # different reasons, which is why this is listed per command rather
+        # than waved through as "a Leaf has nothing":
+        #   * interfaces / routes / database / host-entries: a Leaf holds no
+        #     routing config at all. `dvr-leaf-mode` removes every platform
+        #     VLAN, so there is nothing to route and nothing to hold. The
+        #     header still prints - and `interfaces` prints it WITHOUT the
+        #     Admin State column, which is what `has_admin` in the parser is
+        #     for.
+        #   * backbone-members / backbone-entries: the switch REFUSES them,
+        #     `This command can not be executed on DVR Leaf.` No table, so no
+        #     records and nothing skipped - the same answer the library gives
+        #     for `There is no DVR instance.`
+        # `show dvr` and `show dvr members` DO have rows here, which is the
+        # point of keeping a Leaf set: a Leaf is in the domain and says so.
+        (
+            "fe-9.4-gns3-dojo-dvr4-complete-fe-03-leaf",
+            (
+                "show_dvr_interfaces",
+                "show_dvr_routes",
+                "show_dvr_database",
+                "show_dvr_host-entries",
+                "show_dvr_backbone-members",
+                "show_dvr_backbone-entries",
+            ),
+        ),
     )
     for command in commands
 }

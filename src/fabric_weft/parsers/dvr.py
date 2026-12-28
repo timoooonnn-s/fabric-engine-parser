@@ -50,6 +50,30 @@ from fabric_weft.values import (
 # The whole answer on a switch that has no DvR instance. Matched on its own, not
 # as an error: '%' and 'Error:' are what the device uses for those.
 _NO_INSTANCE = re.compile(r"^\s*There is no DVR instance\.?\s*$", re.IGNORECASE)
+# The whole answer when a Controller-only command reaches a Leaf. 9.4 prints
+# `can not` as two words; `cannot` is accepted in case another release closes
+# the gap. Read exactly like `There is no DVR instance.`: an ANSWER, with no
+# records and nothing skipped.
+#
+# Without this the table lookup fails and the output becomes a SKIPPED line,
+# which a caller cannot tell from output it failed to read. On a DvR estate
+# that is one skip per Leaf per sweep, saying "could not be read" about a
+# question the node answered perfectly clearly - and a skip must never be
+# mistaken for a fact, in either direction.
+_NOT_ON_A_LEAF = re.compile(
+    r"^\s*This command can ?not be executed on DVR Leaf\.?\s*$", re.IGNORECASE
+)
+
+
+def _not_this_node(output: Output) -> bool:
+    """True when the switch answered that the question is not for it.
+
+    Two spellings of the same thing: no DvR at all, or DvR in the Leaf role
+    being asked something only a Controller can answer.
+    """
+    return any(_NO_INSTANCE.match(line) or _NOT_ON_A_LEAF.match(line) for line in output.lines)
+
+
 _BACKBONE_TOTAL = re.compile(
     r"^(?P<scope>Home|Remote):\s+(?P<shown>\d+) out of (?P<total>\d+) "
     r"Total Num of DVR Backbone Members"
@@ -102,11 +126,21 @@ def parse_dvr_interfaces(output: Output) -> Iterator[DvrInterface]:
     that would be a confidently wrong record - the one failure mode decision
     0005 promises cannot happen.
     """
-    if any(_NO_INSTANCE.match(line) for line in output.lines):
+    if _not_this_node(output):
         return  # no DvR here: the normal answer on a Leaf, and not an error
     table = output.table("INTERFACE", "L2ISID", "VLAN")
     if table is None:
         return
+    # A LEAF PRINTS THIS TABLE WITHOUT THE ADMIN STATE COLUMN. A Leaf holds no
+    # routing interfaces - `dvr-leaf-mode` removes every platform VLAN - so
+    # there is nothing to administer and the switch leaves the column out.
+    # A Controller's header carries two `State` words (Admin State, SPBMC
+    # State) and a Leaf's carries one, so locating a second `STATE` raised
+    # `column 'STATE' not found in header` and the whole table became a skipped
+    # line. In strict mode that is a ParseError; outside it, a caller asking a
+    # Leaf for its DvR interfaces got "could not read" rather than the plain
+    # truth, which is that a Leaf has none. On every Leaf in every domain.
+    has_admin = any("ADMIN" in line.upper() for line in table.header)
     labels: list[str | tuple[str, ...]] = [
         "INTERFACE",
         "MASK",
@@ -115,14 +149,19 @@ def parse_dvr_interfaces(output: Output) -> Iterator[DvrInterface]:
         "L2ISID",
         "VLAN",
         ("GW-IPV4", "GW"),
-        "STATE",
+        *(["STATE"] if has_admin else []),
         "STATE",
         "VERSION",
     ]
     columns = Columns.locate(table.header, *labels, shapes=tuple(TOKEN for _ in labels))
 
     def build(cells: list[str]) -> DvrInterface:
-        (address, mask, l3_isid, vrf_id, l2_isid, vlan_id, gateway, admin, spbmc, igmp) = cells
+        address, mask, l3_isid, vrf_id, l2_isid, vlan_id, gateway, *rest = cells
+        # no Admin State column -> the switch said nothing about it, which is
+        # None, not False: False would claim the interface is administratively
+        # disabled on a switch that never offered an opinion.
+        admin = rest.pop(0) if has_admin else ""
+        spbmc, igmp = rest
         return DvrInterface(
             address=_ipv4(address),
             mask=_ipv4(mask),
@@ -231,7 +270,7 @@ def parse_dvr_host_entries(output: Output) -> Iterator[DvrHostEntry]:
     DVR instance.` and that is no error - it is the answer on every node that
     is not in the domain.
     """
-    if any(_NO_INSTANCE.match(line) for line in output.lines):
+    if _not_this_node(output):
         return
     table = output.table("IP-ADDRESS", "MAC-ADDRESS", "TYPE")
     if table is None:
@@ -353,7 +392,7 @@ def parse_dvr_members(output: Output) -> Iterator[DvrMember]:
     answers only for the hosts on the asked node's own ports, so a search has to
     ask every member, and this is the only command that says how many there are.
     """
-    if any(_NO_INSTANCE.match(line) for line in output.lines):
+    if _not_this_node(output):
         return
 
     total: int | None = None
@@ -468,7 +507,7 @@ def parse_dvr_summary(output: Output) -> Iterator[DvrSummary]:
     that has held no election - is absent from that mapping rather than present
     and empty, so every field here tolerates a missing key.
     """
-    if any(_NO_INSTANCE.match(line) for line in output.lines):
+    if _not_this_node(output):
         return
 
     settings = output.section("", required=False)
@@ -552,7 +591,7 @@ def parse_dvr_backbone_members(output: Output) -> Iterator[DvrBackboneMember]:
     prints them over an empty table - which is a different thing from a node
     that printed no table at all.
     """
-    if any(_NO_INSTANCE.match(line) for line in output.lines):
+    if _not_this_node(output):
         return
 
     counts: dict[str, tuple[int, int]] = {}
@@ -702,7 +741,7 @@ class DvrDatabaseEntry:
 @parser("show dvr database")
 def parse_dvr_database(output: Output) -> Iterator[DvrDatabaseEntry]:
     """`show dvr database` -> one DvrDatabaseEntry per row."""
-    if any(_NO_INSTANCE.match(line) for line in output.lines):
+    if _not_this_node(output):
         return
 
     scopes: dict[str, int] = {}
@@ -807,7 +846,7 @@ class DvrRoute:
 @parser("show dvr routes")
 def parse_dvr_routes(output: Output) -> Iterator[DvrRoute]:
     """`show dvr routes` -> one DvrRoute per row."""
-    if any(_NO_INSTANCE.match(line) for line in output.lines):
+    if _not_this_node(output):
         return
 
     shown = total = None
@@ -897,7 +936,7 @@ class DvrBackboneEntry:
 @parser("show dvr backbone-entries")
 def parse_dvr_backbone_entries(output: Output) -> Iterator[DvrBackboneEntry]:
     """`show dvr backbone-entries` -> one DvrBackboneEntry per row."""
-    if any(_NO_INSTANCE.match(line) for line in output.lines):
+    if _not_this_node(output):
         return
 
     scopes: dict[str, int] = {}

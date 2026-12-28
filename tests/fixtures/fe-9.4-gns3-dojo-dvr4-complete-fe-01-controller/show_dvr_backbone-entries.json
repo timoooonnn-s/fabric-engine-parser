@@ -1,0 +1,67 @@
+[
+  {
+    "address": "10.10.10.252",
+    "mac_address": "0c:f6:3c:5d:01:01",
+    "l3_isid": 0,
+    "l2_isid": 20010,
+    "domain_id": 1,
+    "adv_controller": "fe-01",
+    "next_hop": "fe-01",
+    "area": "HOME",
+    "area_name": null,
+    "home_total": 5,
+    "remote_total": 0
+  },
+  {
+    "address": "10.10.20.252",
+    "mac_address": "0c:f6:3c:5d:01:01",
+    "l3_isid": 0,
+    "l2_isid": 20020,
+    "domain_id": 1,
+    "adv_controller": "fe-01",
+    "next_hop": "fe-01",
+    "area": "HOME",
+    "area_name": null,
+    "home_total": 5,
+    "remote_total": 0
+  },
+  {
+    "address": "10.10.30.252",
+    "mac_address": "0c:f6:3c:5d:01:01",
+    "l3_isid": 0,
+    "l2_isid": 20030,
+    "domain_id": 1,
+    "adv_controller": "fe-01",
+    "next_hop": "fe-01",
+    "area": "HOME",
+    "area_name": null,
+    "home_total": 5,
+    "remote_total": 0
+  },
+  {
+    "address": "10.10.40.252",
+    "mac_address": "0c:f6:3c:5d:01:01",
+    "l3_isid": 0,
+    "l2_isid": 20040,
+    "domain_id": 1,
+    "adv_controller": "fe-01",
+    "next_hop": "fe-01",
+    "area": "HOME",
+    "area_name": null,
+    "home_total": 5,
+    "remote_total": 0
+  },
+  {
+    "address": "10.10.50.252",
+    "mac_address": "0c:f6:3c:5d:01:02",
+    "l3_isid": 30050,
+    "l2_isid": 20050,
+    "domain_id": 1,
+    "adv_controller": "fe-01",
+    "next_hop": "fe-01",
+    "area": "HOME",
+    "area_name": null,
+    "home_total": 5,
+    "remote_total": 0
+  }
+]

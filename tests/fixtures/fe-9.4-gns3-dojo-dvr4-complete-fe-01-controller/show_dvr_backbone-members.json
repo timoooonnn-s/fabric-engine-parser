@@ -1,0 +1,15 @@
+[
+  {
+    "system_name": "fe-01",
+    "nick_name": "0.00.11",
+    "nodal_mac": "0c:f6:3c:5d:00:84",
+    "role": "Controller",
+    "domain_id": 1,
+    "area": "HOME",
+    "area_name": null,
+    "home_resolved": 1,
+    "home_total": 1,
+    "remote_resolved": 0,
+    "remote_total": 0
+  }
+]
