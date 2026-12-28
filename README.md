@@ -53,8 +53,14 @@ or `dist/`; fixtures you captured yourself stay. The name carries `__version__`
 different contents under an existing name are refused until the version is
 bumped (`--force` overrides).
 
-migration-check and switch-migrator do not need this bundle: their bundles
-carry their own copy of the library in `vendor/fabric-weft/`.
+**network-helper-toolz installs from this folder.** Its bundle carries only
+itself and states `fabric-weft>=...` as a requirement; unpack this one beside
+it and `pip install -e ../fabric-engine-parser` from there. So a version bump
+here is shipped once and read by every tool on the host, instead of each tool
+shipping whichever copy it happened to vendor.
+
+migration-check and switch-migrator still carry their own copy of the library
+in `vendor/fabric-weft/` and do not need this bundle.
 
 ## Supported commands
 

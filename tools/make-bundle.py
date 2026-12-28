@@ -27,10 +27,12 @@ council/ stays home, and of tests/fixtures/ only BUNDLED_CAPTURES.
 Building needs git. Unpacking needs Python 3.8+ and nothing else. The library itself has no
 dependencies; tools/capture.py needs netmiko from pip ('.[capture]').
 
-migration-check cannot install without this library, so the pre-migration-checker bundle
-carries its own copy in vendor/fabric-weft/: this bundle is for working on the parser
-itself, or for another tool that uses it. The same
-contents always give the same checksum, so rebuilding an unchanged tree is a no-op.
+This bundle is how network-helper-toolz gets its parser: that bundle carries only itself
+and states the requirement, and is installed with `pip install -e ../fabric-engine-parser`
+from the folder this one unpacks beside it. It is also the bundle for working on the
+parser itself. migration-check and switch-migrator still carry their own copy in
+vendor/fabric-weft/ and do not need it. The same contents always give the same checksum,
+so rebuilding an unchanged tree is a no-op.
 """
 
 from __future__ import annotations
@@ -172,6 +174,8 @@ NOTES = (
     "Working on it: .venv/bin/pip install -e '.[dev]'",
     "The parsers need nothing. fabric_weft.session's live SSH runner and "
     "tools/capture.py need -e '.[session]' (netmiko, paramiko<4) - decision 0028.",
+    "network-helper-toolz installs the parser from this folder: unpack its bundle beside "
+    "this one, then `pip install -e ../fabric-engine-parser` in there.",
     "migration-check and switch-migrator do not need this bundle: theirs carry a copy.",
 )
 # ------------------------------------------------------------------------------------------
