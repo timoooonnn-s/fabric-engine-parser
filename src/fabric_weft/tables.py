@@ -207,6 +207,36 @@ class Columns:
             )
         return cls(tuple(starts), tuple(shapes) if shapes is not None else ())
 
+    def after_previous(self, index: int) -> Columns:
+        """A copy where column `index` starts wherever the value to its left
+        ends, instead of under its own header word.
+
+        For a header word printed RIGHT of the values beneath it by more than
+        the one character `_start_in` forgives. 9.4 `show dvr database` does
+        exactly that: the upper header line's `SPB` (101) and `PREFIX` (106)
+        sit over the two costs, and the lower line's `COST COST   AGE` is ten
+        characters further right than all three - so the age begins at 113 and
+        its header word at 123.
+
+        A shaped column starts at its header offset **or just after the previous
+        value, whichever is LATER** (see `cut`), so a header word sitting right
+        of its own values cannot be reached by shifting: the anchor has to go.
+        The shape then finds the value by scanning forward, which is what it is
+        for. The new start is one past the previous column's, which keeps the
+        column to the left bounded - setting it to 0 would leave that column
+        with a limit of its own start and silently empty every cell in it.
+
+        Shaped columns only: without shapes the cells are cut at the offsets,
+        and a column starting left of its values would swallow its neighbour.
+        """
+        if not self.shapes:
+            raise ValueError("after_previous needs a Columns with shapes")
+        if index <= 0:
+            raise ValueError("the first column already starts at the left margin")
+        starts = list(self.starts)
+        starts[index] = starts[index - 1] + 1
+        return Columns(tuple(starts), self.shapes)
+
     def cut(self, line: str) -> list[str]:
         """Cut a line into its cells.
 

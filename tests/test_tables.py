@@ -307,3 +307,70 @@ def test_a_spelling_that_moves_the_column_right_would_truncate_the_value() -> No
 def test_a_column_needs_at_least_one_spelling() -> None:
     with pytest.raises(ValueError, match="at least one spelling"):
         Columns.locate("A   B", "A", ())
+
+
+# A header word printed RIGHT of the values under it, which is what 9.4
+# `show dvr database` does: the two costs print under SPB/PREFIX on the upper
+# line, and AGE on the lower line is ten characters further right than the age
+# itself. Reduced here to the three columns that matter.
+_MISALIGNED = [
+    "              SPB  PREFIX",
+    "NAME          COST COST       AGE            AREA",
+]
+_MISALIGNED_ROW = "dc1-leaf-07   4    9  2 day(s), 03:14:15     HOME"
+_AGE = re.compile(r"(?:\d+\s+day\(s\),\s+)?[\d:]+")
+
+
+def test_a_header_word_right_of_its_values_truncates_them() -> None:
+    """What `after_previous` is for, stated as the failure it prevents: the age
+    begins at 22 and its header word at 30, so the anchored column starts
+    inside `day(s),` and the shape then matches nothing at all."""
+    columns = Columns.locate(
+        _MISALIGNED,
+        "NAME",
+        "SPB",
+        "PREFIX",
+        "AGE",
+        "AREA",
+        shapes=(TOKEN, TOKEN, TOKEN, _AGE, TOKEN),
+    )
+    assert columns.cut(_MISALIGNED_ROW)[3] == ""
+
+
+def test_after_previous_drops_the_anchor_so_the_shape_finds_the_value() -> None:
+    columns = Columns.locate(
+        _MISALIGNED,
+        "NAME",
+        "SPB",
+        "PREFIX",
+        "AGE",
+        "AREA",
+        shapes=(TOKEN, TOKEN, TOKEN, _AGE, TOKEN),
+    ).after_previous(3)
+    assert columns.cut(_MISALIGNED_ROW) == ["dc1-leaf-07", "4", "9", "2 day(s), 03:14:15", "HOME"]
+
+
+def test_after_previous_leaves_the_column_to_its_left_intact() -> None:
+    """The reason the new start is one past the previous column's and not 0: a
+    shaped column's search ends at the NEXT column's start, so a 0 there would
+    bound the column to its left by its own start and empty every cell in it."""
+    columns = Columns.locate(
+        _MISALIGNED,
+        "NAME",
+        "SPB",
+        "PREFIX",
+        "AGE",
+        "AREA",
+        shapes=(TOKEN, TOKEN, TOKEN, _AGE, TOKEN),
+    ).after_previous(3)
+    assert columns.starts[3] == columns.starts[2] + 1
+    assert columns.cut(_MISALIGNED_ROW)[2] == "9"
+
+
+def test_after_previous_needs_shapes_and_not_the_first_column() -> None:
+    plain = Columns.locate(_MISALIGNED, "NAME", "AGE")
+    with pytest.raises(ValueError, match="shapes"):
+        plain.after_previous(1)
+    shaped = Columns.locate(_MISALIGNED, "NAME", "AGE", shapes=(TOKEN, _AGE))
+    with pytest.raises(ValueError, match="left margin"):
+        shaped.after_previous(0)

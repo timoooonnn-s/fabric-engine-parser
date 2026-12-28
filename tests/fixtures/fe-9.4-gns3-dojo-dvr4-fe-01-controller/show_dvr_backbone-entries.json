@@ -1,0 +1,28 @@
+[
+  {
+    "address": "10.10.40.1",
+    "mac_address": "00:50:79:66:68:06",
+    "l3_isid": 0,
+    "l2_isid": 20040,
+    "domain_id": 1,
+    "adv_controller": "fe-01",
+    "next_hop": "fe-01",
+    "area": "HOME",
+    "area_name": null,
+    "home_total": 2,
+    "remote_total": 0
+  },
+  {
+    "address": "10.10.40.252",
+    "mac_address": "0c:29:e9:2f:01:01",
+    "l3_isid": 0,
+    "l2_isid": 20040,
+    "domain_id": 1,
+    "adv_controller": "fe-01",
+    "next_hop": "fe-01",
+    "area": "HOME",
+    "area_name": null,
+    "home_total": 2,
+    "remote_total": 0
+  }
+]

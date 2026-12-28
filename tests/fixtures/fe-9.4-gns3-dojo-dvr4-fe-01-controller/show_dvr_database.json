@@ -1,0 +1,50 @@
+[
+  {
+    "destination": "10.10.40.0",
+    "mask": "255.255.255.0",
+    "next_hop": "fe-01",
+    "vrf_id": 0,
+    "l3_isid": 0,
+    "l2_isid": 20040,
+    "outgoing_interface": "cpp",
+    "spb_cost": 1,
+    "prefix_cost": 1,
+    "age": "0 day(s), 00:02:24",
+    "area": "HOME",
+    "area_name": null,
+    "home_total": 3,
+    "remote_total": 0
+  },
+  {
+    "destination": "10.10.40.1",
+    "mask": "255.255.255.255",
+    "next_hop": "fe-01",
+    "vrf_id": 0,
+    "l3_isid": 0,
+    "l2_isid": 20040,
+    "outgoing_interface": "1/4",
+    "spb_cost": 1,
+    "prefix_cost": 1,
+    "age": "0 day(s), 00:01:43",
+    "area": "HOME",
+    "area_name": null,
+    "home_total": 3,
+    "remote_total": 0
+  },
+  {
+    "destination": "10.10.40.252",
+    "mask": "255.255.255.255",
+    "next_hop": "fe-01",
+    "vrf_id": 0,
+    "l3_isid": 0,
+    "l2_isid": 20040,
+    "outgoing_interface": "cpp",
+    "spb_cost": 1,
+    "prefix_cost": 1,
+    "age": "0 day(s), 00:02:24",
+    "area": "HOME",
+    "area_name": null,
+    "home_total": 3,
+    "remote_total": 0
+  }
+]

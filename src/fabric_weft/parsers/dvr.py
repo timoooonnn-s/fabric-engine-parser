@@ -1,4 +1,8 @@
-"""DvR (Distributed Virtual Routing): `show dvr interfaces`, `show dvr host-entries`.
+"""DvR (Distributed Virtual Routing).
+
+`show dvr`, `show dvr interfaces`, `show dvr members`, `show dvr backbone-members`,
+and the three route tables: `show dvr database`, `show dvr routes`,
+`show dvr backbone-entries`.
 
 A DvR Controller holds the routing interface for a subnet and advertises it to
 the Leaves, which keep no routing config of their own. The interface table is
@@ -6,6 +10,17 @@ therefore the fabric's own statement of **which L2 I-SID carries which VLAN**,
 read from a Controller rather than inferred from any one leaf - which is what a
 migration needs in order to say whether a service already exists before it
 creates one.
+
+The three route tables answer different questions and are easy to confuse:
+
+* `show dvr routes` - the SUBNET routes this node advertises to its domain.
+  Missing here means the Leaves will not learn it, however healthy the
+  interface looks.
+* `show dvr database` - everything the node holds, subnets and host routes,
+  home area and remote. What it is actually working from.
+* `show dvr backbone-entries` - the host entries that arrived over the SPB
+  backbone, each with the Controller that advertised it. On a DvR estate this
+  is what answers "which switch has that host" without asking every node.
 
 A switch with no DvR instance prints one line, `There is no DVR instance.`,
 and that is not an error: it is the normal answer on every leaf. It is kept as
@@ -580,6 +595,348 @@ def parse_dvr_backbone_members(output: Output) -> Iterator[DvrBackboneMember]:
             home_total=home[1],
             remote_resolved=remote[0],
             remote_total=remote[1],
+        )
+
+    yield from output.build_each(columns.cut_rows(table.rows), build)
+
+
+# '0 day(s), 00:02:09' - four words with a comma, in one column, which no TOKEN
+# can hold. The day part is optional so a clock-only age still reads.
+_AGE = re.compile(r"(?:\d+\s+day\(s\),\s+)?[\d:]+")
+_DATABASE_TOTAL = re.compile(
+    r"^(?P<scope>Home|Remote):\s+(?P<shown>\d+) out of (?P<total>\d+) "
+    r"Total Num of DVR Database"
+)
+_BACKBONE_ROUTE_TOTAL = re.compile(
+    r"^(?P<scope>Home|Remote):\s+(?P<shown>\d+) out of (?P<total>\d+) "
+    r"Total Num of DVR Backbone Routes"
+)
+_ROUTE_TOTAL = re.compile(r"^(?P<shown>\d+) out of (?P<total>\d+) Total Num of DVR Routes")
+#: The outgoing interface of a route that ends on the switch itself rather than
+#: on one of its ports. `cpp` is the control-plane port - see `on_a_port`.
+_CONTROL_PLANE = frozenset({"cpp", "cpu"})
+
+
+def _prefix_length(mask: str) -> int | None:
+    """The mask as a prefix length, or None when it is not a contiguous mask.
+
+    None rather than a raised ValueError: a row whose other cells are sound is
+    worth keeping, and a caller comparing prefix lengths can see that this one
+    has none. The mask itself is kept as printed either way.
+    """
+    try:
+        return ipaddress.IPv4Network(f"0.0.0.0/{mask.strip()}").prefixlen
+    except ValueError:
+        return None
+
+
+@dataclass(frozen=True, slots=True)
+class DvrDatabaseEntry:
+    """One route in a DvR node's database: everything it holds, home and remote.
+
+    This is the widest of the three route tables. `show dvr routes` lists the
+    subnet routes DvR distributes; `show dvr backbone-entries` lists the host
+    entries that came in over the backbone; this lists what the node is actually
+    working from, both together, and is therefore the one to read when the
+    question is "does this node know how to reach that address".
+    """
+
+    destination: str
+    mask: str
+    next_hop: str | None  # a DvR node's name, not an address
+    vrf_id: int | None
+    l3_isid: int | None  # 0 on the GRT, an L3 VSN I-SID in a VRF
+    l2_isid: int | None  # the Layer 2 VSN that carries the subnet
+    #: The port the route leaves by, or `cpp` - see `on_a_port`.
+    outgoing_interface: str | None
+    spb_cost: int | None
+    prefix_cost: int | None
+    age: str | None  # as printed: '0 day(s), 00:02:09'
+    #: `HOME` for this node's own area, otherwise the remote area, as printed.
+    area: str | None
+    area_name: str | None
+
+    #: The two footer counts, repeated on every row of the same answer.
+    #:
+    #: Read for the same reason as on `DvrHostEntry`: a node that has paired
+    #: with nobody reports `Remote: 0 out of 0`, and its database then covers
+    #: only what it learned itself. A caller that reads an empty answer as "no
+    #: such route in the domain" is reporting that it asked a node which cannot
+    #: see the domain.
+    home_total: int | None = None
+    remote_total: int | None = None
+
+    @property
+    def prefix_length(self) -> int | None:
+        """The mask as a prefix length, or None when the mask is not contiguous."""
+        return _prefix_length(self.mask)
+
+    @property
+    def is_host_route(self) -> bool:
+        """A /32: one address, not a subnet. DvR distributes these per host."""
+        return self.prefix_length == 32
+
+    @property
+    def is_home(self) -> bool:
+        return (self.area or "").strip().upper() == "HOME"
+
+    @property
+    def on_a_port(self) -> bool | None:
+        """True when `outgoing_interface` names a port, False when the route
+        ends on the switch itself, None when the column was blank.
+
+        `cpp` is the control-plane port: the route terminates on this switch -
+        it is the gateway for that subnet, or the address is its own. Reporting
+        `cpp` as the access port names a port that does not exist on any switch,
+        which is worse than reporting nothing: it is a plausible answer, and the
+        engineer goes and looks at it. In the dvr4 captures each Controller
+        prints its subnet and its own two addresses on `cpp` and exactly one
+        host on a real port (`1/4`), so a tool that did not separate them would
+        name three ports for every one that is real.
+        """
+        if self.outgoing_interface is None:
+            return None
+        return self.outgoing_interface.strip().lower() not in _CONTROL_PLANE
+
+
+@parser("show dvr database")
+def parse_dvr_database(output: Output) -> Iterator[DvrDatabaseEntry]:
+    """`show dvr database` -> one DvrDatabaseEntry per row."""
+    if any(_NO_INSTANCE.match(line) for line in output.lines):
+        return
+
+    scopes: dict[str, int] = {}
+    for line in output.lines:
+        if found := _DATABASE_TOTAL.match(line.strip()):
+            scopes[found["scope"].lower()] = int(found["total"])
+
+    table = output.table("DEST", "MASK", "AGE")
+    if table is None:
+        return
+
+    # A two-line header, and on 9.4 a MISALIGNED one. `SPB` and `PREFIX` on the
+    # upper line sit over the two cost values; the lower line's `COST COST   AGE`
+    # is ten characters right of all three, so the age begins under the second
+    # `COST`. The two costs are therefore anchored on the upper line's words,
+    # and the age column drops its anchor and is found by its shape - see
+    # `Columns.after_previous`. Anchored on `AGE` instead, every row of both
+    # captures was skipped with "invalid literal for int(): 'day(s),'": loudly
+    # wrong rather than quietly, which is the only reason this was cheap to find.
+    labels: list[str | tuple[str, ...]] = [
+        "DEST",
+        "MASK",
+        "NEXT",
+        "VRFID",
+        "ISID",
+        "ISID",
+        "INTERFACE",
+        "SPB",
+        "PREFIX",
+        "AGE",
+        "AREA",
+        "AREA-NAME",
+    ]
+    age = labels.index("AGE")
+    shapes = tuple(_AGE if index == age else TOKEN for index in range(len(labels)))
+    columns = Columns.locate(table.header, *labels, shapes=shapes).after_previous(age)
+
+    def build(cells: list[str]) -> DvrDatabaseEntry:
+        return DvrDatabaseEntry(
+            destination=_ipv4(cells[0]),
+            mask=cells[1].strip(),
+            next_hop=free_text(cells[2]),
+            vrf_id=optional_int(cells[3]),
+            l3_isid=optional_int(cells[4]),
+            l2_isid=optional_int(cells[5]),
+            outgoing_interface=optional(cells[6]),
+            spb_cost=optional_int(cells[7]),
+            prefix_cost=optional_int(cells[8]),
+            age=optional(cells[9]),
+            area=optional(cells[10]),
+            area_name=optional(cells[11]),
+            home_total=scopes.get("home"),
+            remote_total=scopes.get("remote"),
+        )
+
+    yield from output.build_each(columns.cut_rows(table.rows), build)
+
+
+@dataclass(frozen=True, slots=True)
+class DvrRoute:
+    """One route DvR distributes to its domain: a subnet, not a host.
+
+    `show dvr routes` is the node's statement of what it ADVERTISES, where
+    `show dvr database` is what it holds. A subnet that is missing here is a
+    subnet the Leaves will not learn, however healthy the interface looks.
+    """
+
+    destination: str
+    mask: str
+    next_hop: str | None  # a DvR node's name
+    vrf_id: int | None
+    l3_isid: int | None
+    l2_isid: int | None
+    #: `E` (ECMP) or `R` (redistributed), by the legend under the table; None
+    #: for the plain '-' that an ordinary DvR route prints.
+    route_type: str | None
+    cost: int | None
+
+    #: The one footer, repeated on every row: how many of the node's routes
+    #: this answer showed, and how many it has.
+    shown: int | None = None
+    declared_total: int | None = None
+
+    @property
+    def prefix_length(self) -> int | None:
+        return _prefix_length(self.mask)
+
+    @property
+    def is_ecmp(self) -> bool:
+        return (self.route_type or "").strip().upper() == "E"
+
+    @property
+    def is_redistributed(self) -> bool:
+        """Learned from outside DvR (a static route, OSPF, BGP) and injected.
+
+        Worth separating: a redistributed route disappears when the thing that
+        fed it does, which is a different fault from a DvR one.
+        """
+        return (self.route_type or "").strip().upper() == "R"
+
+
+@parser("show dvr routes")
+def parse_dvr_routes(output: Output) -> Iterator[DvrRoute]:
+    """`show dvr routes` -> one DvrRoute per row."""
+    if any(_NO_INSTANCE.match(line) for line in output.lines):
+        return
+
+    shown = total = None
+    for line in output.lines:
+        if found := _ROUTE_TOTAL.match(line.strip()):
+            shown, total = int(found["shown"]), int(found["total"])
+
+    table = output.table("DEST", "MASK", "TYPE")
+    if table is None:
+        return
+
+    labels: list[str | tuple[str, ...]] = [
+        "DEST",
+        "MASK",
+        "NEXT",
+        "VRFID",
+        "ISID",
+        "ISID",
+        "TYPE",
+        "COST",
+    ]
+    columns = Columns.locate(table.header, *labels, shapes=tuple(TOKEN for _ in labels))
+
+    def build(cells: list[str]) -> DvrRoute:
+        return DvrRoute(
+            destination=_ipv4(cells[0]),
+            mask=cells[1].strip(),
+            next_hop=free_text(cells[2]),
+            vrf_id=optional_int(cells[3]),
+            l3_isid=optional_int(cells[4]),
+            l2_isid=optional_int(cells[5]),
+            route_type=optional(cells[6]),
+            cost=optional_int(cells[7]),
+            shown=shown,
+            declared_total=total,
+        )
+
+    yield from output.build_each(columns.cut_rows(table.rows), build)
+
+
+@dataclass(frozen=True, slots=True)
+class DvrBackboneEntry:
+    """One host entry carried over the SPB backbone, with the node that sent it.
+
+    This is the table that answers "which switch has that host" on a DvR estate
+    without asking every node: `ADV-CONTROLLER` is the Controller that learned
+    the host on its own UNI port and advertised it. `show dvr host-entries` on
+    one node answers only for that node's ports (see `DvrHostEntry.owned_here`);
+    this one names the owner.
+    """
+
+    address: str
+    mac_address: str | None
+    l3_isid: int | None
+    l2_isid: int | None  # the Layer 2 VSN the host sits in
+    domain_id: int | None
+    #: The Controller that advertised the host. The answer to "where is it".
+    adv_controller: str | None
+    next_hop: str | None
+    #: `HOME` for this node's own area, otherwise the remote area, as printed.
+    area: str | None
+    area_name: str | None
+
+    #: The two footer counts, repeated on every row of the same answer.
+    #:
+    #: `Remote: 0 out of 0` on a node that should have peers means the backbone
+    #: has told it nothing, so an address missing from this table says nothing
+    #: about whether the address exists. Both dvr4 Controllers print exactly
+    #: that, and each holds only its own host.
+    home_total: int | None = None
+    remote_total: int | None = None
+
+    @property
+    def is_home(self) -> bool:
+        return (self.area or "").strip().upper() == "HOME"
+
+    @property
+    def advertised_by_itself(self) -> bool:
+        """The advertising Controller is also the next hop: the entry came
+        straight from the node that owns the host, not relayed through another.
+        """
+        if self.adv_controller is None or self.next_hop is None:
+            return False
+        return self.adv_controller.strip().lower() == self.next_hop.strip().lower()
+
+
+@parser("show dvr backbone-entries")
+def parse_dvr_backbone_entries(output: Output) -> Iterator[DvrBackboneEntry]:
+    """`show dvr backbone-entries` -> one DvrBackboneEntry per row."""
+    if any(_NO_INSTANCE.match(line) for line in output.lines):
+        return
+
+    scopes: dict[str, int] = {}
+    for line in output.lines:
+        if found := _BACKBONE_ROUTE_TOTAL.match(line.strip()):
+            scopes[found["scope"].lower()] = int(found["total"])
+
+    table = output.table("IP-ADDRESS", "MAC-ADDRESS", "ADV-CONTROLLER")
+    if table is None:
+        return
+
+    # HOST / L3VSN / L2VSN / DOMAIN sit above MAC-ADDRESS / ISID / ISID / ID,
+    # and NEXT HOP is two words, so the column is anchored on NEXT.
+    labels: list[str | tuple[str, ...]] = [
+        "IP-ADDRESS",
+        "MAC-ADDRESS",
+        "ISID",
+        "ISID",
+        "ID",
+        "ADV-CONTROLLER",
+        "NEXT",
+        "AREA",
+        "AREA-NAME",
+    ]
+    columns = Columns.locate(table.header, *labels, shapes=tuple(TOKEN for _ in labels))
+
+    def build(cells: list[str]) -> DvrBackboneEntry:
+        return DvrBackboneEntry(
+            address=_ipv4(cells[0]),
+            mac_address=mac(cells[1]) if optional(cells[1]) else None,
+            l3_isid=optional_int(cells[2]),
+            l2_isid=optional_int(cells[3]),
+            domain_id=optional_int(cells[4]),
+            adv_controller=free_text(cells[5]),
+            next_hop=free_text(cells[6]),
+            area=optional(cells[7]),
+            area_name=optional(cells[8]),
+            home_total=scopes.get("home"),
+            remote_total=scopes.get("remote"),
         )
 
     yield from output.build_each(columns.cut_rows(table.rows), build)
