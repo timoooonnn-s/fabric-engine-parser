@@ -101,6 +101,17 @@ BUNDLED_CAPTURES = (
     # and their tests exist to prevent.
     "fe-9.4-gns3-dojo-dvr4-fe-01-controller",
     "fe-9.4-gns3-dojo-dvr4-fe-02-controller",
+    # The same lab on 2026-12-28, built to its full design, plus its LEAF and
+    # one deliberately broken Controller. `tests/test_dvr_interfaces.py` reads
+    # all three BY NAME, and each carries something no other capture has: a
+    # Leaf's `show dvr interfaces` header with no Admin State column (the shape
+    # that raised `column 'STATE' not found` and skipped the whole table), the
+    # Leaf's `This command can not be executed on DVR Leaf.`, a DvR interface
+    # in a VRF so VRFID and L3VSN ISID are not both 0 for once, and `N/A` in
+    # the SPBMC State and IGMP Version columns.
+    "fe-9.4-gns3-dojo-dvr4-complete-fe-01-controller",
+    "fe-9.4-gns3-dojo-dvr4-complete-fe-03-leaf",
+    "fe-9.4-gns3-dojo-dvr4-gateways-off-fe-02-controller",
     "fe-9.4-gns3-dojo-fabric4-fe-01",
     # ERS/BOSS and Junos, the two other OS families (0032). Five real work
     # captures and four documented samples, ~12 KB in all - and the only
