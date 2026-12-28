@@ -1,0 +1,8 @@
+[
+  {
+    "monitoring": false,
+    "traps_send": true,
+    "alarm_port_down": false,
+    "monitor_interval": 5
+  }
+]

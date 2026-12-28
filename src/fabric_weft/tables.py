@@ -95,8 +95,7 @@ def split_tables(lines: Iterable[str], *, gaps: bool = False) -> list[Table]:
     for line in lines:
         rule = _RULE.match(line)
         if rows is not None:
-            if (line.strip() and not rule
-                    and not _FOOTER.match(line) and not _LEGEND.match(line)):
+            if line.strip() and not rule and not _FOOTER.match(line) and not _LEGEND.match(line):
                 rows.append(line)
                 gap = False
                 continue
@@ -155,8 +154,12 @@ class Columns:
     shapes: tuple[re.Pattern[str] | None, ...] = ()
 
     @classmethod
-    def locate(cls, header: str | Sequence[str], *labels: str | Sequence[str],
-               shapes: Sequence[re.Pattern[str] | None] | None = None) -> Columns:
+    def locate(
+        cls,
+        header: str | Sequence[str],
+        *labels: str | Sequence[str],
+        shapes: Sequence[re.Pattern[str] | None] | None = None,
+    ) -> Columns:
         """Find each label left to right; repeated labels (two 'PORT's) are fine.
 
         `header` is one header line, or all of them: then each label is taken from
@@ -183,22 +186,56 @@ class Columns:
             spellings = (label,) if isinstance(label, str) else tuple(label)
             if not spellings:
                 raise ValueError("a column needs at least one spelling")
-            alternatives = "|".join(re.escape(spelling.upper()) for spelling
-                                    in sorted(spellings, key=len, reverse=True))
+            alternatives = "|".join(
+                re.escape(spelling.upper()) for spelling in sorted(spellings, key=len, reverse=True)
+            )
             pattern = re.compile(rf"(?<!\S)(?:{alternatives})(?!\S)")
             matches = [m for upper in uppers if (m := pattern.search(upper, position))]
             if not matches:
-                named = (repr(spellings[0]) if len(spellings) == 1
-                         else " / ".join(map(repr, spellings)))
+                named = (
+                    repr(spellings[0]) if len(spellings) == 1 else " / ".join(map(repr, spellings))
+                )
                 raise ValueError(f"column {named} not found in header {lines!r}")
             found = min(matches, key=lambda match: match.start())
             starts.append(found.start())
             position = found.end()
         starts[0] = 0  # the first column always starts at the left margin
         if shapes is not None and len(shapes) != len(labels):
-            raise ValueError(f"{len(labels)} column(s) but {len(shapes)} shape(s): "
-                             f"a spill-tolerant Columns needs one shape per column")
+            raise ValueError(
+                f"{len(labels)} column(s) but {len(shapes)} shape(s): "
+                f"a spill-tolerant Columns needs one shape per column"
+            )
         return cls(tuple(starts), tuple(shapes) if shapes is not None else ())
+
+    def after_previous(self, index: int) -> Columns:
+        """A copy where column `index` starts wherever the value to its left
+        ends, instead of under its own header word.
+
+        For a header word printed RIGHT of the values beneath it by more than
+        the one character `_start_in` forgives. 9.4 `show dvr database` does
+        exactly that: the upper header line's `SPB` (101) and `PREFIX` (106)
+        sit over the two costs, and the lower line's `COST COST   AGE` is ten
+        characters further right than all three - so the age begins at 113 and
+        its header word at 123.
+
+        A shaped column starts at its header offset **or just after the previous
+        value, whichever is LATER** (see `cut`), so a header word sitting right
+        of its own values cannot be reached by shifting: the anchor has to go.
+        The shape then finds the value by scanning forward, which is what it is
+        for. The new start is one past the previous column's, which keeps the
+        column to the left bounded - setting it to 0 would leave that column
+        with a limit of its own start and silently empty every cell in it.
+
+        Shaped columns only: without shapes the cells are cut at the offsets,
+        and a column starting left of its values would swallow its neighbour.
+        """
+        if not self.shapes:
+            raise ValueError("after_previous needs a Columns with shapes")
+        if index <= 0:
+            raise ValueError("the first column already starts at the left margin")
+        starts = list(self.starts)
+        starts[index] = starts[index - 1] + 1
+        return Columns(tuple(starts), self.shapes)
 
     def cut(self, line: str) -> list[str]:
         """Cut a line into its cells.
@@ -227,16 +264,14 @@ class Columns:
         if not self.shapes:
             starts = [self._start_in(line, start) for start in self.starts]
             ends = (*starts[1:], None)
-            return [line[start:end].strip()
-                    for start, end in zip(starts, ends, strict=True)]
+            return [line[start:end].strip() for start, end in zip(starts, ends, strict=True)]
         return self._cut_spilled(line)
 
     def _cut_spilled(self, line: str) -> list[str]:
         values: list[str] = []
         floor = 0
         last = len(self.starts) - 1
-        for index, (start, shape) in enumerate(zip(self.starts, self.shapes,
-                                                   strict=True)):
+        for index, (start, shape) in enumerate(zip(self.starts, self.shapes, strict=True)):
             at = max(self._start_in(line, start), floor)
             if index == last:
                 values.append(line[at:].strip())
@@ -260,22 +295,19 @@ class Columns:
         captures came back with `system_name='fe-02                     5'`.
         """
         end = max(self._start_in(line, nxt), at)
-        if (_MIN_SHIFTABLE_COLUMN <= end < len(line)
-                and " " not in line[end - 2 : end + 1]):
+        if _MIN_SHIFTABLE_COLUMN <= end < len(line) and " " not in line[end - 2 : end + 1]:
             while end < len(line) and not line[end].isspace():
                 end += 1
             return line[at:end].strip(), end + 1
         return line[at:end].strip(), 0
 
-    def _cut_shaped(self, line: str, at: int, nxt: int,
-                    shape: re.Pattern[str]) -> tuple[str, int]:
+    def _cut_shaped(self, line: str, at: int, nxt: int, shape: re.Pattern[str]) -> tuple[str, int]:
         """A column whose value has a known shape: it ends where that match
         ends, wherever in the column it started."""
         # the value's first character lies before the next column's (which may
         # itself sit one left of its header word)
         limit = max(self._start_in(line, nxt), at + 1)
-        first = next((j for j in range(at, min(limit, len(line)))
-                      if not line[j].isspace()), None)
+        first = next((j for j in range(at, min(limit, len(line))) if not line[j].isspace()), None)
         found = shape.match(line, first) if first is not None else None
         if found is None:
             return "", at

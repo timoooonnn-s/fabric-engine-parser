@@ -1,0 +1,32 @@
+[
+  {
+    "isid": 20040,
+    "status": "learned",
+    "mac": "00:50:79:66:68:06",
+    "interface": "Port-1/4",
+    "endpoint": "Port-1/4",
+    "port": "1/4",
+    "customer_vid": null,
+    "entry_type": "LOCAL",
+    "dest_mac": null,
+    "bvlan": null,
+    "dest_sysname": null,
+    "area_role": "HOME",
+    "area_name": null
+  },
+  {
+    "isid": 20040,
+    "status": "learned",
+    "mac": "00:50:79:66:68:07",
+    "interface": "Port-1/1",
+    "endpoint": "Port-1/1",
+    "port": "1/1",
+    "customer_vid": null,
+    "entry_type": "NON-LOCAL",
+    "dest_mac": "0c:52:cd:10:00:84",
+    "bvlan": 4052,
+    "dest_sysname": "fe-02",
+    "area_role": "HOME",
+    "area_name": null
+  }
+]

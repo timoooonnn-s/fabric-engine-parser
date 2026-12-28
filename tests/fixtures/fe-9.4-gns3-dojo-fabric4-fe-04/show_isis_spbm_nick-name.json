@@ -1,0 +1,42 @@
+[
+  {
+    "lsp_id": "0c20.7fd0.0084.00-00",
+    "system_id": "0c20.7fd0.0084",
+    "lifetime_seconds": 594,
+    "nickname": "0.00.14",
+    "virtual_bmac": "00:00:00:00:00:00",
+    "host_name": "fe-04",
+    "area": "HOME",
+    "area_name": null
+  },
+  {
+    "lsp_id": "0c29.e92f.0084.00-00",
+    "system_id": "0c29.e92f.0084",
+    "lifetime_seconds": 591,
+    "nickname": "0.00.11",
+    "virtual_bmac": "00:00:00:00:00:00",
+    "host_name": "fe-01",
+    "area": "HOME",
+    "area_name": null
+  },
+  {
+    "lsp_id": "0c52.cd10.0084.00-00",
+    "system_id": "0c52.cd10.0084",
+    "lifetime_seconds": 592,
+    "nickname": "0.00.12",
+    "virtual_bmac": "00:00:00:00:00:00",
+    "host_name": "fe-02",
+    "area": "HOME",
+    "area_name": null
+  },
+  {
+    "lsp_id": "0cdd.ebb4.0084.00-00",
+    "system_id": "0cdd.ebb4.0084",
+    "lifetime_seconds": 589,
+    "nickname": "0.00.13",
+    "virtual_bmac": "00:00:00:00:00:00",
+    "host_name": "fe-03",
+    "area": "HOME",
+    "area_name": null
+  }
+]

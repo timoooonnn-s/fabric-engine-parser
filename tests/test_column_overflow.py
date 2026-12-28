@@ -55,7 +55,13 @@ def test_a_port_list_wider_than_its_column_keeps_every_port() -> None:
     assert [r.isid for r in records] == [20040, 20060]
     first = records[0]
     assert [(b.port, b.customer_vid) for b in first.port_bindings] == [
-        ("1/4", 40), ("1/5", 40), ("1/6", 40), ("1/7", 40), ("1/8", 40), ("1/9", 40)]
+        ("1/4", 40),
+        ("1/5", 40),
+        ("1/6", 40),
+        ("1/7", 40),
+        ("1/8", 40),
+        ("1/9", 40),
+    ]
     # and the cells after the overflow are still themselves
     assert first.mlt_bindings == ()
     assert first.origin == "C  ---  -  ---  -  -  --"
@@ -156,13 +162,11 @@ def test_a_free_text_cell_still_honours_the_one_character_left_shift() -> None:
     every 9.4 capture came back as `system_name='fe-02                     5'`
     with the SysDescr a character short - 18 golden files said so.
     """
-    text = (FIXTURES / "fe-9.4-gns3-lab6-fe-01"
-            / "show_lldp_neighbor_summary.txt").read_text()
+    text = (FIXTURES / "fe-9.4-gns3-lab6-fe-01" / "show_lldp_neighbor_summary.txt").read_text()
     records, skipped = _records("show lldp neighbor summary", text)
     assert not skipped
     assert {r.system_name for r in records} == {"fe-02", "fe-03", "fe-04"}
-    assert {r.system_description for r in records} == {
-        "5520-24T-FabricEngine (9.4.0.0)"}
+    assert {r.system_description for r in records} == {"5520-24T-FabricEngine (9.4.0.0)"}
 
 
 # --------------------------------------------------------------------------- #
@@ -269,24 +273,26 @@ def test_a_real_controller_prints_gw_ipv4_as_two_words() -> None:
     and the parser returned NO records for a Controller holding 61 interfaces -
     the fabric's own VLAN <-> I-SID statement, gone, behind one skipped line.
     """
-    text = (FIXTURES / "prod-vsp7400-dvr-controller-9.1"
-            / "show_dvr_interfaces.txt").read_text()
+    text = (FIXTURES / "prod-vsp7400-dvr-controller-9.1" / "show_dvr_interfaces.txt").read_text()
     assert "GW IPv4" in text, "the fixture's point is the two-word spelling"
     result = parse("show dvr interfaces", text)
     rows = list(result)
     assert result.complete
     assert result.skipped == ()
     assert [(row.l2_isid, row.vlan_id) for row in rows] == [
-        (2700040, 300), (2700041, 200), (2512240, 2240)]
+        (2700040, 300),
+        (2700041, 200),
+        (2512240, 2240),
+    ]
     # the gateway is whole: anchoring the column on `IPV4` instead of `GW`
     # would return '20.7.1' here and raise nothing (see test_tables.py)
-    assert [row.gateway for row in rows] == [
-        "10.20.7.1", "10.20.8.1", "10.21.112.1"]
+    assert [row.gateway for row in rows] == ["10.20.7.1", "10.20.8.1", "10.21.112.1"]
 
 
 # --------------------------------------------------------------------------- #
 # show interfaces gigabitEthernet auto-sense: the page break
 # --------------------------------------------------------------------------- #
+
 
 def test_auto_sense_rows_survive_the_page_break_after_every_twelfth() -> None:
     """The real 9.4 output puts a blank line after every twelfth row. A blank
@@ -298,8 +304,9 @@ def test_auto_sense_rows_survive_the_page_break_after_every_twelfth() -> None:
     replaces, on the same capture: 26 ports against 12. Which is why a
     consumer is never migrated on the new parser's word alone.
     """
-    text = (FIXTURES / "fe-9.4-gns3-factory"
-            / "show_interfaces_gigabitethernet_auto-sense.txt").read_text()
+    text = (
+        FIXTURES / "fe-9.4-gns3-factory" / "show_interfaces_gigabitethernet_auto-sense.txt"
+    ).read_text()
     result = parse("show interfaces gigabitethernet auto-sense", text)
     records = list(result)
     assert result.complete

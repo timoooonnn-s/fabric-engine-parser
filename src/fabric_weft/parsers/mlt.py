@@ -13,6 +13,7 @@ from fabric_weft.output import Output, fullmatch
 from fabric_weft.registry import parser
 from fabric_weft.tables import TEXT, TOKEN, Columns, Table
 from fabric_weft.values import (
+    ID_ARGUMENT,
     PORT,
     duration,
     flag,
@@ -210,7 +211,9 @@ _SECONDARY_TABLES: tuple[
 )
 
 
-@parser("show mlt")
+# `show mlt ?` takes an MLT id OR a sub-command (error, i-sid, name, stats).
+# Same shape as `show i-sid`: an id is an argument, a sub-command name is not.
+@parser("show mlt", arguments=ID_ARGUMENT)
 def parse_mlts(output: Output) -> Iterator[Mlt]:
     """`show mlt` -> one Mlt per MLT, merged from the four tables the command prints."""
     info = output.table("MLTID", "IFINDEX", "NAME", "MEMBERS")

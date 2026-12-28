@@ -114,7 +114,14 @@ _PROFILES: dict[Platform, PlatformProfile] = {
         # session look like release variance. A plain mode switch: no separate
         # enable password for the logged-in account.
         privilege_command="enable",
-        read_verbs=frozenset({"show"}),
+        # `dir` is the second read verb, and it is on VOSS ALONE. Checked
+        # against the switch on 2026-12-26 (FEGNS3.9.4.0.0, 5520): `dir ?`
+        # offers exactly `-l`, `-r` and a directory path - there is no
+        # write-capable sub-option on this platform - and `show dir` does not
+        # exist, so free space is not reachable through `show` at all. File
+        # operations here are their own commands (`copy`, `delete`, `mkdir`,
+        # `rmdir`, `move`) and none of them is `dir`. See docs/decisions/0038.
+        read_verbs=frozenset({"show", "dir"}),
         patient_login=False,
         verified=True,
     ),

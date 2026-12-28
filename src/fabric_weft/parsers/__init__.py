@@ -16,7 +16,10 @@ from fabric_weft.parsers import (
     junos,
     lldp,
     mlt,
+    optics,
+    storage,
     system,
+    vlacp,
     vlan,
 )
 
@@ -31,6 +34,9 @@ __all__ = [
     "junos",
     "lldp",
     "mlt",
+    "optics",
+    "storage",
     "system",
+    "vlacp",
     "vlan",
 ]

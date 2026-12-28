@@ -113,7 +113,13 @@ def test_a_value_that_overflows_its_column_is_not_cut_in_two() -> None:
     table = split_tables(ISID_8X.splitlines())[0]
     columns = Columns.locate(table.header, *ISID_LABELS, shapes=ISID_SHAPES)
     assert columns.cut(table.rows[0]) == [
-        "2500695", "ELAN", "695", "1/14,1/15,1/16,1/17,1/18", "35", "CONFIG"]
+        "2500695",
+        "ELAN",
+        "695",
+        "1/14,1/15,1/16,1/17,1/18",
+        "35",
+        "CONFIG",
+    ]
 
 
 def test_without_shapes_every_cell_after_the_overflow_is_wrong() -> None:
@@ -123,15 +129,13 @@ def test_without_shapes_every_cell_after_the_overflow_is_wrong() -> None:
     MLT id. Nothing is skipped and nothing looks wrong."""
     table = split_tables(ISID_8X.splitlines())[0]
     cells = Columns.locate(table.header, *ISID_LABELS).cut(table.rows[0])
-    assert cells == [
-        "2500695", "ELAN", "695", "1/14,1/15,1/16,1/17,", "1/18", "35   CONFIG"]
+    assert cells == ["2500695", "ELAN", "695", "1/14,1/15,1/16,1/17,", "1/18", "35   CONFIG"]
 
 
 def test_free_text_keeps_its_spaces_and_stops_at_the_next_column() -> None:
     header = "ID   NAME                 STATE"
     row = "7    Server VLAN uplink   up"
-    columns = Columns.locate(header, "ID", "NAME", "STATE",
-                             shapes=(TOKEN, TEXT, TOKEN))
+    columns = Columns.locate(header, "ID", "NAME", "STATE", shapes=(TOKEN, TEXT, TOKEN))
     assert columns.cut(row) == ["7", "Server VLAN uplink", "up"]
 
 
@@ -140,24 +144,21 @@ def test_free_text_that_runs_across_the_next_column_ends_at_its_own_space() -> N
     being cut: 'Server-VLAN-uplink-very-long' must come back whole."""
     header = "ID   NAME             STATE"
     row = "7    Server-VLAN-uplink-very-long up"
-    columns = Columns.locate(header, "ID", "NAME", "STATE",
-                             shapes=(TOKEN, TEXT, TOKEN))
+    columns = Columns.locate(header, "ID", "NAME", "STATE", shapes=(TOKEN, TEXT, TOKEN))
     assert columns.cut(row) == ["7", "Server-VLAN-uplink-very-long", "up"]
 
 
 def test_an_empty_shaped_cell_comes_back_empty_and_does_not_eat_the_next() -> None:
     header = "ID   MLT  ORIGIN"
     row = "7         CONFIG"
-    columns = Columns.locate(header, "ID", "MLT", "ORIGIN",
-                             shapes=(TOKEN, TOKEN, TOKEN))
+    columns = Columns.locate(header, "ID", "MLT", "ORIGIN", shapes=(TOKEN, TOKEN, TOKEN))
     assert columns.cut(row) == ["7", "", "CONFIG"]
 
 
 def test_the_last_column_still_takes_the_rest_of_the_line() -> None:
     header = "ID   NAME   DESCR"
     row = "7    srv-a  a long free-text description, commas and all"
-    columns = Columns.locate(header, "ID", "NAME", "DESCR",
-                             shapes=(TOKEN, TOKEN, TEXT))
+    columns = Columns.locate(header, "ID", "NAME", "DESCR", shapes=(TOKEN, TOKEN, TEXT))
     assert columns.cut(row)[2] == "a long free-text description, commas and all"
 
 
@@ -167,8 +168,7 @@ def test_a_shape_of_the_parsers_own_is_honoured() -> None:
     vlan_list = re.compile(r"[\d,\-]+")
     header = "MLT  VLANIDS          NAME"
     row = "35   4051,4052,100-104 MLT035.srv"
-    columns = Columns.locate(header, "MLT", "VLANIDS", "NAME",
-                             shapes=(TOKEN, vlan_list, TEXT))
+    columns = Columns.locate(header, "MLT", "VLANIDS", "NAME", shapes=(TOKEN, vlan_list, TEXT))
     assert columns.cut(row) == ["35", "4051,4052,100-104", "MLT035.srv"]
 
 
@@ -183,12 +183,9 @@ def test_cut_rows_still_folds_continuation_lines_with_shapes() -> None:
     """The two tolerances are independent and have to compose: a port list
     broken across two lines AND overflowing its column."""
     header = "ISID     PORT                MLT"
-    rows = ["2500695  1/14,1/15,1/16,1/17, 35",
-            "                  1/18,1/19"]
-    columns = Columns.locate(header, "ISID", "PORT", "MLT",
-                             shapes=(TOKEN, TOKEN, TOKEN))
-    assert columns.cut_rows(rows) == [
-        ["2500695", "1/14,1/15,1/16,1/17,1/18,1/19", "35"]]
+    rows = ["2500695  1/14,1/15,1/16,1/17, 35", "                  1/18,1/19"]
+    columns = Columns.locate(header, "ISID", "PORT", "MLT", shapes=(TOKEN, TOKEN, TOKEN))
+    assert columns.cut_rows(rows) == [["2500695", "1/14,1/15,1/16,1/17,1/18,1/19", "35"]]
 
 
 def test_a_header_block_survives_one_blank_line_but_not_two() -> None:
@@ -223,14 +220,16 @@ def test_a_footer_is_never_part_of_the_next_header() -> None:
     next table's title block, and a header block that survives a blank line
     would otherwise take it with it - making `has_columns` answer yes to words
     from a sentence."""
-    (table,) = split_tables([
-        "All 1 out of 1 Total Num of mlt displayed",
-        "",
-        "             WHERE      LOCAL",
-        "MLTID NAME   CREATED    PORT MEMBERS",
-        "-------------------------------------",
-        "403   f13    LOCAL      1/3-1/4",
-    ])
+    (table,) = split_tables(
+        [
+            "All 1 out of 1 Total Num of mlt displayed",
+            "",
+            "             WHERE      LOCAL",
+            "MLTID NAME   CREATED    PORT MEMBERS",
+            "-------------------------------------",
+            "403   f13    LOCAL      1/3-1/4",
+        ]
+    )
     assert table.has_columns("WHERE", "CREATED")
     for word in ("ALL", "TOTAL", "DISPLAYED"):
         assert not table.has_columns(word)
@@ -243,10 +242,12 @@ def test_a_footer_is_never_part_of_the_next_header() -> None:
 # The two spellings of the DvR gateway column, as the two firmwares print it.
 _GW_SPACED = (
     "Interface       Mask           L3ISID     VRFID    L2ISID     VLAN     "
-    "GW IPv4          State        State      Version")
+    "GW IPv4          State        State      Version"
+)
 _GW_HYPHENATED = (
     "INTERFACE        MASK              L3ISID    VRFID  L2ISID     VLAN  "
-    "GW-IPV4         STATE   STATE   VERSION")
+    "GW-IPV4         STATE   STATE   VERSION"
+)
 
 
 def test_a_label_is_matched_on_word_boundaries_so_a_hyphen_is_part_of_it() -> None:
@@ -278,10 +279,22 @@ def test_a_spelling_that_moves_the_column_right_would_truncate_the_value() -> No
     without raising and returns a value three characters short - and nothing
     downstream validates a gateway, so it would be a confidently wrong record.
     """
-    row = ("10.20.7.1       255.255.255.0  3700040    40       2700040    300"
-           "      10.20.7.1        enable       disable    2")
-    labels = ["INTERFACE", "MASK", "L3ISID", "VRFID", "L2ISID", "VLAN",
-              "IPV4", "STATE", "STATE", "VERSION"]
+    row = (
+        "10.20.7.1       255.255.255.0  3700040    40       2700040    300"
+        "      10.20.7.1        enable       disable    2"
+    )
+    labels = [
+        "INTERFACE",
+        "MASK",
+        "L3ISID",
+        "VRFID",
+        "L2ISID",
+        "VLAN",
+        "IPV4",
+        "STATE",
+        "STATE",
+        "VERSION",
+    ]
     shapes = tuple(TOKEN for _ in labels)
     wrong = Columns.locate(_GW_SPACED, *labels, shapes=shapes)
     assert wrong.cut(row)[6] == "20.7.1"
@@ -294,3 +307,70 @@ def test_a_spelling_that_moves_the_column_right_would_truncate_the_value() -> No
 def test_a_column_needs_at_least_one_spelling() -> None:
     with pytest.raises(ValueError, match="at least one spelling"):
         Columns.locate("A   B", "A", ())
+
+
+# A header word printed RIGHT of the values under it, which is what 9.4
+# `show dvr database` does: the two costs print under SPB/PREFIX on the upper
+# line, and AGE on the lower line is ten characters further right than the age
+# itself. Reduced here to the three columns that matter.
+_MISALIGNED = [
+    "              SPB  PREFIX",
+    "NAME          COST COST       AGE            AREA",
+]
+_MISALIGNED_ROW = "dc1-leaf-07   4    9  2 day(s), 03:14:15     HOME"
+_AGE = re.compile(r"(?:\d+\s+day\(s\),\s+)?[\d:]+")
+
+
+def test_a_header_word_right_of_its_values_truncates_them() -> None:
+    """What `after_previous` is for, stated as the failure it prevents: the age
+    begins at 22 and its header word at 30, so the anchored column starts
+    inside `day(s),` and the shape then matches nothing at all."""
+    columns = Columns.locate(
+        _MISALIGNED,
+        "NAME",
+        "SPB",
+        "PREFIX",
+        "AGE",
+        "AREA",
+        shapes=(TOKEN, TOKEN, TOKEN, _AGE, TOKEN),
+    )
+    assert columns.cut(_MISALIGNED_ROW)[3] == ""
+
+
+def test_after_previous_drops_the_anchor_so_the_shape_finds_the_value() -> None:
+    columns = Columns.locate(
+        _MISALIGNED,
+        "NAME",
+        "SPB",
+        "PREFIX",
+        "AGE",
+        "AREA",
+        shapes=(TOKEN, TOKEN, TOKEN, _AGE, TOKEN),
+    ).after_previous(3)
+    assert columns.cut(_MISALIGNED_ROW) == ["dc1-leaf-07", "4", "9", "2 day(s), 03:14:15", "HOME"]
+
+
+def test_after_previous_leaves_the_column_to_its_left_intact() -> None:
+    """The reason the new start is one past the previous column's and not 0: a
+    shaped column's search ends at the NEXT column's start, so a 0 there would
+    bound the column to its left by its own start and empty every cell in it."""
+    columns = Columns.locate(
+        _MISALIGNED,
+        "NAME",
+        "SPB",
+        "PREFIX",
+        "AGE",
+        "AREA",
+        shapes=(TOKEN, TOKEN, TOKEN, _AGE, TOKEN),
+    ).after_previous(3)
+    assert columns.starts[3] == columns.starts[2] + 1
+    assert columns.cut(_MISALIGNED_ROW)[2] == "9"
+
+
+def test_after_previous_needs_shapes_and_not_the_first_column() -> None:
+    plain = Columns.locate(_MISALIGNED, "NAME", "AGE")
+    with pytest.raises(ValueError, match="shapes"):
+        plain.after_previous(1)
+    shaped = Columns.locate(_MISALIGNED, "NAME", "AGE", shapes=(TOKEN, _AGE))
+    with pytest.raises(ValueError, match="left margin"):
+        shaped.after_previous(0)

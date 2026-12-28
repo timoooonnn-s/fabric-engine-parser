@@ -1,0 +1,22 @@
+************************************************************************************
+		Command Execution Time: Sat Dec 26 16:57:05 2026 UTC
+************************************************************************************
+
+============================================================================================================================================
+                                                              I-SID Fdb Table
+============================================================================================================================================
+I-SID     STATUS     MAC-ADDRESS        INTERFACE        TYPE       DEST-MAC           BVLAN DEST-SYSNAME       AREA-ROLE  AREA-NAME        
+--------------------------------------------------------------------------------------------------------------------------------------------
+20010     learned    00:50:79:66:68:00  Port-1/2         NON-LOCAL  0c:dd:eb:b4:00:84  4052  fe-03              HOME                        
+20010     learned    00:50:79:66:68:01  Port-1/3         LOCAL      00:00:00:00:00:00  0                        HOME                        
+20020     learned    00:50:79:66:68:02  Port-1/2         NON-LOCAL  0c:dd:eb:b4:00:84  4052  fe-03              HOME                        
+20020     learned    00:50:79:66:68:03  Port-1/4         LOCAL      00:00:00:00:00:00  0                        HOME                        
+20030     learned    00:50:79:66:68:04  Port-1/2         NON-LOCAL  0c:dd:eb:b4:00:84  4052  fe-03              HOME                        
+20030     learned    00:50:79:66:68:05  Port-1/5         LOCAL      00:00:00:00:00:00  0                        HOME                        
+
+c: customer vid   u: untagged-traffic
+C: manually configured; D: discovered by FA or EPT
+M: FA management; E: discovered by EAP; A: auto-sense
+l: discover by local switch  r: discover by remote VIST switch
+
+All 6 out of 6 Total Num of i-sid FDB Entries displayed

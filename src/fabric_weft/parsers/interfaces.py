@@ -148,7 +148,8 @@ _STATE_LAYOUTS = ("%m/%d/%y %H:%M:%S", "%m/%d/%Y %H:%M:%S")
 # the surest sign: every value this column prints carries a time, and no REASON
 # ever does - they are words like 'SSH', 'CLI' and '--'.
 _DATE_SHAPED = re.compile(
-    r"\d{1,2}:\d{2}:\d{2}|\d{1,2}\s*/\s*\d{1,2}\s*/\s*\d{2,4}|\d{4}-\d{1,2}-\d{1,2}")
+    r"\d{1,2}:\d{2}:\d{2}|\d{1,2}\s*/\s*\d{1,2}\s*/\s*\d{2,4}|\d{4}-\d{1,2}-\d{1,2}"
+)
 _STATE_ROW = re.compile(rf"{_STATE_BASE}{_STATE_REASON}\s+(?P<changed>{_STATE_DATE})")
 _STATE_NO_DATE = re.compile(_STATE_BASE + _STATE_REASON)
 _PORT_VLANS_COLUMNS = (
@@ -158,9 +159,8 @@ _PORT_VLANS_COLUMNS = (
 )
 _PORT_VLANS_ROW = re.compile(_PORT_VLANS_COLUMNS)
 _PORT_VLANS_ROW_9X = re.compile(_PORT_VLANS_COLUMNS + r"\s+(?P<flex_uni>\S+)")
-_FLEX_UNI = r"\s+(?P<flex_uni>\S+)"            # 9.x adds FA/Flex UNI
-_STATE_ROW_9X = re.compile(
-    rf"{_STATE_BASE}{_STATE_REASON}\s+(?P<changed>{_STATE_DATE}){_FLEX_UNI}")
+_FLEX_UNI = r"\s+(?P<flex_uni>\S+)"  # 9.x adds FA/Flex UNI
+_STATE_ROW_9X = re.compile(rf"{_STATE_BASE}{_STATE_REASON}\s+(?P<changed>{_STATE_DATE}){_FLEX_UNI}")
 _STATE_NO_DATE_9X = re.compile(_STATE_BASE + _STATE_REASON + _FLEX_UNI)
 
 
@@ -215,8 +215,7 @@ def parse_port_names(output: Output) -> Iterator[PortName]:
     shapes += [TOKEN] if has_link_trap else []
     shapes += [TOKEN, TOKEN, TOKEN]
     shapes += [TOKEN] if has_vlan_mode else []
-    columns = Columns.locate(header_line_with(table, "DUPLEX"), *labels,
-                             shapes=shapes)
+    columns = Columns.locate(header_line_with(table, "DUPLEX"), *labels, shapes=shapes)
 
     def build(cells: list[str]) -> PortName:
         number, name, description = cells[:3]
@@ -252,12 +251,13 @@ def parse_port_states(output: Output) -> Iterator[PortState]:
         cells = dated.fullmatch(line) or fullmatch(undated, line)
         reason = " ".join((cells["reason"] or "").split())
         if reason and set(reason) <= {"-", " "}:
-            reason = ""              # REASON and an empty DATE, both printed '--'
+            reason = ""  # REASON and an empty DATE, both printed '--'
         changed = cells.groupdict().get("changed")
         if changed is None and _DATE_SHAPED.search(reason):
             raise ValueError(
                 f"the DATE column of this row is not a date this parser reads: "
-                f"{reason!r} - the port's last state change would be lost")
+                f"{reason!r} - the port's last state change would be lost"
+            )
         return PortState(
             port=cells["port"],
             admin_up=flag(cells["admin"]),
@@ -463,8 +463,7 @@ def parse_port_auto_sense(output: Output) -> Iterator[PortAutoSense]:
     if table is None:
         return
     labels = ["NUM", "STATUS", "STATE", "PORT-DATA-ISID", "PORT-WAIT-INTERVAL", "NO-NNI"]
-    columns = Columns.locate(table.header, *labels,
-                             shapes=tuple(TOKEN for _ in labels))
+    columns = Columns.locate(table.header, *labels, shapes=tuple(TOKEN for _ in labels))
 
     def build(cells: list[str]) -> PortAutoSense:
         number, status, state, data_isid, wait, no_nni = cells
@@ -553,6 +552,103 @@ def parse_port_fdb(output: Output) -> Iterator[PortFdbEntry]:
             interface=cells["interface"],
             port=port_of(cells["interface"]),
             smlt_remote=flag(cells["smlt_remote"]),
+        )
+
+    yield from output.build_each(table.rows, build)
+
+
+#: The ten counters of `show interfaces gigabitEthernet error`, in printed order,
+#: as (field name, whether it is a physical fault). See `PortErrors.errors`.
+_ERROR_COUNTERS: tuple[tuple[str, bool], ...] = (
+    ("align", True),
+    ("fcs", True),
+    ("frames_too_long", True),
+    ("frames_too_short", True),
+    ("link_failures", True),
+    ("carrier_sense", True),
+    ("carrier_errors", True),
+    ("sqe_test_errors", True),
+    # Not faults - see the docstring on `errors`.
+    ("in_discards", False),
+    ("rate_limit_drops", False),
+)
+
+#: `1/1      0       0  ...` - a port and exactly ten decimal counters. Matched as
+#: a row rather than sliced by column, so a release that widens a column does not
+#: silently shift every value one field to the left.
+_ERROR_ROW = re.compile(
+    rf"(?P<port>{PORT})\s+" + r"\s+".join(rf"(?P<{name}>\d+)" for name, _ in _ERROR_COUNTERS)
+)
+
+
+@dataclass(frozen=True, slots=True)
+class PortErrors:
+    """One port's error counters.
+
+    These are counters since the last clear, not a rate: a non-zero FCS count on
+    a link that has been up for two years says far less than the same count on
+    one brought up this morning. The caller that cares about a rate reads twice
+    and subtracts; this library reports what the switch printed.
+    """
+
+    port: str
+
+    align: int
+    """Alignment errors: a frame whose length was not a whole number of octets."""
+    fcs: int
+    """**CRC errors.** VOSS prints the frame check sequence count under `ERROR
+    FCS`, with no column anywhere called CRC - which is worth knowing when
+    somebody asks for the CRC count on a port and this is the answer."""
+    frames_too_long: int
+    frames_too_short: int
+    link_failures: int
+    carrier_sense: int
+    carrier_errors: int
+    sqe_test_errors: int
+
+    in_discards: int
+    """Frames discarded on ingress. Not necessarily a fault - see `errors`."""
+    rate_limit_drops: int
+    """Frames dropped by a configured rate limit. Policy working, not a fault."""
+
+    @property
+    def errors(self) -> int:
+        """The physical error counters, summed.
+
+        `in_discards` and `rate_limit_drops` are deliberately **not** in this
+        total, and that is the only opinion in this record. A rate-limit drop is
+        a configured policy doing its job, and a discard can be a full buffer on
+        a healthy port; rolling either into an error count would make a working
+        switch look faulty and teach somebody to ignore the number. Both are
+        still on the record, because a caller that wants them has them.
+        """
+        return sum(getattr(self, name) for name, physical in _ERROR_COUNTERS if physical)
+
+    @property
+    def clean(self) -> bool:
+        """Whether every physical error counter is zero."""
+        return self.errors == 0
+
+
+@parser("show interfaces gigabitethernet error", arguments=PORT_LIST)
+def parse_port_errors(output: Output) -> Iterator[PortErrors]:
+    """`show interfaces gigabitEthernet error` -> one PortErrors per port.
+
+    The header is two lines (`PORT`/`NUM`, `ERROR`/`ALIGN`, ...), which the table
+    splitter already joins, so the labels below are matched as tokens across
+    both. Only the 9.4 shape has been captured; a release printing a different
+    set of counters would not match the row and would be skipped by name rather
+    than mis-read.
+    """
+    table = output.table("ALIGN", "FCS", "SQETEST", "RATE-LIMIT", title="Port Ethernet Error")
+    if table is None:
+        return
+
+    def build(row: str) -> PortErrors:
+        cells = fullmatch(_ERROR_ROW, row.rstrip())
+        return PortErrors(
+            port=port(cells["port"]),
+            **{name: int(cells[name]) for name, _ in _ERROR_COUNTERS},
         )
 
     yield from output.build_each(table.rows, build)

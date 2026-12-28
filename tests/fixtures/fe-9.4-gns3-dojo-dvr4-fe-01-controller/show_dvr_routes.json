@@ -1,0 +1,14 @@
+[
+  {
+    "destination": "10.10.40.0",
+    "mask": "255.255.255.0",
+    "next_hop": "fe-01",
+    "vrf_id": 0,
+    "l3_isid": 0,
+    "l2_isid": 20040,
+    "route_type": null,
+    "cost": 1,
+    "shown": 1,
+    "declared_total": 1
+  }
+]

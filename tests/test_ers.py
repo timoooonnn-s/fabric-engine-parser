@@ -257,12 +257,14 @@ def test_lldp_reads_a_port_description_and_rejoins_a_wrapped_sysdescr() -> None:
     wrapped at 132 characters - mid-token: `Copyright (c) 199` / `6-2017`. The
     rejoin takes no separator, so that reads 1996-2017 again.
     """
-    by_port = {n.local_port: n for n in
-               parse_ers_lldp_neighbors(stack("show_lldp_neighbor"), strict=True).records}
+    by_port = {
+        n.local_port: n
+        for n in parse_ers_lldp_neighbors(stack("show_lldp_neighbor"), strict=True).records
+    }
 
     cpe = by_port["1/48"]
     assert cpe.port_description is not None
-    assert set(cpe.port_description) == {"x", " "}        # masked, spacing kept
+    assert set(cpe.port_description) == {"x", " "}  # masked, spacing kept
     assert cpe.system_description is not None
     assert "Copyright (c) 1996-2017" in cpe.system_description
     assert "199 6-2017" not in cpe.system_description

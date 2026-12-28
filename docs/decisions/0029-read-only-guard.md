@@ -1,6 +1,6 @@
 # 0029 · The read-only guard: whole-word verbs, and setup as closed literals
 
-- **Status:** accepted
+- **Status:** accepted; amended by [0038](0038-dir-is-a-read-verb-on-voss.md)
 - **Date:** 2026-12-07 · **Proposed by:** Kurt · **Objection:** none
 
 ## Context

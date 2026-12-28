@@ -11,6 +11,7 @@ from fabric_weft.output import Output, fullmatch
 from fabric_weft.registry import parser
 from fabric_weft.tables import TEXT, TOKEN, Columns
 from fabric_weft.values import (
+    ID_ARGUMENT,
     free_text,
     id_list,
     mac,
@@ -114,7 +115,10 @@ def _split_members(
     return bindings, members
 
 
-@parser("show i-sid")
+# `show i-sid ?` takes an I-SID number OR a sub-command (elan,
+# elan-transparent, mac-address-entry, name). The number is a real argument, so
+# this accepts one and nothing else - a sub-command name is not an id.
+@parser("show i-sid", arguments=ID_ARGUMENT)
 def parse_isids(output: Output) -> Iterator[Isid]:
     """`show i-sid` -> one Isid per service, with its port and MLT bindings."""
     table = output.table("ISID", "TYPE", "ORIGIN")
@@ -153,7 +157,13 @@ def _parse_isids_9x(
     """
     columns = Columns.locate(
         header,
-        "ISID", "TYPE", "VLANID", "INTERFACES", "INTERFACES", "ORIGIN", "NAME",
+        "ISID",
+        "TYPE",
+        "VLANID",
+        "INTERFACES",
+        "INTERFACES",
+        "ORIGIN",
+        "NAME",
         shapes=(TOKEN, TOKEN, TOKEN, TOKEN, TOKEN, TEXT, TEXT),
     )
 

@@ -36,7 +36,8 @@ FIXTURES = Path(__file__).parent / "fixtures"
 # 'N out of M <things> displayed', with the optional 'All' of the I-SID FDB.
 _DISPLAYED = re.compile(r"^\s*(?:All\s+)?(\d+)\s+out\s+of\s+(\d+)\b.*displayed", re.I | re.M)
 WITH_A_TALLY = sorted(
-    capture for capture in FIXTURES.glob("*/*.txt")
+    capture
+    for capture in FIXTURES.glob("*/*.txt")
     if _DISPLAYED.search(capture.read_text(errors="replace"))
 )
 

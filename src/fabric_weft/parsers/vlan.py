@@ -114,8 +114,7 @@ def parse_vlan_members(output: Output) -> Iterator[VlanMembers]:
     # every cell is a port list, never with spaces inside: spill-tolerant
     # (decision 0018), because a list wider than its column is exactly what a
     # fully-patched 48-port switch prints
-    columns = Columns.locate(table.header[0], *labels,
-                             shapes=tuple(TOKEN for _ in labels))
+    columns = Columns.locate(table.header[0], *labels, shapes=tuple(TOKEN for _ in labels))
 
     def build(cells: list[str]) -> VlanMembers:
         vlan_id, members, active, static, *not_allowed = cells
@@ -127,9 +126,7 @@ def parse_vlan_members(output: Output) -> Iterator[VlanMembers]:
             ports=ports(members, guess_channels=True),
             active_ports=ports(active, guess_channels=True),
             static_ports=ports(static, guess_channels=True),
-            not_allowed_ports=(
-                ports(not_allowed[0], guess_channels=True) if not_allowed else ()
-            ),
+            not_allowed_ports=(ports(not_allowed[0], guess_channels=True) if not_allowed else ()),
         )
 
     yield from output.build_each(columns.cut_rows(table.rows), build)

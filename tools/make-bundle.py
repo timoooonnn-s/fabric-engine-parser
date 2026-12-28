@@ -27,10 +27,12 @@ council/ stays home, and of tests/fixtures/ only BUNDLED_CAPTURES.
 Building needs git. Unpacking needs Python 3.8+ and nothing else. The library itself has no
 dependencies; tools/capture.py needs netmiko from pip ('.[capture]').
 
-migration-check cannot install without this library, so the pre-migration-checker bundle
-carries its own copy in vendor/fabric-weft/: this bundle is for working on the parser
-itself, or for another tool that uses it. The same
-contents always give the same checksum, so rebuilding an unchanged tree is a no-op.
+This bundle is how network-helper-toolz gets its parser: that bundle carries only itself
+and states the requirement, and is installed with `pip install -e ../fabric-engine-parser`
+from the folder this one unpacks beside it. It is also the bundle for working on the
+parser itself. migration-check and switch-migrator still carry their own copy in
+vendor/fabric-weft/ and do not need it. The same contents always give the same checksum,
+so rebuilding an unchanged tree is a no-op.
 """
 
 from __future__ import annotations
@@ -85,6 +87,21 @@ BUNDLED_CAPTURES = (
     # auto-sense ON, which is the state a switch arrives in from ZTP and the
     # one a check before pasting has to recognise
     "fe-9.4-gns3-factory",
+    # fabric-dojo `fabric4`, 9.4.0.0 on a 5520-24T (2026-12-26). The only
+    # capture of `show vlacp interface` anywhere, and the only one with VLACP
+    # actually UP (core link 1/1, enabled by hand for the fixture) - a command
+    # this library captured but could not read until that row existed. It is
+    # also the first set carrying `dir`, `show interfaces gigabitEthernet
+    # error` and the five `show pluggable-optical-modules` forms, so the new
+    # commands have a fixture on site like every other.
+    # Both Controllers, not one: each names only itself in `show dvr members`
+    # and both print `1 out of 2`, and each holds only its own host in
+    # `show dvr host-entries`. One of them alone would ship a capture set that
+    # looks like a complete DvR domain, which is the exact mistake the parsers
+    # and their tests exist to prevent.
+    "fe-9.4-gns3-dojo-dvr4-fe-01-controller",
+    "fe-9.4-gns3-dojo-dvr4-fe-02-controller",
+    "fe-9.4-gns3-dojo-fabric4-fe-01",
     # ERS/BOSS and Junos, the two other OS families (0032). Five real work
     # captures and four documented samples, ~12 KB in all - and the only
     # fixtures those eight parsers have, so a site that cannot run them cannot
@@ -119,12 +136,12 @@ BUNDLED_CAPTURES = (
     # that no test unpacked a bundle and RAN the suite in it; one does now
     # (`test_the_suite_passes_from_an_unpacked_copy`), which is the only check
     # that cannot drift away from the lists above.
-    "fe-9.4-gns3-lab2-fe-04",            # test_parsing, test_session_*
-    "fe-9.4-gns3-lab4-fe-01",            # test_parsing
-    "fe-9.4-gns3-r1-fe-03",              # test_counts, test_parsing
-    "prod-vsp7400-dvr-controller-9.1",   # test_column_overflow: GW-IPV4 as
-                                         # two words, the overflow this
-                                         # library had to learn to read
+    "fe-9.4-gns3-lab2-fe-04",  # test_parsing, test_session_*
+    "fe-9.4-gns3-lab4-fe-01",  # test_parsing
+    "fe-9.4-gns3-r1-fe-03",  # test_counts, test_parsing
+    "prod-vsp7400-dvr-controller-9.1",  # test_column_overflow: GW-IPV4 as
+    # two words, the overflow this
+    # library had to learn to read
 )
 _KEPT = "|".join(re.escape(name) for name in BUNDLED_CAPTURES)
 PARTS = (
@@ -157,6 +174,8 @@ NOTES = (
     "Working on it: .venv/bin/pip install -e '.[dev]'",
     "The parsers need nothing. fabric_weft.session's live SSH runner and "
     "tools/capture.py need -e '.[session]' (netmiko, paramiko<4) - decision 0028.",
+    "network-helper-toolz installs the parser from this folder: unpack its bundle beside "
+    "this one, then `pip install -e ../fabric-engine-parser` in there.",
     "migration-check and switch-migrator do not need this bundle: theirs carry a copy.",
 )
 # ------------------------------------------------------------------------------------------

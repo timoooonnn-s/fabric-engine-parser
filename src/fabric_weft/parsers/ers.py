@@ -342,7 +342,7 @@ def parse_ers_lldp_neighbors(output: Output) -> Iterator[ErsLldpNeighbor]:
     """
     block: dict[str, str] | None = None
     blocks: list[dict[str, str]] = []
-    last = ""                       # the field a continuation line belongs to
+    last = ""  # the field a continuation line belongs to
     for line in output.lines:
         if not line.strip() or _is_rule(line) or _LLDP_LEGEND.match(line):
             continue

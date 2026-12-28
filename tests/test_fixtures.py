@@ -71,6 +71,13 @@ EMPTY_ON_PURPOSE = {
         ("fe-9.4-gns3-lab4-fe-02", (*_NO_SMLT_NO_VIST, *_NO_L3)),
         ("fe-9.4-gns3-lab5-fe-01", (*_NO_SMLT_NO_VIST, *_NO_L3)),
         ("fe-9.4-gns3-lab5-fe-02", (*_NO_SMLT_NO_VIST, *_NO_L3)),
+        # fabric-dojo fabric4: four nodes, pure L2 VSNs. No MLT, no vIST and no
+        # L3 at all - the hosts have no gateway, which is the topology's point
+        # (it is what makes `nh where` fall back from ARP, decision pending).
+        ("fe-9.4-gns3-dojo-fabric4-fe-01", (*_NO_MLT_NO_VIST, *_NO_L3)),
+        ("fe-9.4-gns3-dojo-fabric4-fe-02", (*_NO_MLT_NO_VIST, *_NO_L3)),
+        ("fe-9.4-gns3-dojo-fabric4-fe-03", (*_NO_MLT_NO_VIST, *_NO_L3)),
+        ("fe-9.4-gns3-dojo-fabric4-fe-04", (*_NO_MLT_NO_VIST, *_NO_L3)),
         # lab6 (tools/lab/): the vIST lines did not take, fe-03's SMLT links were not cabled,
         # so its VLAN 103 (VRF blue) is down; fe-04 has no MLT
         ("fe-9.4-gns3-lab6-fe-01", ("show_virtual-ist",)),
@@ -95,15 +102,31 @@ EMPTY_ON_PURPOSE = {
 # normal answer on a Leaf, not an error. Scoped to the lab folders on purpose:
 # `shapes-unverified/show_dvr_interfaces.txt` DOES have rows, and the rule that
 # a fixture must produce records is what proves the parser reads them.
-EMPTY_IN_EVERY_LAB = {"show_dvr_interfaces"}
+EMPTY_IN_EVERY_LAB = {
+    "show_dvr_interfaces",
+    "show_dvr_members",
+    "show_dvr_host-entries",
+    # `show dvr` and `show dvr backbone-members` answer `There is no DVR
+    # instance.` on a switch that has none, which is an answer and not a gap -
+    # no records, nothing skipped. 19 of the 21 captures of `show dvr` say it.
+    "show_dvr",
+    "show_dvr_backbone-members",
+}
 _LAB_PREFIX = "fe-9.4-gns3"
+# ...except the lab that finally HAS a DvR domain. `show dvr interfaces` was
+# empty in every lab folder because no lab had ever run DvR, which made "empty"
+# look like a property of labs rather than of that one fact. These folders are
+# two real Controllers, so the same rule that proves the parser elsewhere -
+# a fixture must produce records - has to apply to them.
+_LABS_WITH_DVR = ("fe-9.4-gns3-dojo-dvr4-",)
 
 
 def empty_on_purpose(capture: Path) -> bool:
     if f"{capture.parent.name}/{capture.stem}" in EMPTY_ON_PURPOSE:
         return True
-    return (capture.stem in EMPTY_IN_EVERY_LAB
-            and capture.parent.name.startswith(_LAB_PREFIX))
+    if capture.parent.name.startswith(_LABS_WITH_DVR):
+        return False
+    return capture.stem in EMPTY_IN_EVERY_LAB and capture.parent.name.startswith(_LAB_PREFIX)
 
 
 # Which parser reads a command in a folder of another OS family's output. Keyed

@@ -53,8 +53,14 @@ or `dist/`; fixtures you captured yourself stay. The name carries `__version__`
 different contents under an existing name are refused until the version is
 bumped (`--force` overrides).
 
-migration-check and switch-migrator do not need this bundle: their bundles
-carry their own copy of the library in `vendor/fabric-weft/`.
+**network-helper-toolz installs from this folder.** Its bundle carries only
+itself and states `fabric-weft>=...` as a requirement; unpack this one beside
+it and `pip install -e ../fabric-engine-parser` from there. So a version bump
+here is shipped once and read by every tool on the host, instead of each tool
+shipping whichever copy it happened to vendor.
+
+migration-check and switch-migrator still carry their own copy of the library
+in `vendor/fabric-weft/` and do not need this bundle.
 
 ## Supported commands
 
@@ -70,18 +76,24 @@ and called directly.
 | `show interfaces gigabitEthernet vlan` | `parse_port_vlans` | `PortVlans` |
 | `show interfaces gigabitEthernet i-sid` | `parse_port_isids` | `PortIsid` |
 | `show interfaces gigabitEthernet l1-config` | `parse_port_l1_config` | `PortL1Config` |
+| `show interfaces gigabitEthernet auto-sense` | `parse_port_auto_sense` | `PortAutoSense` |
+| `show interfaces gigabitEthernet error` | `parse_port_errors` | `PortErrors` |
+| `show interfaces gigabitEthernet fdb-entry` | `parse_port_fdb` | `PortFdbEntry` |
 | `show vlan basic` | `parse_vlans` | `Vlan` |
 | `show vlan members` | `parse_vlan_members` | `VlanMembers` |
 | `show vlan i-sid` | `parse_vlan_isids` | `VlanIsid` |
 | `show vlan mac-address-entry` | `parse_mac_entries` | `MacEntry` |
 | `show i-sid mac-address-entry` | `parse_isid_mac_entries` | `IsidMacEntry` |
 | `show i-sid` | `parse_isids` | `Isid` (with `PortBinding`, `MltBinding`) |
-| `show isis spbm i-sid all` / `config` / `discover` | `parse_spbm_isids` | `SpbmIsid` |
+| `show isis spbm i-sid all` / `show isis spbm i-sid config` / `show isis spbm i-sid discover` | `parse_spbm_isids` | `SpbmIsid` |
 | `show mlt` | `parse_mlts` | `Mlt` (all four tables merged) |
+| `show mlt i-sid` | `parse_mlt_isids` | `MltIsid` |
 | `show virtual-ist` | `parse_virtual_ist` | `VirtualIst` |
 | `show smlt mlt` | `parse_smlt_mlts` | `SmltMlt` |
 | `show lacp interface` | `parse_lacp_ports` | `LacpPort` (with `LacpParticipant`) |
 | `show lacp interface` (aggregator tables) | `parse_lacp_aggregators`, called directly | `LacpAggregator` |
+| `show vlacp` | `parse_vlacp_global` | `VlacpGlobal` (the switch-wide setting) |
+| `show vlacp interface` | `parse_vlacp_interfaces` | `VlacpInterface` |
 | `show lldp neighbor summary` | `parse_lldp_summary` | `LldpNeighborSummary` |
 | `show lldp neighbor` | `parse_lldp_neighbors` | `LldpNeighbor` |
 | `show sys-info` | `parse_sys_info` | `SysInfo` (name, release, model, uptime, MACs) |
@@ -98,11 +110,22 @@ and called directly.
 | `show ip route [vrf X]` | `parse_ip_routes` | `IpRoute` |
 | `show ip arp [vrf X]` | `parse_arp_entries` | `ArpEntry` |
 | `show ip interface [vrf X]` | `parse_ip_interfaces` | `IpInterface` |
+| `show dvr` | `parse_dvr_summary` | `DvrSummary` (role, domain, operational state) |
+| `show dvr members` | `parse_dvr_members` | `DvrMember` (and how many are unresolved) |
+| `show dvr backbone-members` | `parse_dvr_backbone_members` | `DvrBackboneMember` |
+| `show dvr interfaces` | `parse_dvr_interfaces` | `DvrInterface` (which L2 I-SID carries which VLAN) |
+| `show dvr host-entries` | `parse_dvr_host_entries` | `DvrHostEntry` |
+| `show dvr database` | `parse_dvr_database` | `DvrDatabaseEntry` (what the node holds) |
+| `show dvr routes` | `parse_dvr_routes` | `DvrRoute` (what it advertises) |
+| `show dvr backbone-entries` | `parse_dvr_backbone_entries` | `DvrBackboneEntry` (host, and the Controller that advertised it) |
+| `show pluggable-optical-modules config` | `parse_optics_config` | `OpticsConfig` |
+| `dir` | `parse_dir` | `FlashUsage` (free space before an image lands) |
 | `show running-config` | `parse_running_config` | `ConfigCommand` (section, context, command as printed) |
 
 The records are frozen dataclasses. Their fields are listed in the source, one module per
-command family under `src/fabric_weft/parsers/`. Next up: vIST/SMLT
-(see `council/PLAN.md`).
+command family under `src/fabric_weft/parsers/`. What is planned next is in
+`council/PLAN.md`. `tests/test_readme.py` holds this table to the command map, so a
+parser that is registered and not listed here fails the suite.
 
 ### Two more OS families, by name rather than through `parse()`
 

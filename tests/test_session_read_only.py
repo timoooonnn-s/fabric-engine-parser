@@ -185,11 +185,56 @@ def test_a_platform_agnostic_guard_is_the_strictest_not_the_loosest() -> None:
         assert profile.read_verbs >= COMMON_READ_VERBS
 
 
-def test_every_platform_allows_only_show_today() -> None:
-    """A tripwire, not a rule. If a platform ever needs a second read verb, this
-    test fails and the change gets looked at on purpose."""
+#: The verbs each platform allows, pinned per platform rather than in one shared
+#: assertion. A tripwire, not a rule: a new verb fails this test and gets looked
+#: at on purpose, against that platform's own manual.
+EXPECTED_READ_VERBS = {
+    # `dir` added 2026-12-26, checked against the switch. See docs/decisions/0038.
+    Platform.VOSS: frozenset({"show", "dir"}),
+    Platform.ERS: frozenset({"show"}),
+    Platform.JUNOS: frozenset({"show"}),
+}
+
+
+def test_each_platform_allows_exactly_the_verbs_it_was_checked_for() -> None:
+    assert set(EXPECTED_READ_VERBS) == set(PROFILES), "a platform was added or removed"
     for platform, profile in PROFILES.items():
-        assert profile.read_verbs == frozenset({"show"}), platform
+        assert profile.read_verbs == EXPECTED_READ_VERBS[platform], platform
+
+
+def test_the_shared_floor_is_still_show_alone() -> None:
+    """What a caller may send without knowing the platform stays at `show`."""
+    assert set(COMMON_READ_VERBS) == {"show"}
+
+
+def test_dir_reads_on_voss_including_its_listing_arguments() -> None:
+    """Every argument `dir ?` offers selects what to list; none takes an action."""
+    for command in ("dir", "dir -l", "dir -r", "dir -l -r", "dir /intflash", "dir /intflash -l"):
+        assert read_only_command(command, Platform.VOSS) == command
+
+
+@pytest.mark.parametrize("platform", [Platform.ERS, Platform.JUNOS])
+def test_dir_is_refused_on_every_platform_it_was_not_checked_against(platform: Platform) -> None:
+    """ERS has a read-only `dir` too. It is still refused.
+
+    0029's rule is that each platform is checked against its own manual rather
+    than by analogy, so adding it there is a deliberate act with this failing
+    test in front of it.
+    """
+    with pytest.raises(NotReadOnly):
+        read_only_command("dir", platform)
+
+
+def test_the_new_verb_opens_nothing_else_on_voss() -> None:
+    """A whole-word verb, not a prefix: the write commands beside `dir` stay out.
+
+    These are the real file operations on this platform. If `dir` had been added
+    as a prefix - or if the guard matched prefixes - `direct...` would pass and
+    so would anything sharing those first letters.
+    """
+    for command in ("delete config.cfg", "copy a b", "mkdir x", "rmdir x", "move a b", "dirty"):
+        with pytest.raises(NotReadOnly):
+            read_only_command(command, Platform.VOSS)
 
 
 # --------------------------------------------------------------------------- #
