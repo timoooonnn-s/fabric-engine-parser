@@ -32,6 +32,7 @@ from fabric_weft.parsers.dvr import DvrInterface
 FIXTURES = pathlib.Path(__file__).parent / "fixtures"
 LEAF = FIXTURES / "fe-9.4-gns3-dojo-dvr4-complete-fe-03-leaf"
 CONTROLLER = FIXTURES / "fe-9.4-gns3-dojo-dvr4-complete-fe-01-controller"
+GATEWAYS_OFF = FIXTURES / "fe-9.4-gns3-dojo-dvr4-gateways-off-fe-02-controller"
 
 # A Leaf's header, verbatim: nine columns where a Controller prints ten.
 LEAF_HEADER = """
@@ -127,3 +128,37 @@ def test_the_refusal_is_recognised_whichever_way_it_is_spelled() -> None:
         )
         assert result.records == ()
         assert result.skipped == ()
+
+
+def test_a_disabled_interface_prints_na_for_the_states_it_has_none_of() -> None:
+    """`no dvr enable` on every VLAN: Admin State disable, the rest `N/A`.
+
+    The only capture with `N/A` in those two columns. `N/A` is not a state and
+    must not read as one - False would say SPBM multicast is switched off and 0
+    would be an IGMP version that does not exist.
+    """
+    rows = interfaces((GATEWAYS_OFF / "show_dvr_interfaces.txt").read_text())
+    assert len(rows) == 4
+    for row in rows:
+        assert row.admin_enabled is False
+        assert row.spbmc_enabled is None
+        assert row.igmp_version is None
+
+
+def test_the_interfaces_are_still_listed_while_nothing_is_advertised() -> None:
+    """The state behind `nh health`'s `dvr interfaces advertising`.
+
+    Measured on 2026-12-28: with DvR disabled on every VLAN the node still
+    reports Role Controller and Operational State Up, still LISTS all four
+    interfaces, and advertises nothing. The two tables do diverge - it just
+    takes the gateways being switched off, not a port going down.
+    """
+    listed = interfaces((GATEWAYS_OFF / "show_dvr_interfaces.txt").read_text())
+    routes = parse("show dvr routes", (GATEWAYS_OFF / "show_dvr_routes.txt").read_text())
+    summary = parse("show dvr", (GATEWAYS_OFF / "show_dvr.txt").read_text())
+    assert len(listed) == 4
+    assert routes.records == ()
+    assert not routes.skipped, "an empty table is an answer, not a skip"
+    (node,) = summary.records
+    assert node.is_controller
+    assert node.up is True

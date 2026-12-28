@@ -106,6 +106,12 @@ EMPTY_ON_PURPOSE = {
         #     for `There is no DVR instance.`
         # `show dvr` and `show dvr members` DO have rows here, which is the
         # point of keeping a Leaf set: a Leaf is in the domain and says so.
+        # A Controller with `no dvr enable` on every VLAN: the interfaces are
+        # still LISTED (four of them, Admin State disable) and it advertises
+        # NOTHING. `show dvr routes` is empty for a reason worth a check of its
+        # own, not because the node has no DvR - `show dvr` here reports Role
+        # Controller and Operational State Up.
+        ("fe-9.4-gns3-dojo-dvr4-gateways-off-fe-02-controller", ("show_dvr_routes",)),
         (
             "fe-9.4-gns3-dojo-dvr4-complete-fe-03-leaf",
             (
